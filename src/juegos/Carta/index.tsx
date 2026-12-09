@@ -4,16 +4,30 @@ import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { Dialogo } from '../../componentes/Dialogo/Dialogo';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
-import { Aviso, useEnvio } from '../comun';
+import { Aviso, pendiente, rutaMedia, useEnvio } from '../comun';
 import estilos from './Carta.module.css';
 
-export type ConfigCarta = { titulo?: string; lineas: string[]; firma?: string; regalo?: string };
+/**
+ * enunciado: título de la carta (titulo: nombre antiguo). firma: texto o foto (media/...).
+ * regalo: lo agrega el servidor con el premio del día.
+ */
+export type ConfigCarta = { enunciado?: string; titulo?: string; lineas: string[]; firma?: string; regalo?: string };
+
+const ES_IMAGEN = /\.(webp|png|jpe?g|gif|svg)$/i;
+
+function Firma({ firma }: { firma: string }) {
+  if (pendiente(firma)) return <p className={`${estilos.firma} ${estilos.todo}`}>TODO: tu firma ({firma})</p>;
+  if (ES_IMAGEN.test(firma)) return <img className={estilos.firmaFoto} src={rutaMedia(firma)} alt="Firma" />;
+  return <p className={estilos.firma}>{firma}</p>;
+}
 
 type Props = PropsJuego<ConfigCarta> & { yaLeida?: boolean };
 
 /** Carta del día 25: se revela línea por línea y al final anuncia el regalo principal. */
 export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
-  const total = config.lineas.length;
+  const lineas = config.lineas?.length ? config.lineas : ['TODO: escribe la carta'];
+  const total = lineas.length;
+  const titulo = config.enunciado ?? config.titulo;
   const [linea, setLinea] = useState(yaLeida ? total : 0);
   const [escribiendo, setEscribiendo] = useState(!yaLeida);
   const [regaloVisto, setRegaloVisto] = useState(!!yaLeida);
@@ -53,7 +67,7 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
             <Sprite dibujo="corazon" />
           </button>
         </div>
-        <p className={estilos.paraTi}>{config.titulo ?? 'Para ti'}</p>
+        <p className={estilos.paraTi}>{titulo ?? 'Para ti'}</p>
         <p className={estilos.tocaSello}>Toca el sello para abrirla</p>
       </div>
     );
@@ -61,9 +75,9 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
 
   return (
     <div className={estilos.carta}>
-      {config.titulo && <h2 className={estilos.titulo}>{config.titulo}</h2>}
+      {titulo && <h2 className={estilos.titulo}>{titulo}</h2>}
       <div className={estilos.papel}>
-        {config.lineas.slice(0, linea).map((l, i) => (
+        {lineas.slice(0, linea).map((l, i) => (
           <p key={i} className={`${estilos.linea} ${l.startsWith('TODO') ? estilos.todo : ''}`}>
             {l}
           </p>
@@ -71,14 +85,14 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
         {!terminada && (
           <Dialogo
             key={linea}
-            texto={config.lineas[linea]}
+            texto={lineas[linea]}
             variante="papel"
             velocidad={34}
             className={estilos.actual}
             onTerminar={() => setEscribiendo(false)}
           />
         )}
-        {terminada && config.firma && <p className={estilos.firma}>{config.firma}</p>}
+        {terminada && config.firma && <Firma firma={config.firma} />}
       </div>
 
       <div ref={fin} className={estilos.acciones}>

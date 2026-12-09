@@ -8,6 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "npm run build && vite preview",
     "test": "vitest run",
+    "e2e": "vitest run --config vitest.e2e.config.ts",
+    "contenido": "node scripts/contenido.ts",
     "db:local": "wrangler d1 migrations apply calendario-db --local",
     "db:remoto": "wrangler d1 migrations apply calendario-db --remote",
     "deploy": "npm run build && wrangler deploy"

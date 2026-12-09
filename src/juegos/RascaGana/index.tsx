@@ -31,7 +31,7 @@ export default function RascaGana({ config, enviarPuntaje, dia }: PropsJuego<Con
   const [porcentaje, setPorcentaje] = useState(0);
   const [revelado, setRevelado] = useState(false);
   const [moneda, setMoneda] = useState<{ x: number; y: number } | null>(null);
-  const { aviso, enviar } = useEnvio();
+  const { aviso, enviar, reintentar } = useEnvio();
   const { efectos, lanzar } = useEfectos();
   const ultimoSonido = useRef(0);
   const ultimaViruta = useRef(0);
@@ -188,7 +188,7 @@ export default function RascaGana({ config, enviarPuntaje, dia }: PropsJuego<Con
         </div>
         <p className={estilos.letraChica}>Válido solo para ti. No se aceptan devoluciones.</p>
       </div>
-      <Aviso texto={aviso} />
+      <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );
 }

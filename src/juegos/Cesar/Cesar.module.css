@@ -227,3 +227,20 @@
     transition: none;
   }
 }
+
+/* Fácil: la A del disco y su letra de afuera brillan para guiar el giro */
+.letraAro.guia,
+.letraDisco.guia {
+  color: var(--girasol);
+  text-shadow:
+    0 0 6px var(--luz-girasol),
+    0 2px 0 var(--noche);
+}
+
+.letraDisco.guia {
+  color: var(--girasol-oscuro);
+}
+
+.escribir {
+  margin-top: var(--e4);
+}

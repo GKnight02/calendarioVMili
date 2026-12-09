@@ -39,24 +39,31 @@ Un solo Worker de Cloudflare sirve la SPA (React + Vite) y la API Hono en `/api/
 - Un componente por tipo de juego (`src/juegos/registro.ts`).
 
 ## Tipos de juego y su `config`
+El contrato exacto vive en `scripts/contenido.ts` (`CAMPOS`) y el contenido en `docs/CONTENIDO.md`.
+Todos aceptan además `ambiente` (decorado, ver `src/juegos/ambientes.ts`) y `dificultad` (`facil`/`medio`/`dificil`;
+si falta, sale del día: 1–10 fácil, 11–20 media, 21–25 difícil).
+
 | tipo | config pública | se valida con |
 |---|---|---|
-| pregunta | `enunciado`, `placeholder?`, `opciones?` | respuestas |
-| acertijo | `acertijo`, `personaje?`, `nombre?`, `placeholder?` | respuestas |
-| ordenar / cronologia | `enunciado`, `items` (texto o `{texto, sprite?, detalle?}`) | respuestas: textos en orden separados por `\|` |
-| memoria | `enunciado`, `sprites` (nombres) | puntaje = parejas |
-| sopaletras | `enunciado`, `palabras`, `tamano?` | puntaje = palabras halladas |
-| ahorcado | `enunciado`, `vidas?` (la máscara la agrega el servidor) | respuestas[0] es la palabra |
-| atrapadulces | `enunciado`, `duracion`, `meta`, `velocidad?`, `dulces?` | puntaje = dulces |
-| rompecabezas | `enunciado`, `imagen?` (ruta en public/media), `sprite?` | puntaje 1 |
-| rascagana | `enunciado`, `texto`, `sprite?` | puntaje 1 |
-| ruleta | `enunciado`, `opciones` (8), `gana` (índice) | puntaje 1 |
-| laberinto | `enunciado`, `ancho`, `alto`, `semilla`, `meta?` (`corazon`/`caja`) | puntaje 1 |
-| diferencias | `enunciado`, `sprite`, `cambios: [{x,y,c}]` | puntaje = diferencias halladas |
-| cesar | `enunciado`, `cifrado` | respuestas |
-| emojis | `enunciado`, `emojis` | respuestas |
-| cancion | `enunciado`, `audio` (ruta), `opciones?` | respuestas |
-| carta | `titulo`, `lineas`, `firma`, `regalo` | puntaje 1 |
+| pregunta | `preguntas: [{enunciado, opciones?, placeholder?}]` (una o más partes) | respuestas: partes unidas por `\|` |
+| acertijo | `enunciado`, `placeholder?`, `pistas_visibles?`, `personaje?`, `nombre?` | respuestas |
+| ordenar | `enunciado`, `items` (texto o `{texto, sprite?, detalle?}`), `arriba?`, `abajo?` | respuestas: ítems en orden unidos por `\|` |
+| cronologia | `enunciado`, `fotos: [{id, src}]` | respuestas: ids en orden unidos por `\|` |
+| memoria | `enunciado`, `cartas` (sprites), `vistazo?` | puntaje = parejas |
+| sopaletras | `enunciado`, `palabras`, `tamano?`, `semilla?`, `direcciones?` | puntaje = palabras halladas |
+| ahorcado | `enunciado`, `max_errores?` (la máscara la agrega el servidor) | respuestas[0] es la palabra |
+| atrapadulces | `enunciado`, `duracion_seg`, `dulces?`, `velocidad?` (`meta` = puntaje_min, la agrega el servidor) | puntaje = dulces |
+| rompecabezas | `enunciado`, `imagen?` (media/...), `sprite?`, `piezas?` (9 o 16) | puntaje 1 |
+| rascagana | `enunciado` (`texto` y `sprite` = el premio, los agrega el servidor) | puntaje 1 |
+| ruleta | `enunciado`, `segmentos` (el servidor sortea y guarda el premio en `vales.premio`) | puntaje 1 |
+| laberinto | `enunciado`, `tamano?`, `semilla?`, `niebla?`, `meta?` | puntaje 1 |
+| diferencias | `enunciado`, `imagen_a`, `imagen_b`, `zonas: [{x, y, r}]` en % | puntaje = diferencias halladas |
+| cesar | `enunciado`, `cifrado`, `desplazamiento?`, `placeholder?` | respuestas |
+| emojis | `enunciado`, `emojis`, `placeholder?` | respuestas |
+| cancion | `enunciado`, `audio` (media/...), `opciones?` | respuestas |
+| carta | `enunciado`, `lineas`, `firma?` (texto o foto; `regalo` = el premio, lo agrega el servidor) | puntaje 1 |
+
+`media_premio` (columna de `dias`) es un video, audio o foto que solo llega dentro del vale ganado.
 
 Sprites disponibles por nombre: ver `/muestrario` o `src/sprites/dibujos/index.ts`.
 
@@ -67,7 +74,7 @@ Sprites disponibles por nombre: ver `/muestrario` o `src/sprites/dibujos/index.t
 | GET | /api/estado | Ella | Hoy en Lima, los 25 días con su estado, etapa del girasol |
 | GET | /api/dias/:n | Ella | Título, tipo y config si está abierto (403 si no). Nunca respuestas |
 | POST | /api/dias/:n/responder | Ella | `{respuesta}` → `{correcto, pistas, vale}` |
-| POST | /api/dias/:n/puntaje | Ella | `{puntaje}` comparado con `puntaje_min` |
+| POST | /api/dias/:n/puntaje | Ella | `{puntaje}` comparado con `puntaje_min`. En la ruleta además sortea y devuelve `indice` |
 | POST | /api/dias/:n/letra | Ella | Ahorcado: posiciones de una letra |
 | GET | /api/vales | Ella | Sus vales |
 | POST | /api/vales/:n/pedir | Ella | Pasa a `pedido` y devuelve el enlace wa.me |
@@ -76,7 +83,8 @@ Sprites disponibles por nombre: ver `/muestrario` o `src/sprites/dibujos/index.t
 | POST | /api/admin/vales/:n/entregar | Tú | Marca el vale como canjeado |
 | GET/POST | /api/admin/dias/:n[/responder\|/puntaje\|/letra] | Tú | Vista previa sin fecha y sin guardar progreso |
 
-Reglas: hoy = `Intl.DateTimeFormat` con `America/Lima`; el día n abre cuando `hoy >= FECHA_INICIO + (n − 1)`;
+Reglas: la primera pista sale tras 1, 2 o 3 fallos según la dificultad, y otra cada 2 fallos más;
+hoy = `Intl.DateTimeFormat` con `America/Lima`; el día n abre cuando `hoy >= FECHA_INICIO + (n − 1)`;
 completar es idempotente; máximo 20 intentos por minuto por día; progreso + vale + evento van en un `DB.batch`;
 `FECHA_SIMULADA` solo en `.dev.vars`.
 
@@ -97,7 +105,7 @@ completar es idempotente; máximo 20 intentos por minuto por día; progreso + va
 - [x] 3 Sistema visual pixel art (+ `/muestrario`)
 - [x] 4 Pantallas principales
 - [x] 5 Minijuegos (17 tipos)
-- [ ] 6 Contenido real: completar `migrations/0002_dias.sql` (todos los TODO)
+- [~] 6 Contenido real: `docs/CONTENIDO.md` → `npm run contenido` → `migrations/0004_dias_reales.sql`. Faltan los TODO (textos y archivos de media)
 - [x] 7 Panel admin y WhatsApp
 - [x] 8 Pulido (sonido, apertura de caja, estados, reduced-motion, < 500 KB)
 - [ ] 9 Despliegue
@@ -111,8 +119,8 @@ completar es idempotente; máximo 20 intentos por minuto por día; progreso + va
 6. Prueba desde el celular con datos móviles.
 7. (Opcional) Dominio propio: Workers → calendario → Settings → Domains & Routes.
 
-Cambiar contenido ya publicado: nueva migración (`0003_correccion.sql`) con `UPDATE dias SET ... WHERE dia = n;`
-y `npm run db:remoto`. No edites migraciones ya aplicadas.
+Cambiar contenido ya publicado: edita `docs/CONTENIDO.md`, corre `npm run contenido -- migrations/0005_cambios.sql`
+(UPSERT de los 25 días; no toca progreso ni vales) y `npm run db:remoto`. No edites migraciones ya aplicadas.
 
 ## Pruebas antes de enviárselo
 - [ ] Frase correcta entra; incorrecta muestra error amable

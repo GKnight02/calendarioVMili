@@ -21,7 +21,7 @@ describe('sprites', () => {
   });
 
   it('los premios miden 16x16', () => {
-    for (const n of ['corazon', 'estrella', 'chocolate', 'bombon', 'gomitas', 'hamburguesa', 'pollo', 'crepe', 'jugo', 'tulipan', 'rosa', 'nota', 'regalo', 'buho']) {
+    for (const n of ['corazon', 'estrella', 'chocolate', 'bombon', 'gomitas', 'hamburguesa', 'pollo', 'crepe', 'jugo', 'tulipan', 'rosa', 'nota', 'regalo', 'buho', 'crema_volteada', 'girasoles', 'microfono', 'jugo_fresa', 'mapa', 'carta', 'ferrero', 'pelicula', 'camara', 'ruleta', 'postre', 'cena', 'papaya']) {
       expect(SPRITES[n].length, n).toBe(16);
       expect(SPRITES[n][0].length, n).toBe(16);
     }

@@ -7,10 +7,12 @@ import { canasta, luna } from '../../sprites/dibujos/iconos';
 import { tocar } from '../../hooks/useSonido';
 import { Barra, Cabina, Dato } from '../Cabina/Cabina';
 import { CapaEfectos, useEfectos } from '../efectos/Efectos';
-import { Aviso, useEnvio } from '../comun';
+import { por } from '../ambientes';
+import { Aviso, useEnvio, useJuego } from '../comun';
 import estilos from './AtrapaDulces.module.css';
 
-type Config = { enunciado: string; duracion?: number; meta?: number; velocidad?: number; dulces?: string[] };
+/** meta la agrega el servidor (es puntaje_min). duracion: nombre antiguo de duracion_seg. */
+type Config = { enunciado: string; duracion_seg?: number; duracion?: number; meta?: number; velocidad?: number; dulces?: string[] };
 
 const ANCHO = 160;
 const ALTO = 220;
@@ -76,9 +78,13 @@ function pintarFondo(): HTMLCanvasElement {
 
 /** Mueve la canasta con el dedo o las flechas. Los dulces suman; las gotas restan. */
 export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
-  const duracion = config.duracion ?? 30;
+  const duracion = config.duracion_seg ?? config.duracion ?? 30;
   const meta = config.meta ?? 15;
   const velocidad = config.velocidad ?? 1;
+  const { dificultad } = useJuego();
+  // Fácil: caen más lento y casi sin gotas; difícil: rápido y con más gotas.
+  const caida = por(dificultad, [0.85, 1, 1.2]);
+  const gotas = por(dificultad, [0.5, 1, 1.5]);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const [fase, setFase] = useState<'cuenta' | 'jugando' | 'fin'>('cuenta');
   const [cuenta, setCuenta] = useState(3);
@@ -87,7 +93,7 @@ export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<
   const [racha, setRacha] = useState(0);
   const [tiempo, setTiempo] = useState(duracion);
   const [empezo, setEmpezo] = useState(false);
-  const { aviso, enviar } = useEnvio();
+  const { aviso, enviar, reintentar } = useEnvio();
   const { efectos, lanzar } = useEfectos();
   const objetivo = useRef(ANCHO / 2 - 12);
   const teclas = useRef({ izq: false, der: false });
@@ -174,11 +180,11 @@ export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<
       proximo -= dt;
       if (proximo <= 0) {
         const r = Math.random();
-        const tipo: Cosa['tipo'] = r < 0.06 ? 'estrella' : r < 0.06 + 0.18 + avance * 0.1 ? 'gota' : 'dulce';
+        const tipo: Cosa['tipo'] = r < 0.06 ? 'estrella' : r < 0.06 + (0.18 + avance * 0.1) * gotas ? 'gota' : 'dulce';
         cosas.push({
           x: 4 + Math.floor(Math.random() * (ANCHO - 24)),
           y: -16,
-          v: (40 + Math.random() * 28) * velocidad * (1 + avance * 0.6) * (tipo === 'estrella' ? 1.35 : 1),
+          v: (40 + Math.random() * 28) * velocidad * caida * (1 + avance * 0.6) * (tipo === 'estrella' ? 1.35 : 1),
           fase: Math.random() * 6,
           sprite: tipo === 'dulce' ? lista[Math.floor(Math.random() * lista.length)] : tipo,
           tipo,
@@ -298,7 +304,7 @@ export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<
     }
     id = requestAnimationFrame(cuadro);
     return () => cancelAnimationFrame(id);
-  }, [fase, duracion, velocidad, meta, config.dulces, partida]);
+  }, [fase, duracion, velocidad, caida, gotas, meta, config.dulces, partida]);
 
   useEffect(() => {
     const abajo = (e: KeyboardEvent) => {
@@ -388,7 +394,7 @@ export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<
           </div>
         )}
       </div>
-      <Aviso texto={aviso} />
+      <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );
 }

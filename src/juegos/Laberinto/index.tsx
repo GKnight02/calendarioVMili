@@ -1,44 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { PALETA, type Dibujo } from '../../sprites/paleta';
-import { cajaChica, corazonChico, estrellaChica } from '../../sprites/dibujos/iconos';
+import { cajaChica, corazonChico, estrellaChica, girasolChico } from '../../sprites/dibujos/iconos';
 import { tocar } from '../../hooks/useSonido';
 import { Cabina, Dato } from '../Cabina/Cabina';
-import { aleatorio, Aviso, useEnvio } from '../comun';
+import { por } from '../ambientes';
+import { aleatorio, Aviso, useEnvio, useJuego } from '../comun';
+import { avanzar, generar } from './mapa';
 import estilos from './Laberinto.module.css';
 
-/** niebla: solo se ve alrededor de la estrella (por defecto sí). */
-type Config = { enunciado: string; ancho?: number; alto?: number; semilla?: number; meta?: 'corazon' | 'caja'; niebla?: boolean };
+/**
+ * tamano: celdas por lado (si no, según la dificultad: 7, 9 u 11).
+ * niebla: solo se ve alrededor de la ficha (en fácil no hay, salvo que se pida).
+ */
+type Config = {
+  enunciado: string;
+  tamano?: number;
+  ancho?: number;
+  alto?: number;
+  semilla?: number;
+  meta?: 'corazon' | 'caja';
+  niebla?: boolean;
+};
 
 const T = 8; // píxeles por baldosa
 const RADIO = 3.2; // baldosas iluminadas alrededor de la estrella
-
-/** Laberinto perfecto con "backtracking": devuelve una grilla de muros (true = pared). */
-function generar(ancho: number, alto: number, semilla: number): boolean[][] {
-  const W = ancho * 2 + 1;
-  const H = alto * 2 + 1;
-  const g = Array.from({ length: H }, () => Array<boolean>(W).fill(true));
-  const azar = aleatorio(semilla);
-  const pila: [number, number][] = [[0, 0]];
-  const visto = new Set(['0,0']);
-  g[1][1] = false;
-  while (pila.length) {
-    const [cx, cy] = pila[pila.length - 1];
-    const vecinos = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][])
-      .map(([dx, dy]) => [cx + dx, cy + dy, dx, dy] as const)
-      .filter(([x, y]) => x >= 0 && y >= 0 && x < ancho && y < alto && !visto.has(`${x},${y}`));
-    if (!vecinos.length) {
-      pila.pop();
-      continue;
-    }
-    const [nx, ny, dx, dy] = vecinos[Math.floor(azar() * vecinos.length)];
-    g[cy * 2 + 1 + dy][cx * 2 + 1 + dx] = false;
-    g[ny * 2 + 1][nx * 2 + 1] = false;
-    visto.add(`${nx},${ny}`);
-    pila.push([nx, ny]);
-  }
-  return g;
-}
 
 function pintar(ctx: CanvasRenderingContext2D, d: Dibujo, x0: number, y0: number) {
   d.forEach((fila, y) => {
@@ -101,9 +87,13 @@ function pintarMapa(muros: boolean[][]): HTMLCanvasElement {
 
 /** Desliza, usa la cruceta o las flechas. Avanza hasta el próximo cruce. */
 export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
-  const ancho = Math.min(14, Math.max(3, config.ancho ?? 9));
-  const alto = Math.min(14, Math.max(3, config.alto ?? 9));
-  const niebla = config.niebla !== false;
+  const { dificultad, ambiente } = useJuego();
+  const porDefecto = por(dificultad, [7, 9, 11]);
+  const ancho = Math.min(14, Math.max(3, config.tamano ?? config.ancho ?? porDefecto));
+  const alto = Math.min(14, Math.max(3, config.tamano ?? config.alto ?? porDefecto));
+  const niebla = config.niebla ?? dificultad !== 'facil';
+  // En el ambiente "girasol" la ficha es un girasol; si no, la estrellita.
+  const ficha = ambiente === 'girasol' ? girasolChico : estrellaChica;
   const muros = useMemo(() => generar(ancho, alto, config.semilla ?? 7), [ancho, alto, config.semilla]);
   const W = muros[0].length;
   const H = muros.length;
@@ -120,7 +110,7 @@ export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Con
   const vistas = useRef(new Set<string>());
   const huellas = useRef(new Set<string>(['1,1']));
   const enviado = useRef(false);
-  const { aviso, enviar } = useEnvio();
+  const { aviso, enviar, reintentar } = useEnvio();
 
   useEffect(() => {
     if (!jugando || llego) return;
@@ -186,7 +176,7 @@ export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Con
       // estrella con un saltito al moverse
       const moviendo = d.x !== p.x || d.y !== p.y;
       const salto = moviendo ? -1 : Math.floor(ahora / 500) % 2 === 0 ? 0 : -1;
-      pintar(ctx, estrellaChica, Math.round(d.x * T), Math.round(d.y * T) + salto);
+      pintar(ctx, ficha, Math.round(d.x * T), Math.round(d.y * T) + salto);
 
       // luciérnagas (emiten luz: van encima de la niebla)
       for (const l of luciernagas) {
@@ -201,7 +191,7 @@ export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Con
     };
     id = requestAnimationFrame(cuadro);
     return () => cancelAnimationFrame(id);
-  }, [jugando, muros, W, H, meta, config.meta, niebla]);
+  }, [jugando, muros, W, H, meta, config.meta, niebla, ficha]);
 
   useEffect(() => {
     if (!llego || enviado.current) return;
@@ -217,33 +207,22 @@ export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Con
     return () => window.clearTimeout(t);
   }, [llego, enviar, enviarPuntaje]);
 
-  const libre = useCallback((x: number, y: number) => y >= 0 && y < H && x >= 0 && x < W && !muros[y][x], [muros, W, H]);
-
   const mover = useCallback(
     (dx: number, dy: number) => {
       if (llego) return;
-      let { x, y } = pos.current;
-      let n = 0;
-      // Avanza mientras el pasillo siga recto y sin desvíos (se detiene en cada cruce).
-      while (libre(x + dx, y + dy)) {
-        x += dx;
-        y += dy;
-        n++;
-        huellas.current.add(`${x},${y}`);
-        if (x === meta.x && y === meta.y) break;
-        const lados = dx !== 0 ? libre(x, y - 1) || libre(x, y + 1) : libre(x - 1, y) || libre(x + 1, y);
-        if (lados && n % 2 === 0) break;
-      }
-      if (!n) {
+      const camino = avanzar(muros, pos.current, dx, dy, meta);
+      if (!camino.length) {
         tocar('golpe');
         return;
       }
       tocar('paso');
-      pos.current = { x, y };
+      camino.forEach((p) => huellas.current.add(`${p.x},${p.y}`));
+      const fin = camino[camino.length - 1];
+      pos.current = fin;
       setPasos((s) => s + 1);
-      if (x === meta.x && y === meta.y) setLlego(true);
+      if (fin.x === meta.x && fin.y === meta.y) setLlego(true);
     },
-    [libre, llego, meta],
+    [muros, llego, meta],
   );
 
   useEffect(() => {
@@ -286,7 +265,7 @@ export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Con
       nombre="Laberinto"
       icono={config.meta === 'caja' ? 'regalo' : 'corazon'}
       dia={dia}
-      como="Desliza el dedo sobre el jardín o usa la cruceta. La estrellita corre hasta el próximo cruce."
+      como={`Desliza el dedo sobre el jardín o usa la cruceta. ${ambiente === 'girasol' ? 'El girasol' : 'La estrellita'} corre hasta el próximo cruce.${niebla ? ' Hay niebla: solo ves cerca de ti.' : ''}`}
       onEmpezar={() => setJugando(true)}
       enunciado={config.enunciado}
       hud={
@@ -329,7 +308,7 @@ export default function Laberinto({ config, enviarPuntaje, dia }: PropsJuego<Con
           <p className={estilos.nota}>{niebla ? 'La luz te sigue: explora sin miedo.' : ' '}</p>
         </div>
       </div>
-      <Aviso texto={aviso} />
+      <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );
 }

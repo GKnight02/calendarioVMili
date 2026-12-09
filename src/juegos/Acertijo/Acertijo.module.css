@@ -286,6 +286,79 @@
   color: var(--azul-claro);
 }
 
+/* Tarjetas de pista clavadas (día 11): se ven desde el inicio */
+.tarjetas {
+  display: grid;
+  gap: var(--e3);
+  margin: 0 0 var(--e5);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .tarjetas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tarjetaPista {
+  position: relative;
+  display: flex;
+  gap: var(--e2);
+  align-items: flex-start;
+  padding: var(--e4) var(--e3) var(--e3);
+  font-size: var(--t-s);
+  line-height: 1.25;
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow:
+    inset 0 -4px 0 var(--caramelo),
+    0 0 0 var(--p) var(--noche);
+  rotate: calc((var(--i) - 1) * 2deg);
+  transition:
+    transform var(--medio) var(--rebote),
+    background var(--medio) var(--suave);
+}
+
+/* chinche */
+.tarjetaPista::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  background: var(--fresa);
+  box-shadow: inset -2px -2px 0 var(--madera);
+}
+
+.tapada {
+  color: var(--crema);
+  background: var(--madera);
+  transform: perspective(500px) rotateY(180deg);
+}
+
+.tapada > * {
+  transform: scaleX(-1);
+}
+
+.numeroPista {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  color: var(--hueso);
+  background: var(--azul);
+}
+
+.todo {
+  color: var(--fresa);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .personaje,
   .hoja,

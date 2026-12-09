@@ -127,3 +127,15 @@ export const canasta = [
   '..NNNNNNNNNNNNNNNNNNNN..',
   '........................',
 ];
+
+/** Girasol de 8x8: la ficha del laberinto del día 22. */
+export const girasolChico = [
+  '..Y..Y..',
+  '.YYYYYY.',
+  'YYMMMMYY',
+  '.YMKKMY.',
+  '.YMKKMY.',
+  'YYMMMMYY',
+  '.YYYYYY.',
+  '..Y..Y..',
+];

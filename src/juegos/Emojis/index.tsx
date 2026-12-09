@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import type { PropsJuego, Resultado } from '../../tipos';
 import { Cabina } from '../Cabina/Cabina';
-import { EntradaRespuesta } from '../comun';
+import { EntradaRespuesta, pendiente } from '../comun';
 import estilos from './Emojis.module.css';
 
 type Config = { enunciado: string; emojis: string; placeholder?: string; categoria?: string };
@@ -16,7 +16,7 @@ function grafemas(texto: string): string[] {
 /** Cine: se abre el telón y los emojis aparecen en la pantalla. Los emojis son contenido, no interfaz. */
 export default function Emojis({ config, enviarRespuesta, dia }: PropsJuego<Config>) {
   const [estado, setEstado] = useState<{ tipo: 'bien' | 'mal'; n: number } | null>(null);
-  const lista = grafemas(config.emojis ?? '');
+  const lista = pendiente(config.emojis) ? [] : grafemas(config.emojis ?? '');
 
   function alResultado(r: Resultado) {
     if (r.error) return;
@@ -50,7 +50,7 @@ export default function Emojis({ config, enviarRespuesta, dia }: PropsJuego<Conf
                   </span>
                 ))
               ) : (
-                <span className={estilos.todo}>TODO: emojis</span>
+                <span className={estilos.todo}>TODO: emojis de la película</span>
               )}
             </p>
           )}

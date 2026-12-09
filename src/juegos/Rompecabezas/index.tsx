@@ -5,11 +5,12 @@ import { spritePorNombre } from '../../sprites/dibujos';
 import { tocar } from '../../hooks/useSonido';
 import { Barra, Cabina, Dato } from '../Cabina/Cabina';
 import { CapaEfectos, useEfectos } from '../efectos/Efectos';
-import { Aviso, barajar, useEnvio } from '../comun';
+import { por } from '../ambientes';
+import { Aviso, barajar, rutaMedia, useEnvio, useJuego } from '../comun';
 import estilos from './Rompecabezas.module.css';
 
-/** imagen: ruta a una foto propia (public/media/...). Si no hay, usa un sprite. lado: 3 o 4. */
-type Config = { enunciado: string; imagen?: string | null; sprite?: string; lado?: number };
+/** imagen: foto propia (media/...). Si no hay, un sprite. piezas: 9 o 16 (si no, según la dificultad). */
+type Config = { enunciado: string; imagen?: string | null; sprite?: string; piezas?: number; lado?: number };
 
 type Agarre = { id: number; x0: number; y0: number; dx: number; dy: number; movio: boolean };
 
@@ -23,18 +24,22 @@ function desordenar(n: number): number[] {
 
 /** Arrastra una pieza sobre otra (o toca dos) para cambiarlas de lugar. */
 export default function Rompecabezas({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
-  const lado = config.lado === 4 ? 4 : 3;
+  const { dificultad } = useJuego();
+  const pedido = config.piezas ? Math.round(Math.sqrt(config.piezas)) : config.lado;
+  const lado = pedido === 4 || pedido === 3 ? pedido : por(dificultad, [3, 4, 4]);
+  const conGuia = dificultad !== 'dificil';
   const total = lado * lado;
+  const imagen = config.imagen && !config.imagen.includes('TODO') ? rutaMedia(config.imagen) : null;
   const url = useMemo(
-    () => config.imagen || dibujoAUrl(spritePorNombre(config.sprite ?? 'girasol'), 'C'),
-    [config.imagen, config.sprite],
+    () => imagen || dibujoAUrl(spritePorNombre(config.sprite ?? 'girasol'), 'C'),
+    [imagen, config.sprite],
   );
   /** piezas[posición] = id de la pieza que está ahí */
   const [piezas, setPiezas] = useState<number[]>(() => desordenar(total));
   const [elegida, setElegida] = useState<number | null>(null);
   const [agarre, setAgarre] = useState<Agarre | null>(null);
   const [movidas, setMovidas] = useState(0);
-  const { aviso, enviar } = useEnvio();
+  const { aviso, enviar, reintentar } = useEnvio();
   const { efectos, lanzarEn } = useEfectos();
   const enviado = useRef(false);
   const tablero = useRef<HTMLDivElement>(null);
@@ -134,7 +139,7 @@ export default function Rompecabezas({ config, enviarPuntaje, dia }: PropsJuego<
       nombre="Rompecabezas"
       icono={config.sprite ?? 'girasol'}
       dia={dia}
-      como="Arrastra una pieza sobre otra para cambiarlas. También puedes tocar dos piezas."
+      como={`Arrastra una pieza sobre otra para cambiarlas. También puedes tocar dos piezas.${conGuia ? '' : ' Hoy no hay foto de guía.'}`}
       enunciado={config.enunciado}
       hud={
         <>
@@ -187,13 +192,16 @@ export default function Rompecabezas({ config, enviarPuntaje, dia }: PropsJuego<
           </div>
           {lista && <span className={estilos.destello} aria-hidden="true" />}
         </div>
-        <figure className={estilos.guia}>
-          <span className={estilos.cinta} aria-hidden="true" />
-          <img src={url} alt="Así queda la imagen" />
-          <figcaption>Así queda</figcaption>
-        </figure>
+        {conGuia && (
+          <figure className={estilos.guia}>
+            <span className={estilos.cinta} aria-hidden="true" />
+            <img src={url} alt="Así queda la imagen" />
+            <figcaption>Así queda</figcaption>
+          </figure>
+        )}
       </div>
-      <Aviso texto={aviso} />
+      {config.imagen?.includes('TODO') && <p className={estilos.todo}>TODO: falta la foto ({config.imagen}). Mientras, se arma el girasol.</p>}
+      <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );
 }

@@ -10,6 +10,8 @@ export type Vale = {
   titulo: string;
   premio: string;
   premio_sprite: string;
+  /** Solo existe en vales ya ganados: el archivo de premio no se ve antes. */
+  media_premio: string | null;
   mensaje: string | null;
   estado: 'disponible' | 'pedido' | 'canjeado';
   ganado_en: string;
@@ -35,21 +37,74 @@ export async function cargarDia(db: D1Database, n: number): Promise<FilaDia | nu
   return db.prepare('SELECT * FROM dias WHERE dia = ?').bind(n).first<FilaDia>();
 }
 
-/** Config que sí puede ver el navegador. Nunca incluye respuestas. */
+export type Dificultad = 'facil' | 'medio' | 'dificil';
+
+/**
+ * 1–10 fácil, 11–20 media, 21–25 difícil. Sale del número de día para que, si un juego
+ * cambia de día, su dificultad lo siga; "dificultad" en la config la fuerza.
+ */
+export function dificultadDe(fila: Pick<FilaDia, 'dia' | 'config'>): Dificultad {
+  const elegida = leerJson<Record<string, unknown>>(fila.config, {}).dificultad;
+  if (elegida === 'facil' || elegida === 'medio' || elegida === 'dificil') return elegida;
+  return fila.dia <= 10 ? 'facil' : fila.dia <= 20 ? 'medio' : 'dificil';
+}
+
+/** Config que sí puede ver el navegador. Nunca incluye respuestas ni media_premio. */
 export function configPublica(fila: FilaDia): Record<string, unknown> {
   const config = leerJson<Record<string, unknown>>(fila.config, {});
-  if (fila.tipo === 'ahorcado') {
-    const palabra = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
-    config.mascara = mascara(palabra);
+  config.dificultad = dificultadDe(fila);
+  switch (fila.tipo) {
+    case 'ahorcado': {
+      const palabra = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
+      config.mascara = mascara(palabra);
+      break;
+    }
+    case 'atrapadulces':
+      // La meta se muestra en pantalla: es la misma que exige el servidor.
+      config.meta = fila.puntaje_min ?? 1;
+      break;
+    case 'rascagana':
+      // Lo que se raspa es el premio mismo.
+      config.texto ??= fila.premio;
+      config.sprite ??= fila.premio_sprite;
+      break;
+    case 'carta':
+      config.regalo ??= fila.premio;
+      break;
   }
   return config;
 }
 
-/** Pista 1 tras 2 fallos, la siguiente cada 2 fallos más. */
+/** Fallos para ver la primera pista: antes en los días fáciles, después en los difíciles. */
+const PRIMERA_PISTA: Record<Dificultad, number> = { facil: 1, medio: 2, dificil: 3 };
+
+/** La primera pista según la dificultad; la siguiente, cada 2 fallos más. */
 export function pistasVisibles(fila: FilaDia, fallos: number): string[] {
   const pistas = leerJson<string[]>(fila.pistas, []);
-  if (fallos < 2 || pistas.length === 0) return [];
-  return pistas.slice(0, Math.min(pistas.length, 1 + Math.floor((fallos - 2) / 2)));
+  const umbral = PRIMERA_PISTA[dificultadDe(fila)];
+  if (fallos < umbral || pistas.length === 0) return [];
+  return pistas.slice(0, Math.min(pistas.length, 1 + Math.floor((fallos - umbral) / 2)));
+}
+
+/** Ruleta: el servidor elige el segmento con azar criptográfico. */
+export function sortearSegmento(fila: FilaDia): { indice: number; premio: string } | null {
+  const segmentos = leerJson<{ segmentos?: unknown }>(fila.config, {}).segmentos;
+  if (!Array.isArray(segmentos) || segmentos.length === 0) return null;
+  const n = segmentos.length;
+  // Rechazo para que todos los segmentos tengan la misma probabilidad.
+  const limite = Math.floor(0x100000000 / n) * n;
+  const caja = new Uint32Array(1);
+  do crypto.getRandomValues(caja);
+  while (caja[0] >= limite);
+  const indice = caja[0] % n;
+  return { indice, premio: String(segmentos[indice]) };
+}
+
+/** Índice del segmento que corresponde a un premio ya guardado (para que la ruleta pare ahí). */
+export function indiceDeSegmento(fila: FilaDia, premio: string | undefined): number | undefined {
+  const segmentos = leerJson<{ segmentos?: unknown[] }>(fila.config, {}).segmentos ?? [];
+  const i = segmentos.indexOf(premio);
+  return i >= 0 ? i : undefined;
 }
 
 export function enlaceWhatsapp(env: Pick<Env, 'WHATSAPP'>, texto: string): string {
@@ -66,23 +121,27 @@ export function esDeHabilidad(fila: FilaDia): boolean {
   return fila.respuestas === null;
 }
 
+/** El premio del vale es el guardado al ganar (la ruleta lo decide); si no hay, el del día. */
+export const COLUMNAS_VALE = `v.dia, d.titulo, COALESCE(v.premio, d.premio) AS premio, d.premio_sprite, d.media_premio,
+  d.mensaje, v.estado, v.ganado_en, v.pedido_en, v.canjeado_en`;
+
 export async function cargarVale(db: D1Database, n: number): Promise<Vale | null> {
   return db
     .prepare(
-      `SELECT v.dia, d.titulo, d.premio, d.premio_sprite, d.mensaje, v.estado, v.ganado_en, v.pedido_en, v.canjeado_en
-       FROM vales v JOIN dias d ON d.dia = v.dia WHERE v.dia = ?`,
+      `SELECT ${COLUMNAS_VALE} FROM vales v JOIN dias d ON d.dia = v.dia WHERE v.dia = ?`,
     )
     .bind(n)
     .first<Vale>();
 }
 
 /** Vale de muestra para la previsualización del admin (no toca la base). */
-export function valeDePrueba(fila: FilaDia): Vale {
+export function valeDePrueba(fila: FilaDia, premio = fila.premio): Vale {
   return {
     dia: fila.dia,
     titulo: fila.titulo,
-    premio: fila.premio,
+    premio,
     premio_sprite: fila.premio_sprite,
+    media_premio: fila.media_premio,
     mensaje: fila.mensaje,
     estado: 'disponible',
     ganado_en: ahoraSql(),
@@ -112,6 +171,8 @@ export async function registrarIntento(
   n: number,
   correcto: boolean,
   detalle: string,
+  /** Premio que queda en el vale (la ruleta manda el suyo). */
+  premio?: string,
 ): Promise<number> {
   const t = ahoraSql();
   const stmts: D1PreparedStatement[] = [
@@ -127,7 +188,9 @@ export async function registrarIntento(
   if (correcto) {
     stmts.push(
       db.prepare('UPDATE progreso SET completado_en = ? WHERE dia = ? AND completado_en IS NULL').bind(t, n),
-      db.prepare('INSERT OR IGNORE INTO vales (dia, ganado_en) VALUES (?, ?)').bind(n, t),
+      db
+        .prepare('INSERT OR IGNORE INTO vales (dia, ganado_en, premio) VALUES (?, ?, COALESCE(?, (SELECT premio FROM dias WHERE dia = ?)))')
+        .bind(n, t, premio ?? null, n),
       db.prepare(`INSERT INTO eventos (tipo, dia) VALUES ('completado', ?)`).bind(n),
     );
   }

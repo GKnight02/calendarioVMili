@@ -669,3 +669,380 @@
     animation: none;
   }
 }
+
+/* ================================================================
+ * DIFICULTAD Y ADORNOS DEL AMBIENTE
+ * ================================================================ */
+
+/* Adornos del día junto al nombre del cartucho: se mecen por turnos */
+.adornos {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.adorno {
+  --escala: 2;
+  filter: drop-shadow(2px 2px 0 var(--chasis-sombra));
+  animation: mecer 2.6s var(--ola) calc(var(--i) * -0.7s) infinite;
+}
+
+@keyframes mecer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(6deg);
+  }
+}
+
+@media (max-width: 460px) {
+  .adornos {
+    display: none;
+  }
+}
+
+/* Insignia de dificultad: tres bloques que se encienden */
+.dificultad {
+  --color-nivel: var(--hoja);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 8px 6px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--hueso);
+  background: var(--noche);
+  box-shadow: 0 0 0 2px var(--chasis-sombra);
+}
+
+.dificultad[data-nivel='medio'] {
+  --color-nivel: var(--girasol);
+}
+
+.dificultad[data-nivel='dificil'] {
+  --color-nivel: var(--fresa);
+}
+
+.pips {
+  display: flex;
+  gap: 2px;
+}
+
+.pips > span {
+  width: 4px;
+  height: 8px;
+  background: color-mix(in srgb, var(--hueso) 18%, var(--noche));
+}
+
+.pips > .pipLleno {
+  background: var(--color-nivel);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-nivel) 70%, transparent);
+}
+
+.textoNivel[data-nivel='facil'] {
+  color: var(--hoja);
+}
+.textoNivel[data-nivel='medio'] {
+  color: var(--girasol);
+}
+.textoNivel[data-nivel='dificil'] {
+  color: var(--fresa);
+}
+
+/* Satélites: los adornos dan vueltas alrededor del protagonista */
+.orbita {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: orbitar 9s linear infinite;
+  animation-delay: calc(var(--i) / var(--n) * -9s);
+}
+
+.satelite {
+  --escala: 2;
+  transform: translateY(-64px);
+  filter: drop-shadow(2px 2px 0 var(--noche));
+  /* el sprite no gira con la órbita: queda derecho */
+  animation: contraOrbita 9s linear infinite;
+  animation-delay: inherit;
+}
+
+@keyframes orbitar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes contraOrbita {
+  from {
+    transform: translateY(-64px) rotate(0deg);
+  }
+  to {
+    transform: translateY(-64px) rotate(-360deg);
+  }
+}
+
+/* ================================================================
+ * AMBIENTES (src/juegos/ambientes.ts): decorado de cada día
+ * ================================================================ */
+
+/* Día 1 · calendario de pared con corazones */
+[data-ambiente='calendario'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    radial-gradient(circle, color-mix(in srgb, var(--fresa) 30%, transparent) 0 3px, transparent 3px) 0 0 / 28px 28px,
+    radial-gradient(circle, color-mix(in srgb, var(--violeta-claro) 22%, transparent) 0 2px, transparent 2px) 14px 14px / 28px 28px,
+    linear-gradient(var(--cielo-alto) 0 40%, var(--violeta) 40%);
+}
+
+/* Día 2 · cocina: azulejos de noche y mantel a cuadros */
+[data-ambiente='cocina'] {
+  --chasis: var(--caramelo);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  background: repeating-conic-gradient(var(--fresa) 0 25%, var(--hueso) 0 50%) 0 0 / 16px 16px;
+  --pantalla:
+    linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 16%, transparent) 0 2px, transparent 2px) 0 0 / 30px 30px,
+    linear-gradient(color-mix(in srgb, var(--azul-claro) 16%, transparent) 0 2px, transparent 2px) 0 0 / 30px 30px,
+    linear-gradient(var(--azul-noche) 0 72%, var(--madera) 72% 76%, var(--caramelo) 76%);
+}
+
+/* Día 3 · chocolatería: tabletas en bandas de cacao */
+[data-ambiente='chocolateria'] {
+  --chasis: var(--madera);
+  --chasis-luz: var(--caramelo);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    repeating-linear-gradient(90deg, transparent 0 38px, color-mix(in srgb, var(--noche) 40%, transparent) 38px 40px),
+    repeating-linear-gradient(0deg, transparent 0 38px, color-mix(in srgb, var(--noche) 40%, transparent) 38px 40px),
+    color-mix(in srgb, var(--madera) 70%, var(--noche));
+}
+
+/* Día 4 · florería: paño verde con florecitas */
+[data-ambiente='floreria'] {
+  --chasis: var(--hoja);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    radial-gradient(circle, var(--girasol) 0 2px, transparent 2px) 0 0 / 36px 36px,
+    radial-gradient(circle, var(--fresa) 0 2px, transparent 2px) 18px 18px / 36px 36px,
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--hoja) 85%, var(--noche)) 0 2px, var(--hoja) 2px 8px);
+}
+
+/* Día 5 · karaoke: escenario con haces de luz */
+[data-ambiente='karaoke'] {
+  --chasis: var(--violeta);
+  --chasis-luz: var(--violeta-claro);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    conic-gradient(from 160deg at 20% -10%, transparent 0 8deg, color-mix(in srgb, var(--girasol) 18%, transparent) 8deg 22deg, transparent 22deg),
+    conic-gradient(from 178deg at 80% -10%, transparent 0 8deg, color-mix(in srgb, var(--fresa) 18%, transparent) 8deg 22deg, transparent 22deg),
+    linear-gradient(var(--noche) 0 78%, var(--madera) 78% 80%, var(--caramelo) 80%);
+}
+
+/* Día 6 · mercado: toldo a rayas sobre el cuaderno (tema claro) */
+[data-ambiente='mercado'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--madera);
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 18px, var(--hueso) 18px 36px);
+  --pantalla:
+    linear-gradient(90deg, color-mix(in srgb, var(--hoja) 25%, transparent) 0 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(color-mix(in srgb, var(--hoja) 25%, transparent) 0 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--hueso);
+}
+
+/* Día 7 · cumpleaños: banderines arriba */
+[data-ambiente='cumpleanos'] {
+  --chasis: var(--violeta);
+  --chasis-luz: var(--violeta-claro);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    conic-gradient(from 135deg at 50% 0, var(--fresa) 0 90deg, transparent 90deg) 0 0 / 40px 20px repeat-x,
+    conic-gradient(from 135deg at 50% 0, var(--girasol) 0 90deg, transparent 90deg) 20px 0 / 40px 20px repeat-x,
+    linear-gradient(var(--violeta) 0 100%);
+}
+
+/* Día 8 · álbum: corcho con chinches */
+[data-ambiente='album'] {
+  --chasis: var(--madera);
+  --chasis-luz: var(--caramelo);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    radial-gradient(circle, var(--madera) 0 1px, transparent 1px) 0 0 / 7px 7px,
+    radial-gradient(circle, color-mix(in srgb, var(--crema) 40%, transparent) 0 1px, transparent 1px) 3px 4px / 9px 9px,
+    var(--caramelo);
+}
+
+/* Día 9 · pollería: mantel rojo a cuadros */
+[data-ambiente='polleria'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    linear-gradient(90deg, color-mix(in srgb, var(--fresa) 55%, transparent) 0 50%, transparent 50%) 0 0 / 32px 32px,
+    linear-gradient(color-mix(in srgb, var(--fresa) 55%, transparent) 0 50%, transparent 50%) 0 0 / 32px 32px,
+    var(--madera);
+}
+
+/* Día 10 · dulcería: chasis a rayas (el tema ya lo trae) y lluvia de confites */
+[data-ambiente='dulceria'] {
+  --pantalla:
+    radial-gradient(circle, var(--fresa) 0 2px, transparent 2px) 0 0 / 30px 30px,
+    radial-gradient(circle, var(--azul-claro) 0 2px, transparent 2px) 15px 15px / 30px 30px,
+    var(--azul-noche);
+}
+
+/* Día 11 · viaje: mapa con camino punteado */
+[data-ambiente='viaje'] {
+  --chasis: var(--caramelo);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    repeating-linear-gradient(-30deg, transparent 0 40px, color-mix(in srgb, var(--fresa) 40%, transparent) 40px 44px, transparent 44px 60px),
+    linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 12%, transparent) 0 2px, transparent 2px) 0 0 / 24px 24px,
+    linear-gradient(color-mix(in srgb, var(--azul-claro) 12%, transparent) 0 2px, transparent 2px) 0 0 / 24px 24px,
+    var(--azul-noche);
+}
+
+/* Día 12 · carta: sobres de noche */
+[data-ambiente='carta'] {
+  --chasis: var(--crema);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--caramelo);
+  --pantalla:
+    linear-gradient(135deg, transparent 0 46%, color-mix(in srgb, var(--crema) 14%, transparent) 46% 54%, transparent 54%) 0 0 / 40px 28px,
+    linear-gradient(225deg, transparent 0 46%, color-mix(in srgb, var(--crema) 14%, transparent) 46% 54%, transparent 54%) 0 0 / 40px 28px,
+    var(--azul-noche);
+}
+[data-ambiente='carta'] .nombre {
+  color: var(--madera);
+  text-shadow: 0 2px 0 var(--hueso);
+}
+
+/* Día 13 · pintura: gotas de colores */
+[data-ambiente='pintura'] {
+  --chasis: var(--azul);
+  --chasis-luz: var(--azul-claro);
+  --chasis-sombra: var(--azul-noche);
+  --pantalla:
+    radial-gradient(circle at 12% 20%, var(--azul) 0 16px, transparent 16px),
+    radial-gradient(circle at 88% 30%, var(--madera) 0 22px, transparent 22px),
+    radial-gradient(circle at 20% 88%, var(--noche) 0 20px, transparent 20px),
+    radial-gradient(circle at 85% 85%, var(--azul-claro) 0 12px, transparent 12px),
+    var(--violeta);
+}
+
+/* Día 14 · pizarra de clase */
+[data-ambiente='pizarra'] {
+  --chasis: var(--madera);
+  --chasis-luz: var(--caramelo);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    linear-gradient(transparent 0 calc(100% - 10px), var(--madera) calc(100% - 10px)),
+    radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--hueso) 6%, transparent) 0 30%, transparent 30%),
+    color-mix(in srgb, var(--hoja) 55%, var(--noche));
+}
+
+/* Día 15 · jardín: el tema ya trae colinas; se suma un cielo con estrellas */
+[data-ambiente='jardin'] {
+  --pantalla:
+    radial-gradient(circle, var(--hueso) 0 1px, transparent 1px) 0 0 / 44px 30px,
+    radial-gradient(ellipse at 20% 112%, var(--hoja) 0 34%, transparent 34%),
+    radial-gradient(ellipse at 85% 118%, color-mix(in srgb, var(--hoja) 70%, var(--noche)) 0 40%, transparent 40%),
+    linear-gradient(var(--cielo-alto) 0 35%, var(--cielo-medio) 35% 70%, var(--violeta) 70%);
+}
+
+/* Día 16 · cine: butacas abajo */
+[data-ambiente='cine'] {
+  --pantalla:
+    radial-gradient(ellipse at 50% 112%, var(--fresa) 0 12%, transparent 12%) 0 100% / 44px 60px repeat-x,
+    var(--noche);
+}
+
+/* Día 17 · bóveda: igual que su tema, con una veta de luz */
+[data-ambiente='boveda'] {
+  --pantalla:
+    linear-gradient(115deg, transparent 0 40%, color-mix(in srgb, var(--hoja) 10%, transparent) 40% 46%, transparent 46%),
+    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--hoja) 10%, transparent) 3px 4px),
+    var(--noche);
+}
+
+/* Día 18 · recuerdos: cuerda con fotos colgadas */
+[data-ambiente='recuerdos'] {
+  --chasis: var(--hoja);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    linear-gradient(transparent 0 22px, var(--caramelo) 22px 24px, transparent 24px),
+    linear-gradient(90deg, transparent 0 18px, var(--hueso) 18px 30px, transparent 30px) 0 18px / 56px 16px repeat-x,
+    var(--azul-noche);
+}
+
+/* la cuerda va arriba: el juego empieza debajo de las fotos colgadas */
+[data-ambiente='recuerdos'] .juego {
+  padding-top: 32px;
+}
+
+/* Día 20 · perfil: expediente sobre el escritorio */
+[data-ambiente='perfil'] {
+  --pantalla:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--girasol) 16%, transparent) 0 55%, transparent 55%),
+    repeating-linear-gradient(90deg, var(--madera) 0 30px, color-mix(in srgb, var(--madera) 80%, var(--noche)) 30px 32px);
+}
+
+/* Día 22 · girasol: seto con florecitas */
+[data-ambiente='girasol'] {
+  --chasis: var(--girasol-oscuro);
+  --chasis-luz: var(--girasol);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    radial-gradient(circle, var(--girasol) 0 2px, transparent 2px) 0 0 / 40px 40px,
+    var(--cielo-alto);
+}
+
+/* Día 23 · detective: lupa de luz */
+[data-ambiente='detective'] {
+  --pantalla:
+    radial-gradient(circle at 78% 22%, color-mix(in srgb, var(--azul-claro) 18%, transparent) 0 40px, transparent 40px),
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--girasol) 16%, transparent) 0 55%, transparent 55%),
+    repeating-linear-gradient(0deg, var(--madera) 0 22px, color-mix(in srgb, var(--madera) 80%, var(--noche)) 22px 24px);
+}
+
+/* Día 24 · estrellas: el cielo más lleno de todos */
+[data-ambiente='estrellas'] {
+  --chasis: var(--azul-noche);
+  --chasis-luz: var(--azul);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    radial-gradient(circle, var(--hueso) 0 1px, transparent 1px) 0 0 / 23px 19px,
+    radial-gradient(circle, var(--girasol) 0 1px, transparent 1px) 11px 7px / 37px 29px,
+    radial-gradient(circle at 82% 16%, var(--hueso) 0 18px, color-mix(in srgb, var(--hueso) 18%, transparent) 18px 30px, transparent 30px),
+    linear-gradient(var(--noche) 0 40%, var(--cielo-alto) 40% 75%, var(--violeta) 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adorno,
+  .orbita,
+  .satelite {
+    animation: none;
+  }
+  .orbita {
+    transform: rotate(calc(var(--i) / var(--n) * 360deg));
+  }
+  .satelite {
+    transform: translateY(-64px) rotate(calc(var(--i) / var(--n) * -360deg));
+  }
+}

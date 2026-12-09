@@ -5,10 +5,19 @@ import { Sprite } from '../../sprites/Sprite';
 import { conPixeles } from '../../sprites/paleta';
 import { buho } from '../../sprites/dibujos/iconos';
 import { Cabina } from '../Cabina/Cabina';
-import { EntradaRespuesta } from '../comun';
+import { ambienteDe } from '../ambientes';
+import { EntradaRespuesta, pendiente, useJuego } from '../comun';
 import estilos from './Acertijo.module.css';
 
-type Config = { acertijo: string; personaje?: string; nombre?: string; placeholder?: string };
+/** enunciado: el acertijo (acertijo: nombre antiguo). pistas_visibles: tarjetas que se ven desde el inicio. */
+type Config = {
+  enunciado?: string;
+  acertijo?: string;
+  pistas_visibles?: string[];
+  personaje?: string;
+  nombre?: string;
+  placeholder?: string;
+};
 
 /** El búho con los ojos cerrados: para parpadear. */
 const buhoParpadea = conPixeles(buho, [
@@ -22,12 +31,18 @@ const RESPUESTAS_MAL = ['Hu-hu... no es eso.', 'Piénsalo otra vez.', 'Mmm, frí
 export default function Acertijo({ config, enviarRespuesta, dia }: PropsJuego<Config>) {
   const [leido, setLeido] = useState(false);
   const [animo, setAnimo] = useState<{ tipo: 'bien' | 'mal'; n: number } | null>(null);
+  const { dificultad, ambiente } = useJuego();
   const personaje = config.personaje ?? 'buho';
   const esBuho = personaje === 'buho';
+  const texto = config.enunciado ?? config.acertijo;
+  const visibles = (config.pistas_visibles ?? []).filter(Boolean);
+  // En difícil las tarjetas se destapan de a una: la primera al inicio, otra con cada fallo.
+  const [destapadas, setDestapadas] = useState(dificultad === 'dificil' ? 1 : visibles.length);
 
   function alResultado(r: Resultado) {
     if (r.error) return;
     setAnimo((a) => ({ tipo: r.correcto ? 'bien' : 'mal', n: (a?.n ?? 0) + 1 }));
+    if (!r.correcto) setDestapadas((d) => Math.min(visibles.length, d + 1));
   }
 
   return (
@@ -36,7 +51,13 @@ export default function Acertijo({ config, enviarRespuesta, dia }: PropsJuego<Co
       nombre="Acertijo"
       icono={personaje}
       dia={dia}
-      como="Escucha al búho con atención. La respuesta está en sus palabras."
+      como={
+        visibles.length
+          ? dificultad === 'dificil'
+            ? 'Las tarjetas se destapan de a una: cada intento fallido muestra otra.'
+            : 'Lee las tarjetas del búho y adivina.'
+          : 'Escucha al búho con atención. La respuesta está en sus palabras.'
+      }
     >
       <div className={estilos.escena} aria-hidden="true">
         {Array.from({ length: 7 }, (_, i) => (
@@ -75,13 +96,31 @@ export default function Acertijo({ config, enviarRespuesta, dia }: PropsJuego<Co
 
       <div className={estilos.bocadillo}>
         <Dialogo
-          texto={config.acertijo || 'TODO: escribe el acertijo'}
-          nombre={config.nombre ?? 'Búho sabio'}
+          texto={texto || 'TODO: escribe el acertijo'}
+          nombre={config.nombre ?? ambienteDe(ambiente)?.rotulo ?? 'Búho sabio'}
           variante="papel"
           velocidad={30}
           onTerminar={() => setLeido(true)}
         />
       </div>
+
+      {visibles.length > 0 && (
+        <ol className={`${estilos.tarjetas} ${leido ? estilos.visible : estilos.oculto}`}>
+          {visibles.map((p, i) => {
+            const tapada = i >= destapadas;
+            return (
+              <li
+                key={i}
+                className={`${estilos.tarjetaPista} ${tapada ? estilos.tapada : ''}`}
+                style={{ '--i': i } as CSSProperties}
+              >
+                <span className={estilos.numeroPista}>{i + 1}</span>
+                <span className={pendiente(p) ? estilos.todo : ''}>{tapada ? '???' : p}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       <div className={leido ? estilos.visible : estilos.oculto}>
         <EntradaRespuesta

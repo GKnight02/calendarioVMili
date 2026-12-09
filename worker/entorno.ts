@@ -22,6 +22,8 @@ export type FilaDia = {
   pistas: string | null;
   premio: string;
   premio_sprite: string;
+  /** Video, audio o foto que se muestra solo al ganar. */
+  media_premio: string | null;
   mensaje: string | null;
 };
 

@@ -338,3 +338,30 @@
     transition: none;
   }
 }
+
+/* Fotos de la cronología: polaroid ladeada */
+.foto {
+  display: block;
+  width: min(100%, 220px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: 2px auto 2px 0;
+  background: var(--crema);
+  box-shadow:
+    0 0 0 4px var(--hueso),
+    0 8px 0 4px var(--hueso),
+    0 8px 0 6px var(--noche);
+  rotate: -1.5deg;
+  pointer-events: none;
+}
+
+.item:nth-child(even) .foto {
+  rotate: 1.5deg;
+}
+
+.fotoTodo {
+  display: grid;
+  place-items: center;
+  font-size: var(--t-xs);
+  color: var(--fresa);
+}

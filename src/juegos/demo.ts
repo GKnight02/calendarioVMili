@@ -20,7 +20,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'pregunta',
     titulo: 'Pregunta con opciones',
-    config: { enunciado: '¿Cuántas cajitas hay en el estante?', opciones: ['12', '20', '25', '31'] },
+    config: { ambiente: 'pizarra', preguntas: [{ enunciado: '¿Cuántas cajitas hay en el estante?', opciones: ['12', '20', '25', '31'] }] },
     respuestas: ['25'],
     pistas: ['Son tantas como días tiene el calendario'],
     premio: 'Vale de prueba',
@@ -29,17 +29,35 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'pregunta',
     titulo: 'Pregunta escrita',
-    config: { enunciado: '¿Qué animal cuenta los acertijos en esta web?', placeholder: 'un animal' },
+    config: { ambiente: 'carta', preguntas: [{ enunciado: '¿Qué animal cuenta los acertijos en esta web?', placeholder: 'un animal' }] },
     respuestas: ['buho', 'el buho'],
     pistas: ['Sale de noche', 'Hace hu-hu'],
     premio: 'Vale de prueba',
     premio_sprite: 'bombon',
   },
   {
+    tipo: 'pregunta',
+    titulo: 'Pregunta de varias partes',
+    config: {
+      ambiente: 'pintura',
+      preguntas: [
+        { enunciado: '¿De qué color es el girasol?', opciones: ['Amarillo', 'Azul y verde'] },
+        { enunciado: '¿Cuántos días tiene el calendario?', placeholder: 'un número' },
+        { enunciado: 'El estante es de madera', opciones: ['Verdadero', 'Falso'] },
+      ],
+    },
+    respuestas: ['Amarillo|25|Verdadero'],
+    pistas: ['Las tres son fáciles'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'regalo',
+  },
+  {
     tipo: 'acertijo',
     titulo: 'El acertijo del búho',
     config: {
-      acertijo: 'Salgo de noche, soy blanca y redonda, y a veces me ves solo a la mitad. ¿Qué soy?',
+      ambiente: 'estrellas',
+      enunciado: 'Salgo de noche, soy blanca y redonda, y a veces me ves solo a la mitad. ¿Qué soy?',
+      pistas_visibles: ['Brillo de noche', 'Cambio de forma', 'No soy una estrella'],
     },
     respuestas: ['luna', 'la luna'],
     pistas: ['Mira el cielo'],
@@ -49,7 +67,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'ordenar',
     titulo: 'Del más chico al más grande',
-    config: { enunciado: 'Ordena del más chico al más grande', items: ['Gato', 'Ballena', 'Hormiga', 'Caballo'], arriba: 'Más chico', abajo: 'Más grande' },
+    config: { ambiente: 'chocolateria', enunciado: 'Ordena del más chico al más grande', items: ['Gato', 'Ballena', 'Hormiga', 'Caballo'], arriba: 'Más chico', abajo: 'Más grande' },
     respuestas: ['Hormiga|Gato|Caballo|Ballena'],
     pistas: ['El primero cabe en tu dedo'],
     premio: 'Vale de prueba',
@@ -75,7 +93,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'memoria',
     titulo: 'Parejas dulces',
-    config: { enunciado: 'Encuentra las 6 parejas', sprites: ['chocolate', 'gomitas', 'crepe', 'jugo', 'corazon', 'girasol'] },
+    config: { ambiente: 'floreria', enunciado: 'Encuentra las 6 parejas', cartas: ['tulipan', 'rosa', 'girasol', 'papaya', 'ferrero', 'jugo_fresa'] },
     puntaje_min: 6,
     pistas: ['Empieza por las esquinas'],
     premio: 'Vale de prueba',
@@ -84,7 +102,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'sopaletras',
     titulo: 'Sopa de la escena',
-    config: { enunciado: 'Encuentra las 5 palabras', palabras: ['PIXEL', 'ESTANTE', 'MACETA', 'LUNA', 'VALE'], tamano: 9 },
+    config: { ambiente: 'mercado', enunciado: 'Encuentra las 5 palabras', palabras: ['PIXEL', 'ESTANTE', 'MACETA', 'LUNA', 'VALE'], tamano: 9, semilla: 5 },
     puntaje_min: 5,
     pistas: ['Algunas van en diagonal'],
     premio: 'Vale de prueba',
@@ -93,7 +111,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'ahorcado',
     titulo: 'Palabra secreta',
-    config: { enunciado: 'Donde caen los dulces del otro juego', vidas: 6, mascara: '_______' },
+    config: { ambiente: 'jardin', enunciado: 'Donde caen los dulces del otro juego', max_errores: 6, mascara: '_______' },
     respuestas: ['canasta'],
     pistas: ['Es de mimbre'],
     premio: 'Vale de prueba',
@@ -102,7 +120,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'atrapadulces',
     titulo: 'Lluvia de dulces',
-    config: { enunciado: 'Atrapa 15 dulces en 30 segundos', duracion: 30, meta: 15 },
+    config: { ambiente: 'dulceria', enunciado: 'Atrapa 15 dulces en 30 segundos', duracion_seg: 30, meta: 15, dulces: ['gomitas', 'bombon', 'chocolate', 'ferrero'] },
     puntaje_min: 15,
     pistas: ['Quédate cerca del centro'],
     premio: 'Vale de prueba',
@@ -111,7 +129,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'rompecabezas',
     titulo: 'Arma el dibujo',
-    config: { enunciado: 'Arma el girasol', sprite: 'girasol' },
+    config: { ambiente: 'album', enunciado: 'Arma el girasol', sprite: 'girasol', piezas: 9 },
     puntaje_min: 1,
     pistas: ['Empieza por la flor'],
     premio: 'Vale de prueba',
@@ -120,7 +138,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'rascagana',
     titulo: 'Raspa y gana',
-    config: { enunciado: 'Raspa la tarjeta con el dedo', texto: 'Premio de prueba', sprite: 'pollo' },
+    config: { ambiente: 'raspadita', enunciado: 'Raspa la tarjeta con el dedo', texto: 'Premio de prueba', sprite: 'pollo' },
     puntaje_min: 1,
     pistas: [],
     premio: 'Vale de prueba',
@@ -129,7 +147,11 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'ruleta',
     titulo: 'La ruleta',
-    config: { enunciado: 'Gira y mira qué te toca', opciones: ['Crepe', 'Abrazo', 'Peli', 'Helado', 'Paseo', 'Postre', 'Masaje', 'Sorpresa'], gana: 3 },
+    config: {
+      ambiente: 'feria',
+      enunciado: 'Gira y mira qué te toca',
+      segmentos: ['Vale por un crepe', 'Vale por un abrazo', 'Vale por una peli', 'Vale por un helado', 'Vale por un paseo', 'Vale por un masaje de 10 minutos'],
+    },
     puntaje_min: 1,
     pistas: [],
     premio: 'Vale de prueba',
@@ -138,7 +160,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'laberinto',
     titulo: 'Llega al corazón',
-    config: { enunciado: 'Lleva la estrella hasta el corazón', ancho: 9, alto: 9, semilla: 5 },
+    config: { ambiente: 'girasol', enunciado: 'Lleva el girasol hasta el corazón', tamano: 9, semilla: 5 },
     puntaje_min: 1,
     pistas: ['Sigue la pared de la derecha'],
     premio: 'Vale de prueba',
@@ -148,6 +170,7 @@ export const DIAS_DEMO: DiaDemo[] = [
     tipo: 'diferencias',
     titulo: 'Encuentra las diferencias',
     config: {
+      ambiente: 'detective',
       enunciado: 'Hay 3 diferencias',
       sprite: 'pollo',
       cambios: [
@@ -164,7 +187,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'cesar',
     titulo: 'Mensaje en clave',
-    config: { enunciado: 'Gira el disco hasta que el mensaje tenga sentido', cifrado: 'KROD PXQGR' },
+    config: { ambiente: 'boveda', enunciado: 'Gira el disco hasta que el mensaje tenga sentido', cifrado: 'KROD PXQGR', desplazamiento: 3, dificultad: 'facil' },
     respuestas: ['hola mundo'],
     pistas: ['Cada letra avanzó 3 lugares'],
     premio: 'Vale de prueba',
@@ -173,7 +196,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'emojis',
     titulo: 'Peli en emojis',
-    config: { enunciado: '¿Qué película es?', emojis: '🌊🐠🔍' },
+    config: { ambiente: 'cine', enunciado: '¿Qué película es?', emojis: '🌊🐠🔍' },
     respuestas: ['buscando a nemo', 'nemo'],
     pistas: ['Un pez payaso perdido'],
     premio: 'Vale de prueba',
@@ -182,7 +205,7 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'cancion',
     titulo: 'Adivina la canción',
-    config: { enunciado: '¿Qué canción es?', audio: null, opciones: ['Canción A', 'Canción B', 'Canción C'] },
+    config: { ambiente: 'karaoke', enunciado: '¿Qué canción es?', audio: null, opciones: ['Canción A', 'Canción B', 'Canción C'] },
     respuestas: ['Canción B'],
     pistas: ['Es la del medio'],
     premio: 'Vale de prueba',
@@ -192,7 +215,7 @@ export const DIAS_DEMO: DiaDemo[] = [
     tipo: 'carta',
     titulo: 'Carta de prueba',
     config: {
-      titulo: 'Para ti',
+      enunciado: 'Para ti',
       lineas: ['Esta es una carta de prueba.', 'Cada línea aparece letra por letra.', 'Y al final, el regalo.'],
       firma: 'La sala de juegos',
       regalo: 'Aquí se anuncia el regalo principal',
@@ -263,7 +286,15 @@ export async function responderDemo(n: number, respuesta: string): Promise<Resul
 
 export async function puntajeDemo(n: number, puntaje: number): Promise<Resultado> {
   await espera();
-  return evaluar(n, puntaje >= (diaDe(n).puntaje_min ?? 1));
+  const d = diaDe(n);
+  const r = evaluar(n, puntaje >= (d.puntaje_min ?? 1));
+  // Ruleta: aquí el sorteo es del navegador porque es una demo; en los días reales lo hace el servidor.
+  const segmentos = d.config.segmentos as string[] | undefined;
+  if (d.tipo === 'ruleta' && segmentos?.length && r.vale) {
+    const indice = Math.floor(Math.random() * segmentos.length);
+    return { ...r, indice, vale: { ...r.vale, premio: segmentos[indice] } };
+  }
+  return r;
 }
 
 export async function letraDemo(n: number, letra: string): Promise<{ letra: string; posiciones: number[] }> {

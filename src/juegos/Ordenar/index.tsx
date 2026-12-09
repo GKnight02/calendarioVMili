@@ -4,10 +4,11 @@ import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { Cabina } from '../Cabina/Cabina';
-import { Aviso, barajar, useEnvio } from '../comun';
+import { Aviso, barajar, pendiente, rutaMedia, useEnvio } from '../comun';
 import estilos from './Ordenar.module.css';
 
-export type ItemOrden = string | { texto: string; sprite?: string; detalle?: string };
+/** Con imagen (fotos de la cronología), el texto no se muestra: es solo la clave de la respuesta. */
+export type ItemOrden = string | { texto: string; sprite?: string; detalle?: string; imagen?: string };
 export type ConfigOrdenar = { enunciado: string; items: ItemOrden[]; arriba?: string; abajo?: string };
 
 const texto = (i: ItemOrden) => (typeof i === 'string' ? i : i.texto);
@@ -139,6 +140,7 @@ export default function Ordenar({ config, enviarRespuesta, dia, variante = 'list
           const clave = texto(item);
           const sprite = typeof item !== 'string' ? item.sprite : undefined;
           const detalle = typeof item !== 'string' ? item.detalle : undefined;
+          const imagen = typeof item !== 'string' ? item.imagen : undefined;
           return (
             <li
               key={clave}
@@ -154,10 +156,18 @@ export default function Ordenar({ config, enviarRespuesta, dia, variante = 'list
               </span>
               <span className={estilos.tarjeta} onPointerDown={(e) => alBajar(e, clave)}>
                 {sprite && <Sprite dibujo={sprite} className={estilos.sprite} />}
-                <span className={estilos.texto}>
-                  {clave}
-                  {detalle && <small>{detalle}</small>}
-                </span>
+                {imagen ? (
+                  pendiente(imagen) ? (
+                    <span className={`${estilos.foto} ${estilos.fotoTodo}`}>TODO: foto {clave}</span>
+                  ) : (
+                    <img className={estilos.foto} src={rutaMedia(imagen)} alt={`Foto ${clave}`} draggable={false} />
+                  )
+                ) : (
+                  <span className={estilos.texto}>
+                    {clave}
+                    {detalle && <small>{detalle}</small>}
+                  </span>
+                )}
                 <span className={estilos.agarre} aria-hidden="true" />
               </span>
               <span className={estilos.flechas}>

@@ -1,8 +1,25 @@
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { BotonPixel } from '../componentes/BotonPixel/BotonPixel';
 import { tocar } from '../hooks/useSonido';
 import type { Resultado } from '../tipos';
+import type { Dificultad } from './ambientes';
 import estilos from './comun.module.css';
+
+/** Lo que Dia.tsx sabe del día y los juegos necesitan: su dificultad y su decorado. */
+export const ContextoJuego = createContext<{ dificultad: Dificultad; ambiente: string | null }>({
+  dificultad: 'facil',
+  ambiente: null,
+});
+
+export const useJuego = () => useContext(ContextoJuego);
+
+/** ¿Falta completar este texto o archivo? */
+export const pendiente = (texto: unknown) => typeof texto === 'string' && texto.includes('TODO');
+
+/** "media/x.webp" → "/media/x.webp" (las vistas no viven en la raíz). */
+export function rutaMedia(src: string): string {
+  return /^(https?:|data:|blob:|\/)/.test(src) ? src : `/${src}`;
+}
 
 const FALLOS = ['Mmm, no es esa.', 'Casi, pero no.', 'Prueba otra vez.', 'Esa no. Tú puedes.', 'Uy, frío frío.', 'Nop. Otra más.'];
 
@@ -36,15 +53,19 @@ export function useEnvio() {
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [sacudida, setSacudida] = useState(0);
+  /** Si el envío falló por la red, el mismo envío para el botón "Reintentar". */
+  const [pendienteDe, setPendienteDe] = useState<(() => Promise<Resultado>) | null>(null);
   const fallos = useRef(0);
 
   const enviar = useCallback(async (accion: () => Promise<Resultado>): Promise<Resultado | null> => {
     setEnviando(true);
     setAviso(null);
+    setPendienteDe(null);
     try {
       const r = await accion();
       if (r.error) {
         setAviso(r.error);
+        setPendienteDe(() => accion);
         tocar('error');
       } else if (!r.correcto) {
         setAviso(FALLOS[fallos.current++ % FALLOS.length]);
@@ -57,14 +78,24 @@ export function useEnvio() {
     }
   }, []);
 
-  return { enviando, aviso, setAviso, sacudida, enviar };
+  /** Solo existe tras un error de red: vuelve a mandar lo mismo (para juegos que envían solos al terminar). */
+  const reintentar = pendienteDe && !enviando ? () => void enviar(pendienteDe) : undefined;
+
+  return { enviando, aviso, setAviso, sacudida, enviar, reintentar };
 }
 
-export function Aviso({ texto }: { texto: string | null }) {
+export function Aviso({ texto, onReintentar }: { texto: string | null; onReintentar?: () => void }) {
   return (
-    <p className={estilos.aviso} role="status" aria-live="polite">
-      {texto ?? ''}
-    </p>
+    <div className={estilos.zonaAviso}>
+      <p className={estilos.aviso} role="status" aria-live="polite">
+        {texto ?? ''}
+      </p>
+      {onReintentar && (
+        <BotonPixel tamano="chico" variante="noche" onClick={onReintentar}>
+          Reintentar
+        </BotonPixel>
+      )}
+    </div>
   );
 }
 
@@ -144,51 +175,56 @@ type PropsOpciones = {
   onResultado?: (r: Resultado, opcion: string) => void;
   /** Dos columnas aunque la pantalla sea angosta (opciones cortas). */
   compactas?: boolean;
+  /** Algo antes del texto de cada opción (muestras de color, un sprite). */
+  decorar?: (opcion: string) => ReactNode;
 };
 
 const LETRAS = 'ABCDEFGH';
 
 /** Botones de opción con su letra: los incorrectos se rompen y quedan inactivos. */
-export function Opciones({ opciones, enviar: enviarRespuesta, onResultado, compactas }: PropsOpciones) {
-  const [descartadas, setDescartadas] = useState<string[]>([]);
-  const [elegida, setElegida] = useState<string | null>(null);
-  const [acertada, setAcertada] = useState<string | null>(null);
+export function Opciones({ opciones, enviar: enviarRespuesta, onResultado, compactas, decorar }: PropsOpciones) {
+  // Por posición: dos opciones pueden tener el mismo texto mientras sean TODO.
+  const [descartadas, setDescartadas] = useState<number[]>([]);
+  const [elegida, setElegida] = useState<number | null>(null);
+  const [acertada, setAcertada] = useState<number | null>(null);
   const { enviando, aviso, enviar } = useEnvio();
 
-  async function elegir(o: string) {
-    if (enviando || acertada) return;
+  async function elegir(i: number) {
+    if (enviando || acertada !== null) return;
+    const o = opciones[i];
     tocar('click');
-    setElegida(o);
+    setElegida(i);
     const r = await enviar(() => enviarRespuesta(o));
     setElegida(null);
     if (!r) return;
     onResultado?.(r, o);
-    if (r.correcto) setAcertada(o);
-    else if (!r.error) setDescartadas((d) => [...d, o]);
+    if (r.correcto) setAcertada(i);
+    else if (!r.error) setDescartadas((d) => [...d, i]);
   }
 
   return (
     <div>
       <div className={`${estilos.opciones} ${compactas ? estilos.compactas : ''}`}>
         {opciones.map((o, i) => {
-          const fuera = descartadas.includes(o);
+          const fuera = descartadas.includes(i);
           const clase = [
             estilos.opcion,
             fuera ? estilos.descartada : '',
-            elegida === o ? estilos.pensando : '',
-            acertada === o ? estilos.acertada : '',
-            acertada && acertada !== o ? estilos.apagada : '',
+            elegida === i ? estilos.pensando : '',
+            acertada === i ? estilos.acertada : '',
+            acertada !== null && acertada !== i ? estilos.apagada : '',
           ].join(' ');
           return (
             <button
-              key={o}
+              key={`${i}-${o}`}
               type="button"
               className={clase}
               style={{ '--i': i } as CSSProperties}
-              disabled={enviando || fuera || !!acertada}
-              onClick={() => elegir(o)}
+              disabled={enviando || fuera || acertada !== null}
+              onClick={() => elegir(i)}
             >
               <span className={estilos.letraOpcion}>{LETRAS[i] ?? i + 1}</span>
+              {decorar?.(o)}
               <span className={estilos.textoOpcion}>{o}</span>
               {fuera && <span className={estilos.grieta} aria-hidden="true" />}
             </button>
@@ -200,27 +236,4 @@ export function Opciones({ opciones, enviar: enviarRespuesta, onResultado, compa
   );
 }
 
-/** Generador con semilla (para que el tablero sea siempre el mismo ese día). */
-export function aleatorio(semilla: number) {
-  let s = Math.abs(Math.floor(semilla)) % 2147483646 || 1;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-export function barajar<T>(lista: T[], azar: () => number = Math.random): T[] {
-  const a = [...lista];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(azar() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-/** Semilla a partir de un texto. */
-export function semillaDe(texto: string): number {
-  let h = 7;
-  for (const c of texto) h = (h * 31 + c.charCodeAt(0)) % 2147483646;
-  return h || 1;
-}
+export { aleatorio, barajar, semillaDe } from './azar';

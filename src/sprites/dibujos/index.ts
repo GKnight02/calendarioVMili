@@ -4,7 +4,19 @@ import { iconoGirasol } from './girasol';
 import { buho, gota, luna, sonidoNo, sonidoSi } from './iconos';
 import {
   bombon,
+  camara,
+  carta,
+  cena,
   chocolate,
+  cremaVolteada,
+  ferrero,
+  girasoles,
+  mapa,
+  microfono,
+  papaya,
+  pelicula,
+  postre,
+  ruleta,
   corazon,
   crepe,
   estrella,
@@ -44,6 +56,20 @@ export const SPRITES: Record<string, Dibujo> = {
   luna,
   sonidoSi,
   sonidoNo,
+  // contenido real (docs/CONTENIDO.md)
+  crema_volteada: cremaVolteada,
+  girasoles,
+  microfono,
+  jugo_fresa: jugo,
+  mapa,
+  carta,
+  ferrero,
+  pelicula,
+  camara,
+  ruleta,
+  postre,
+  cena,
+  papaya,
 };
 
 export function spritePorNombre(nombre: string): Dibujo {

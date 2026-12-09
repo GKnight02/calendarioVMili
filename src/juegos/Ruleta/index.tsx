@@ -1,14 +1,24 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { PALETA } from '../../sprites/paleta';
 import { tocar } from '../../hooks/useSonido';
 import { Cabina } from '../Cabina/Cabina';
 import { CapaEfectos, useEfectos } from '../efectos/Efectos';
 import { Aviso, useEnvio } from '../comun';
+import { anguloFinal, gajoBajo } from './giro';
 import estilos from './Ruleta.module.css';
 
-/** De 2 a 12 opciones; "gana" es el índice donde siempre termina (el premio real es el del día). */
-type Config = { enunciado: string; opciones: string[]; gana?: number };
+/**
+ * segmentos: de 2 a 12 premios. El servidor elige uno al azar, lo guarda en el vale
+ * y devuelve su índice: la rueda solo anima hasta ahí. (opciones/gana: formato de la sala demo)
+ */
+type Config = { enunciado: string; segmentos?: string[]; opciones?: string[]; gana?: number };
+
+/** "Vale por un masaje de 10 minutos" → "masaje de 10…" para que quepa en el gajo. */
+function corto(texto: string): string {
+  const t = texto.replace(/^vale por\s+(un|una|unos|unas)?\s*/i, '');
+  return t.length > 14 ? `${t.slice(0, 13).trimEnd()}…` : t;
+}
 
 const LADO = 80; // píxeles del dibujo de la rueda
 const COLORES: [string, string][] = [
@@ -56,34 +66,53 @@ function shade(color: string) {
 /** Ruleta de feria: gira de verdad, frena sola y el puntero golpea cada gajo. */
 export default function Ruleta({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
   const opciones = useMemo(() => {
-    const o = (config.opciones ?? []).filter(Boolean).slice(0, 12);
+    const o = (config.segmentos ?? config.opciones ?? []).filter(Boolean).slice(0, 12);
     while (o.length < 2) o.push('Sorpresa');
     return o;
-  }, [config.opciones]);
+  }, [config.segmentos, config.opciones]);
   const n = opciones.length;
-  const gana = Math.min(n - 1, Math.max(0, config.gana ?? 0));
+  const [gana, setGana] = useState(0);
   const gajo = 360 / n;
   const lienzo = useRef<HTMLCanvasElement>(null);
   const rueda = useRef<HTMLDivElement>(null);
   const zona = useRef<HTMLDivElement>(null);
-  const [estado, setEstado] = useState<'quieta' | 'girando' | 'lista'>('quieta');
+  const [estado, setEstado] = useState<'quieta' | 'sorteando' | 'girando' | 'lista'>('quieta');
   const [golpe, setGolpe] = useState(0);
   const { aviso, enviar } = useEnvio();
   const { efectos, lanzar } = useEfectos();
   const animacion = useRef(0);
 
-  useEffect(() => {
-    if (lienzo.current) pintarRueda(lienzo.current, n);
-  });
+  // El lienzo nace recién al tocar "Jugar" (antes está la pantalla de título): se pinta al montarse.
+  const montarLienzo = useCallback(
+    (c: HTMLCanvasElement | null) => {
+      lienzo.current = c;
+      if (c) pintarRueda(c, n);
+    },
+    [n],
+  );
 
   useEffect(() => () => cancelAnimationFrame(animacion.current), []);
 
-  function girar() {
+  /** Pide el sorteo al servidor y, con el índice, hace girar la rueda hasta ese gajo. */
+  async function girar() {
     if (estado !== 'quieta') return;
-    setEstado('girando');
+    setEstado('sorteando');
     tocar('arranque');
+    // Dia espera a que la rueda pare antes de celebrar.
+    const r = await enviar(() => enviarPuntaje(1, { esperar: DURACION + 1400 }));
+    if (!r?.correcto) {
+      setEstado('quieta');
+      return;
+    }
+    const elegido = Math.min(n - 1, Math.max(0, r.indice ?? config.gana ?? Math.floor(Math.random() * n)));
+    setGana(elegido);
+    setEstado('girando');
+    animar(elegido);
+  }
+
+  function animar(gana: number) {
     const jitter = (Math.random() - 0.5) * gajo * 0.6;
-    const final = 360 * 6 + (360 - (gana + 0.5) * gajo - jitter);
+    const final = anguloFinal(gana, n, jitter);
     const inicio = performance.now();
     let ultimoGajo = -1;
     const paso = (ahora: number) => {
@@ -92,7 +121,7 @@ export default function Ruleta({ config, enviarPuntaje, dia }: PropsJuego<Config
       const e = 1 - Math.pow(1 - t, 4);
       const angulo = final * e;
       if (rueda.current) rueda.current.style.transform = `rotate(${angulo}deg)`;
-      const bajo = Math.floor((((-angulo % 360) + 360) % 360) / gajo);
+      const bajo = gajoBajo(angulo, n);
       if (bajo !== ultimoGajo) {
         ultimoGajo = bajo;
         tocar('tic');
@@ -110,7 +139,6 @@ export default function Ruleta({ config, enviarPuntaje, dia }: PropsJuego<Config
         window.setTimeout(() => lanzar(r.width * 0.25, r.height * 0.3, { cantidad: 12, color: 'var(--fresa)' }), 200);
         window.setTimeout(() => lanzar(r.width * 0.75, r.height * 0.3, { cantidad: 12, color: 'var(--azul-claro)' }), 350);
       }
-      window.setTimeout(() => void enviar(() => enviarPuntaje(1)), 1800);
     };
     animacion.current = requestAnimationFrame(paso);
   }
@@ -121,7 +149,7 @@ export default function Ruleta({ config, enviarPuntaje, dia }: PropsJuego<Config
       nombre="La ruleta"
       icono="estrella"
       dia={dia}
-      como="Toca el centro de la rueda y mira dónde para."
+      como="Toca el centro de la rueda y mira dónde para. Lo que salga es tu premio."
       enunciado={config.enunciado}
     >
       <div ref={zona} className={`${estilos.zona} ${estilos[estado]}`}>
@@ -132,7 +160,7 @@ export default function Ruleta({ config, enviarPuntaje, dia }: PropsJuego<Config
             ))}
           </div>
           <div ref={rueda} className={estilos.rueda}>
-            <canvas ref={lienzo} width={LADO} height={LADO} className={estilos.lienzo} aria-hidden="true" />
+            <canvas ref={montarLienzo} width={LADO} height={LADO} className={estilos.lienzo} aria-hidden="true" />
             {opciones.map((o, i) => (
               <span
                 key={i}
@@ -141,17 +169,17 @@ export default function Ruleta({ config, enviarPuntaje, dia }: PropsJuego<Config
                   {
                     '--a': `${(i + 0.5) * gajo - 90}deg`,
                     color: COLORES[(n % 4 === 1 && i === n - 1 ? 2 : i) % 4][1],
-                    fontSize: n > 8 ? 11 : n > 6 ? 13 : 15,
+                    fontSize: n > 8 || corto(o).length > 9 ? 11 : n > 6 ? 13 : 15,
                   } as CSSProperties
                 }
               >
-                {o.length > 11 ? `${o.slice(0, 10)}…` : o}
+                {corto(o)}
               </span>
             ))}
           </div>
           <span key={golpe} className={`${estilos.puntero} ${golpe ? estilos.golpe : ''}`} aria-hidden="true" />
           <button type="button" className={estilos.centro} onClick={girar} disabled={estado !== 'quieta'}>
-            {estado === 'quieta' ? 'Girar' : estado === 'girando' ? '...' : '¡Ya!'}
+            {estado === 'quieta' ? 'Girar' : estado === 'lista' ? '¡Ya!' : '...'}
           </button>
         </div>
         <p className={estilos.resultado} aria-live="polite">

@@ -176,3 +176,41 @@
     animation: none;
   }
 }
+
+/* Difícil: un toque equivocado congela la mesa un momento */
+.congelada .foto {
+  filter: saturate(0.4) brightness(0.8);
+  cursor: not-allowed;
+}
+
+.hielo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  translate: -50% -50%;
+  padding: var(--e2) var(--e4);
+  font-family: var(--titulo);
+  font-weight: 700;
+  color: var(--noche);
+  background: var(--azul-claro);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+  white-space: nowrap;
+  animation: hielo 2s linear both;
+}
+
+@keyframes hielo {
+  0% {
+    transform: scale(0.8);
+  }
+  10%,
+  100% {
+    transform: none;
+  }
+}
+
+.todo {
+  margin-top: var(--e3);
+  font-size: var(--t-xs);
+  color: var(--fresa);
+}

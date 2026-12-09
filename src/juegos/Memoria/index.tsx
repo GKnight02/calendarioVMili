@@ -4,15 +4,20 @@ import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { Barra, Cabina, Dato } from '../Cabina/Cabina';
 import { CapaEfectos, useEfectos } from '../efectos/Efectos';
-import { Aviso, barajar, useEnvio } from '../comun';
+import { por } from '../ambientes';
+import { Aviso, barajar, useEnvio, useJuego } from '../comun';
 import estilos from './Memoria.module.css';
 
-type Config = { enunciado: string; sprites: string[]; vistazo?: boolean };
+/** cartas: sprites de las parejas (sprites: nombre antiguo). vistazo: false para no mostrarlas al inicio. */
+type Config = { enunciado: string; cartas?: string[]; sprites?: string[]; vistazo?: boolean };
 type Carta = { id: number; sprite: string };
 
 /** Parejas: voltea dos cartas; si son iguales, se quedan. Encadenar aciertos suma racha. */
 export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
-  const sprites = (config.sprites ?? []).filter(Boolean).slice(0, 10);
+  const sprites = (config.cartas ?? config.sprites ?? []).filter(Boolean).slice(0, 10);
+  const { dificultad } = useJuego();
+  // Fácil: un buen vistazo; media: uno corto; difícil: ninguno.
+  const vistazo = config.vistazo === false ? 0 : por(dificultad, [2500, 1200, config.vistazo ? 1200 : 0]);
   const [cartas] = useState<Carta[]>(() =>
     barajar(sprites.flatMap((s, i) => [{ id: i * 2, sprite: s }, { id: i * 2 + 1, sprite: s }])),
   );
@@ -22,7 +27,7 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
   const [error, setError] = useState<number[]>([]);
   const [movidas, setMovidas] = useState(0);
   const [racha, setRacha] = useState(0);
-  const { aviso, enviar } = useEnvio();
+  const { aviso, enviar, reintentar } = useEnvio();
   const { efectos, lanzarEn } = useEfectos();
   const mesa = useRef<HTMLDivElement>(null);
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
@@ -33,9 +38,9 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
     const t = window.setTimeout(() => {
       tocar('voltear');
       setFase('jugando');
-    }, 1600);
+    }, vistazo);
     return () => window.clearTimeout(t);
-  }, [fase]);
+  }, [fase, vistazo]);
 
   useEffect(() => {
     if (abiertas.length !== 2) return;
@@ -68,13 +73,16 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abiertas, cartas, lanzarEn]);
 
+  // Todas las parejas: se envía una sola vez. (Sin `fase` en las dependencias: si no,
+  // el cambio a 'fin' limpiaba el temporizador y el puntaje nunca salía.)
+  const enviado = useRef(false);
   useEffect(() => {
-    if (halladas.length === total && total > 0 && fase === 'jugando') {
-      setFase('fin');
-      const t = window.setTimeout(() => void enviar(() => enviarPuntaje(halladas.length)), 900);
-      return () => window.clearTimeout(t);
-    }
-  }, [halladas, total, fase, enviar, enviarPuntaje]);
+    if (halladas.length !== total || total === 0 || enviado.current) return;
+    enviado.current = true;
+    setFase('fin');
+    const t = window.setTimeout(() => void enviar(() => enviarPuntaje(halladas.length)), 900);
+    return () => window.clearTimeout(t);
+  }, [halladas, total, enviar, enviarPuntaje]);
 
   function voltear(i: number) {
     if (fase !== 'jugando' || abiertas.length >= 2 || abiertas.includes(i) || halladas.includes(cartas[i].sprite)) return;
@@ -92,8 +100,12 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
       nombre="Memoria"
       icono="corazon"
       dia={dia}
-      como="Primero verás todas las cartas un momento. Memorízalas y encuentra las parejas."
-      onEmpezar={() => setFase(config.vistazo === false ? 'jugando' : 'vistazo')}
+      como={
+        vistazo
+          ? 'Primero verás todas las cartas un momento. Memorízalas y encuentra las parejas.'
+          : 'Las cartas empiezan boca abajo. Encuentra las parejas.'
+      }
+      onEmpezar={() => setFase(vistazo ? 'vistazo' : 'jugando')}
       enunciado={config.enunciado}
       hud={
         <>
@@ -158,7 +170,7 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
           <p>Todas en {movidas} movidas</p>
         </div>
       )}
-      <Aviso texto={aviso} />
+      <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );
 }

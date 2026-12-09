@@ -7,8 +7,11 @@ import { Cargando, ErrorPixel } from '../componentes/Estados/Estados';
 import { NivelSuperado } from '../componentes/NivelSuperado/NivelSuperado';
 import { TarjetaVale } from '../componentes/TarjetaVale/TarjetaVale';
 import { JUEGOS } from '../juegos/registro';
+import { dificultadDe } from '../juegos/ambientes';
+import { ContextoJuego } from '../juegos/comun';
+import { MediaPremio } from '../componentes/MediaPremio/MediaPremio';
 import { tocar } from '../hooks/useSonido';
-import type { DiaDetalle, Resultado, Vale } from '../tipos';
+import type { DiaDetalle, OpcionesPuntaje, Resultado, Vale } from '../tipos';
 import { Final } from './Final';
 import comun from './vistas.module.css';
 import estilos from './Dia.module.css';
@@ -59,7 +62,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
     void cargar();
   }, [cargar]);
 
-  const manejar = useCallback((r: Resultado) => {
+  const manejar = useCallback((r: Resultado, esperar = 0) => {
     if (r.pistas?.length) setPistas(r.pistas);
     if (r.ayuda) setAyuda(r.ayuda);
     if (!r.correcto) {
@@ -68,27 +71,30 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
     }
     if (r.vale) {
       const ganado = r.vale;
-      // Primero la pantalla de "nivel superado"; después, el vale.
-      setCelebrando(ganado.premio_sprite);
-      tocar('nivel');
       if (!r.prueba && !r.yaCompletado) avisos.current.onCompletado();
       window.clearTimeout(temporizador.current);
+      // El juego puede pedir unos segundos antes (la ruleta termina de girar).
       temporizador.current = window.setTimeout(() => {
-        tocar('premio');
-        setCelebrando(null);
-        setVale(ganado);
-        setNuevo(!r.yaCompletado);
-        setJugarOtraVez(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 2600);
+        // Primero la pantalla de "nivel superado"; después, el vale.
+        setCelebrando(ganado.premio_sprite);
+        tocar('nivel');
+        temporizador.current = window.setTimeout(() => {
+          tocar('premio');
+          setCelebrando(null);
+          setVale(ganado);
+          setNuevo(!r.yaCompletado);
+          setJugarOtraVez(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 2600);
+      }, esperar);
     }
   }, []);
 
   const intentar = useCallback(
-    async (accion: () => Promise<Resultado>): Promise<Resultado> => {
+    async (accion: () => Promise<Resultado>, esperar?: number): Promise<Resultado> => {
       try {
         const r = await accion();
-        manejar(r);
+        manejar(r, esperar);
         return r;
       } catch (e) {
         if (e instanceof ErrorApi && e.estado === 401) avisos.current.onSinSesion();
@@ -103,7 +109,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
     [intentar, n, modo],
   );
   const enviarPuntaje = useCallback(
-    (p: number) => intentar(() => api.puntaje(n, p, modo, fallos.current)),
+    (p: number, opciones?: OpcionesPuntaje) => intentar(() => api.puntaje(n, p, modo, fallos.current), opciones?.esperar),
     [intentar, n, modo],
   );
   const probarLetra = useCallback(async (l: string) => (await api.letra(n, l, modo)).posiciones, [n, modo]);
@@ -165,6 +171,10 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
 
   const Juego = JUEGOS[detalle.tipo];
   const mostrarPremio = vale && !jugarOtraVez;
+  const contexto = {
+    dificultad: dificultadDe(detalle.config, n),
+    ambiente: typeof detalle.config.ambiente === 'string' ? detalle.config.ambiente : null,
+  };
 
   return (
     <main className={`${comun.pagina} ${comun.angosta}`}>
@@ -177,6 +187,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
             texto={nuevo ? 'Lo lograste. Esto es para ti:' : 'Este ya lo ganaste. Aquí está tu vale:'}
             personaje="corazon"
           />
+          {vale.media_premio && <MediaPremio src={vale.media_premio} />}
           <TarjetaVale vale={vale} nueva={nuevo} />
           <div className={comun.acciones}>
             {!prueba && (
@@ -204,15 +215,17 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
           {celebrando && <NivelSuperado dia={n} premio={celebrando} />}
           <div className={estilos.juego}>
             {Juego ? (
-              <Juego
-                key={partida}
-                config={detalle.config}
-                dia={n}
-                enviarRespuesta={enviarRespuesta}
-                enviarPuntaje={enviarPuntaje}
-                probarLetra={probarLetra}
-                pista={pistas[pistas.length - 1]}
-              />
+              <ContextoJuego.Provider value={contexto}>
+                <Juego
+                  key={partida}
+                  config={detalle.config}
+                  dia={n}
+                  enviarRespuesta={enviarRespuesta}
+                  enviarPuntaje={enviarPuntaje}
+                  probarLetra={probarLetra}
+                  pista={pistas[pistas.length - 1]}
+                />
+              </ContextoJuego.Provider>
             ) : (
               <p className={estilos.sinJuego}>TODO: el tipo de juego “{detalle.tipo}” no existe en juegos/registro.ts</p>
             )}

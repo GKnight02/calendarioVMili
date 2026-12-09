@@ -220,3 +220,20 @@
     animation: none;
   }
 }
+
+/* mientras el servidor sortea, la rueda toma impulso */
+.sorteando .rueda {
+  animation: impulso 420ms var(--ola) infinite;
+}
+
+@keyframes impulso {
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sorteando .rueda {
+    animation: none;
+  }
+}

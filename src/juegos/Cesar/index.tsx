@@ -4,26 +4,17 @@ import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { Cabina, Dato } from '../Cabina/Cabina';
-import { Aviso, useEnvio } from '../comun';
+import { Aviso, EntradaRespuesta, useEnvio, useJuego } from '../comun';
+import { ABC, descifrar } from './clave';
 import estilos from './Cesar.module.css';
 
-type Config = { enunciado: string; cifrado: string };
+/**
+ * desplazamiento: cuánto se corrió cada letra. Fácil: el disco marca ese giro.
+ * Media: el disco descifra en vivo. Difícil: el disco solo ayuda; el mensaje se escribe.
+ */
+type Config = { enunciado: string; cifrado: string; desplazamiento?: number; placeholder?: string };
 
-const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const PASO = 360 / 26;
-
-function sinTildes(t: string) {
-  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-}
-
-function descifrar(texto: string, giro: number) {
-  return [...sinTildes(texto)]
-    .map((c) => {
-      const i = ABC.indexOf(c);
-      return i < 0 ? c : ABC[(((i - giro) % 26) + 26) % 26];
-    })
-    .join('');
-}
 
 function anguloDe(e: PointerEvent, el: HTMLElement) {
   const r = el.getBoundingClientRect();
@@ -38,8 +29,13 @@ export default function Cesar({ config, enviarRespuesta, dia }: PropsJuego<Confi
   const arrastre = useRef<{ angulo: number; giro: number } | null>(null);
   const disco = useRef<HTMLDivElement>(null);
   const { enviando, aviso, sacudida, enviar } = useEnvio();
+  const { dificultad } = useJuego();
+  const escribir = dificultad === 'dificil';
+  const marcarGiro = dificultad === 'facil' && config.desplazamiento !== undefined;
+  const [fallos, setFallos] = useState(0);
   const g = ((giro % 26) + 26) % 26;
-  const mensaje = descifrar(config.cifrado ?? '', g);
+  // En difícil el tablero muestra siempre el mensaje cifrado: el disco es la tabla para traducir.
+  const mensaje = descifrar(config.cifrado ?? '', escribir ? 0 : g);
 
   function fijar(nuevo: number) {
     if (nuevo === giro) return;
@@ -68,7 +64,7 @@ export default function Cesar({ config, enviarRespuesta, dia }: PropsJuego<Confi
     if (r?.correcto) {
       setAbierto(true);
       tocar('combo');
-    }
+    } else if (r && !r.error) setFallos((f) => f + 1);
   }
 
   return (
@@ -77,9 +73,15 @@ export default function Cesar({ config, enviarRespuesta, dia }: PropsJuego<Confi
       nombre="Mensaje en clave"
       icono="candado"
       dia={dia}
-      como="Gira el disco de adentro con el dedo. Cuando el mensaje tenga sentido, pruébalo."
+      como={
+        escribir
+          ? 'Gira el disco para ver qué letra es cuál y escribe el mensaje descifrado.'
+          : marcarGiro
+            ? 'Gira el disco hasta que su A dorada quede bajo la letra dorada de afuera. Luego prueba el mensaje.'
+            : 'Gira el disco de adentro con el dedo. Cuando el mensaje tenga sentido, pruébalo.'
+      }
       enunciado={config.enunciado}
-      sacudida={sacudida}
+      sacudida={sacudida + fallos}
       hud={
         <>
           <Dato etiqueta="Giro" valor={g} />
@@ -103,7 +105,11 @@ export default function Cesar({ config, enviarRespuesta, dia }: PropsJuego<Confi
       <div className={estilos.maquina}>
         <div className={estilos.aro} aria-hidden="true">
           {[...ABC].map((c, i) => (
-            <span key={c} className={estilos.letraAro} style={{ '--a': `${i * PASO}deg` } as CSSProperties}>
+            <span
+              key={c}
+              className={`${estilos.letraAro} ${marcarGiro && i === (((config.desplazamiento ?? 0) % 26) + 26) % 26 ? estilos.guia : ''}`}
+              style={{ '--a': `${i * PASO}deg` } as CSSProperties}
+            >
               {c}
             </span>
           ))}
@@ -128,7 +134,11 @@ export default function Cesar({ config, enviarRespuesta, dia }: PropsJuego<Confi
           }}
         >
           {[...ABC].map((c, i) => (
-            <span key={c} className={estilos.letraDisco} style={{ '--a': `${i * PASO}deg` } as CSSProperties}>
+            <span
+              key={c}
+              className={`${estilos.letraDisco} ${marcarGiro && i === 0 ? estilos.guia : ''}`}
+              style={{ '--a': `${i * PASO}deg` } as CSSProperties}
+            >
               {c}
             </span>
           ))}
@@ -144,13 +154,29 @@ export default function Cesar({ config, enviarRespuesta, dia }: PropsJuego<Confi
         <BotonPixel variante="noche" onClick={() => fijar(giro - 1)} aria-label="Girar a la izquierda" sonido={false} disabled={abierto}>
           ◀ 1
         </BotonPixel>
-        <BotonPixel disabled={enviando || abierto} onClick={probar} sonido={false}>
-          {enviando ? 'Probando...' : 'Probar mensaje'}
-        </BotonPixel>
+        {!escribir && (
+          <BotonPixel disabled={enviando || abierto} onClick={probar} sonido={false}>
+            {enviando ? 'Probando...' : 'Probar mensaje'}
+          </BotonPixel>
+        )}
         <BotonPixel variante="noche" onClick={() => fijar(giro + 1)} aria-label="Girar a la derecha" sonido={false} disabled={abierto}>
           1 ▶
         </BotonPixel>
       </div>
+      {escribir && (
+        <div className={estilos.escribir}>
+          <EntradaRespuesta
+            placeholder={config.placeholder ?? 'el mensaje'}
+            enviar={enviarRespuesta}
+            onResultado={(r) => {
+              if (r.correcto) {
+                setAbierto(true);
+                tocar('combo');
+              } else if (!r.error) setFallos((f) => f + 1);
+            }}
+          />
+        </div>
+      )}
       <Aviso texto={aviso} />
     </Cabina>
   );

@@ -103,22 +103,61 @@ describe('respuestas', () => {
     }
     const dia1 = await (await pedir('/api/dias/1', cookie)).text();
     expect(dia1).not.toMatch(/agosto/i);
-    const ahorcado = await (await pedir('/api/dias/6', cookie)).json<any>();
-    expect(ahorcado.config.mascara).toBe('___________');
-    expect(JSON.stringify(ahorcado)).not.toMatch(/hamburguesa/);
+    const ahorcado = await (await pedir('/api/dias/15', cookie)).json<any>();
+    expect(ahorcado.config.mascara).toBe('_______ ______');
+    expect(JSON.stringify(ahorcado)).not.toMatch(/rocher/i);
+    const ruleta = await (await pedir('/api/dias/21', cookie)).json<any>();
+    expect(ruleta.config.segmentos).toHaveLength(6);
+    expect(ruleta.config).not.toHaveProperty('gana');
+    // el video del día 22 no viaja antes de ganar
+    expect(await (await pedir('/api/dias/22', cookie)).text()).not.toMatch(/mp4|media_premio/);
   });
 
-  it('acepta mayúsculas y sin tildes, y da pista tras 2 fallos', async () => {
+  it('cada día dice su dificultad: 1–10 fácil, 11–20 media, 21–25 difícil', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-25' });
+    const cookie = await entrar();
+    const nivel = async (n: number) => (await (await pedir(`/api/dias/${n}`, cookie)).json<any>()).config.dificultad;
+    expect(await nivel(1)).toBe('facil');
+    expect(await nivel(10)).toBe('facil');
+    expect(await nivel(11)).toBe('medio');
+    expect(await nivel(20)).toBe('medio');
+    expect(await nivel(21)).toBe('dificil');
+    expect(await nivel(25)).toBe('dificil');
+  });
+
+  it('acepta mayúsculas y sin tildes; en un día fácil la pista sale tras 1 fallo', async () => {
     const cookie = await entrar();
     const r1 = await (await pedir('/api/dias/1/responder', cookie, { respuesta: '5 de mayo' })).json<any>();
     expect(r1.correcto).toBe(false);
-    expect(r1.pistas).toEqual([]);
+    expect(r1.pistas).toEqual(['Fue en invierno']);
     const r2 = await (await pedir('/api/dias/1/responder', cookie, { respuesta: '6 de mayo' })).json<any>();
     expect(r2.pistas).toEqual(['Fue en invierno']);
-    const r3 = await (await pedir('/api/dias/1/responder', cookie, { respuesta: 'DOS DE AGOSTO' })).json<any>();
-    expect(r3.correcto).toBe(true);
-    expect(r3.vale.premio).toBe('Vale por un bombón');
-    expect(r3.intentos).toBe(3);
+    const r3 = await (await pedir('/api/dias/1/responder', cookie, { respuesta: '7 de mayo' })).json<any>();
+    expect(r3.pistas).toEqual(['Fue en invierno', 'Hubo un Bon o Bon de por medio']);
+    const r4 = await (await pedir('/api/dias/1/responder', cookie, { respuesta: 'DOS DE AGOSTO' })).json<any>();
+    expect(r4.correcto).toBe(true);
+    expect(r4.vale.premio).toBe('Vale por un Bon o Bon');
+    expect(r4.intentos).toBe(4);
+  });
+
+  it('en un día difícil la primera pista espera 3 fallos', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-25' });
+    const cookie = await entrar();
+    const fallar = async () => (await (await pedir('/api/dias/24/responder', cookie, { respuesta: 'luna' })).json<any>()).pistas;
+    expect(await fallar()).toEqual([]);
+    expect(await fallar()).toEqual([]);
+    expect(await fallar()).toEqual(['Mira al costado del estante']);
+  });
+
+  it('las preguntas de varias partes se responden unidas por |', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-14' });
+    const cookie = await entrar();
+    const dia = await (await pedir('/api/dias/14', cookie)).json<any>();
+    expect(dia.config.preguntas).toHaveLength(5);
+    const mal = await (await pedir('/api/dias/14/responder', cookie, { respuesta: 'Falso|Falso|Verdadero|Falso|Verdadero' })).json<any>();
+    expect(mal.correcto).toBe(false);
+    const bien = await (await pedir('/api/dias/14/responder', cookie, { respuesta: 'Falso|Verdadero|Verdadero|Falso|Verdadero' })).json<any>();
+    expect(bien.correcto).toBe(true);
   });
 
   it('completar dos veces no duplica el vale', async () => {
@@ -135,11 +174,12 @@ describe('respuestas', () => {
 
   it('juegos de habilidad exigen el puntaje mínimo', async () => {
     const cookie = await entrar();
-    const bajo = await (await pedir('/api/dias/7/puntaje', cookie, { puntaje: 9 })).json<any>();
+    const bajo = await (await pedir('/api/dias/4/puntaje', cookie, { puntaje: 7 })).json<any>();
     expect(bajo.correcto).toBe(false);
-    const alto = await (await pedir('/api/dias/7/puntaje', cookie, { puntaje: 15 })).json<any>();
+    const alto = await (await pedir('/api/dias/4/puntaje', cookie, { puntaje: 8 })).json<any>();
     expect(alto.correcto).toBe(true);
-    expect(alto.vale.dia).toBe(7);
+    expect(alto.vale.dia).toBe(4);
+    expect(alto.vale.premio).toBe('Vale por un ramo de girasoles');
   });
 
   it('limita a 20 intentos por minuto por día', async () => {
@@ -149,9 +189,44 @@ describe('respuestas', () => {
   });
 
   it('el ahorcado revela posiciones de una letra', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-15' });
     const cookie = await entrar();
-    const r = await (await pedir('/api/dias/6/letra', cookie, { letra: 'A' })).json<any>();
-    expect(r.posiciones).toEqual([1, 10]);
+    const r = await (await pedir('/api/dias/15/letra', cookie, { letra: 'R' })).json<any>();
+    expect(r.posiciones).toEqual([2, 3, 5, 8, 13]);
+    const fin = await (await pedir('/api/dias/15/responder', cookie, { respuesta: 'ferrero rocher' })).json<any>();
+    expect(fin.correcto).toBe(true);
+  });
+
+  it('la ruleta sortea en el servidor, guarda el premio y no vuelve a sortear', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-21' });
+    const cookie = await entrar();
+    const dia = await (await pedir('/api/dias/21', cookie)).json<any>();
+    const r = await (await pedir('/api/dias/21/puntaje', cookie, { puntaje: 1 })).json<any>();
+    expect(r.correcto).toBe(true);
+    expect(r.indice).toBeGreaterThanOrEqual(0);
+    expect(r.vale.premio).toBe(dia.config.segmentos[r.indice]);
+    const otra = await (await pedir('/api/dias/21/puntaje', cookie, { puntaje: 1 })).json<any>();
+    expect(otra.yaCompletado).toBe(true);
+    expect(otra.indice).toBe(r.indice);
+    const { vales } = await (await pedir('/api/vales', cookie)).json<any>();
+    expect(vales.find((v: any) => v.dia === 21).premio).toBe(r.vale.premio);
+    const recarga = await (await pedir('/api/dias/21', cookie)).json<any>();
+    expect(recarga.vale.premio).toBe(r.vale.premio);
+  });
+
+  it('el premio con video llega solo al ganar', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-22' });
+    const cookie = await entrar();
+    const r = await (await pedir('/api/dias/22/puntaje', cookie, { puntaje: 1 })).json<any>();
+    expect(r.vale.media_premio).toMatch(/\.mp4$/);
+    expect((await (await pedir('/api/dias/22', cookie)).json<any>()).vale.media_premio).toBe(r.vale.media_premio);
+  });
+
+  it('la raspadita muestra el premio del día', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-19' });
+    const cookie = await entrar();
+    const dia = await (await pedir('/api/dias/19', cookie)).json<any>();
+    expect(dia.config.texto).toBe('Vale por un favor');
   });
 });
 
@@ -182,12 +257,15 @@ describe('admin', () => {
 
   it('previsualiza un día futuro sin tocar el progreso y marca entregado', async () => {
     const cookie = await entrarAdmin();
-    const dia = await (await pedir('/api/admin/dias/20', cookie)).json<any>();
-    expect(dia.tipo).toBe('ordenar');
-    const r = await (await pedir('/api/admin/dias/20/responder', cookie, { respuesta: 'Comer|Dormir|Cine|Playa' })).json<any>();
+    const dia = await (await pedir('/api/admin/dias/14', cookie)).json<any>();
+    expect(dia.tipo).toBe('pregunta');
+    const r = await (await pedir('/api/admin/dias/14/responder', cookie, { respuesta: 'falso|verdadero|verdadero|falso|verdadero' })).json<any>();
     expect(r.correcto).toBe(true);
+    const ruleta = await (await pedir('/api/admin/dias/21/puntaje', cookie, { puntaje: 1 })).json<any>();
+    expect(typeof ruleta.indice).toBe('number');
     const resumen = await (await pedir('/api/admin/resumen', cookie)).json<any>();
-    expect(resumen.dias[19].completado_en).toBeNull();
+    expect(resumen.dias[13].completado_en).toBeNull();
+    expect(resumen.dias[20].completado_en).toBeNull();
 
     await pedir('/api/dias/1/responder', cookie, { respuesta: '2 de agosto' });
     expect((await pedir('/api/admin/vales/1/entregar', cookie, {})).status).toBe(200);

@@ -9,6 +9,7 @@ import {
   parseDia,
   pistasVisibles,
   puntajeDeEntrada,
+  sortearSegmento,
   textoDeEntrada,
   valeDePrueba,
 } from '../juego';
@@ -131,11 +132,13 @@ admin.post('/admin/dias/:n/puntaje', async (c) => {
   if (puntaje === null) return c.json({ error: 'puntaje_invalido' }, 400);
   const correcto = puntaje >= (fila.puntaje_min ?? 1);
   const intentos = fallosDe(cuerpo.fallos) + 1;
+  const sorteo = correcto && fila.tipo === 'ruleta' ? sortearSegmento(fila) : null;
   return c.json({
     correcto,
     intentos,
     pistas: correcto ? [] : pistasVisibles(fila, intentos),
-    vale: correcto ? valeDePrueba(fila) : null,
+    vale: correcto ? valeDePrueba(fila, sorteo?.premio) : null,
+    indice: sorteo?.indice,
     prueba: true,
   });
 });

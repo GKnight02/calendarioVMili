@@ -25,6 +25,8 @@ export type Vale = {
   titulo: string;
   premio: string;
   premio_sprite: string;
+  /** Video, audio o foto que llega solo con el vale ganado. */
+  media_premio?: string | null;
   mensaje: string | null;
   estado: EstadoVale;
   ganado_en: string;
@@ -53,8 +55,15 @@ export type Resultado = {
   vale: Vale | null;
   yaCompletado?: boolean;
   prueba?: boolean;
+  /** Ruleta: el segmento que eligió el servidor. */
+  indice?: number;
   /** Mensaje amable si algo falló (red, demasiados intentos). */
   error?: string;
+};
+
+export type OpcionesPuntaje = {
+  /** Milisegundos antes de celebrar: la ruleta termina de girar primero. */
+  esperar?: number;
 };
 
 /** Contrato de cada minijuego: Dia.tsx no necesita saber qué juego muestra. */
@@ -63,7 +72,7 @@ export type PropsJuego<C> = {
   /** Preguntas y acertijos. */
   enviarRespuesta: (r: string) => Promise<Resultado>;
   /** Juegos de habilidad. */
-  enviarPuntaje: (p: number) => Promise<Resultado>;
+  enviarPuntaje: (p: number, opciones?: OpcionesPuntaje) => Promise<Resultado>;
   /** Solo el ahorcado: posiciones de una letra. */
   probarLetra: (letra: string) => Promise<number[]>;
   /** Llega tras 2 fallos. */

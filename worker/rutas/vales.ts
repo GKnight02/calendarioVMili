@@ -1,14 +1,13 @@
 import { Hono } from 'hono';
 import type { Ctx } from '../entorno';
 import { ahoraSql } from '../fecha';
-import { cargarVale, enlaceWhatsapp, parseDia, type Vale } from '../juego';
+import { cargarVale, COLUMNAS_VALE, enlaceWhatsapp, parseDia, type Vale } from '../juego';
 
 export const vales = new Hono<Ctx>();
 
 vales.get('/vales', async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT v.dia, d.titulo, d.premio, d.premio_sprite, d.mensaje, v.estado, v.ganado_en, v.pedido_en, v.canjeado_en
-     FROM vales v JOIN dias d ON d.dia = v.dia ORDER BY v.dia`,
+    `SELECT ${COLUMNAS_VALE} FROM vales v JOIN dias d ON d.dia = v.dia ORDER BY v.dia`,
   ).all<Vale>();
   return c.json({ vales: results });
 });

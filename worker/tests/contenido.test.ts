@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { aSql, leerContenido, revisar } from '../../scripts/contenido';
+import { SPRITES } from '../../src/sprites/dibujos';
+import { AMBIENTES } from '../../src/juegos/ambientes';
+
+const raiz = join(import.meta.dirname, '..', '..');
+const dias = leerContenido(readFileSync(join(raiz, 'docs/CONTENIDO.md'), 'utf8'));
+
+describe('docs/CONTENIDO.md', () => {
+  it('tiene los 25 días y cada config cumple el contrato de su juego', () => {
+    expect(dias).toHaveLength(25);
+    expect(revisar(dias).errores).toEqual([]);
+  });
+
+  it('cada tipo existe en registro.ts', () => {
+    const registro = readFileSync(join(raiz, 'src/juegos/registro.ts'), 'utf8');
+    for (const d of dias) expect(registro, `día ${d.dia}: ${d.tipo}`).toMatch(new RegExp(`\\n  ${d.tipo}: [A-Z]`));
+  });
+
+  it('los sprites de premio, cartas y dulces existen', () => {
+    for (const d of dias) {
+      expect(SPRITES[d.premio_sprite], `día ${d.dia}: ${d.premio_sprite}`).toBeDefined();
+      const extra = [...((d.config.cartas as string[]) ?? []), ...((d.config.dulces as string[]) ?? [])];
+      for (const s of extra) expect(SPRITES[s], `día ${d.dia}: ${s}`).toBeDefined();
+    }
+  });
+
+  it('cada ambiente existe', () => {
+    for (const d of dias) if (d.config.ambiente) expect(AMBIENTES[d.config.ambiente as string], `día ${d.dia}`).toBeDefined();
+  });
+
+  it('la migración generada está al día con CONTENIDO.md', () => {
+    const migracion = readFileSync(join(raiz, 'migrations/0004_dias_reales.sql'), 'utf8');
+    expect(migracion.replace(/\r\n/g, '\n')).toBe(aSql(dias));
+  });
+
+  it('el revisor detecta campos que sobran y cifrados que no coinciden', () => {
+    const malos = structuredClone(dias);
+    malos[16].config.cifrado = 'XX';
+    malos[3].config.sprites = ['rosa'];
+    const { errores } = revisar(malos);
+    expect(errores.some((e) => e.startsWith('Día 17') && e.includes('cifrado'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 4') && e.includes('"sprites"'))).toBe(true);
+  });
+
+  it('el revisor detecta días que no se pueden ganar', () => {
+    const malos = structuredClone(dias);
+    // pregunta con opciones donde la respuesta no es ninguna
+    malos[6].respuestas = ['Orquídeas'];
+    // ítems y palabras repetidos
+    (malos[2].config.items as string[])[1] = 'Sublime';
+    (malos[5].config.palabras as string[])[1] = 'fresa';
+    // zonas encimadas con fotos ya puestas
+    malos[22].config.imagen_a = 'media/a.webp';
+    malos[22].config.imagen_b = 'media/b.webp';
+    const { errores } = revisar(malos);
+    expect(errores.some((e) => e.startsWith('Día 7') && e.includes('ninguna respuesta coincide'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 3') && e.includes('repetidos'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 6') && e.includes('repetidas'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 23') && e.includes('encimadas'))).toBe(true);
+  });
+
+  it('acepta la respuesta aunque cambien tildes y mayúsculas respecto a la opción', () => {
+    const otros = structuredClone(dias);
+    otros[6].respuestas = ['ROSAS Y TULIPÁNES'];
+    expect(revisar(otros).errores).toEqual([]);
+  });
+});

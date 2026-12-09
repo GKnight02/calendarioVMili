@@ -265,3 +265,243 @@ export const sobre = [
   '................',
   '................',
 ];
+
+// --- Premios del contenido real (docs/CONTENIDO.md) ---
+
+/** Crema volteada: caramelo arriba, coco rallado y su charquito de caramelo. */
+export const cremaVolteada = [
+  '................',
+  '................',
+  '.....NNNNNN.....',
+  '....NWEWWEWN....',
+  '...NOOWOOWOON...',
+  '...NOKOOOOKON...',
+  '...NEEEEEEEEN...',
+  '..NEWEEEEEEEEN..',
+  '..NEWEEEEEEEEN..',
+  '..NEEEEEEEEEKN..',
+  '..NEEEEEEEEKKN..',
+  '.NNOOOOOOOOOONN.',
+  'NCCOOCCCCCCOOCCN',
+  '.NCCCCCCCCCCCCN.',
+  '..NNNNNNNNNNNN..',
+  '................',
+];
+
+/** Ramo de tres girasoles envuelto en papel con lazo. */
+export const girasoles = [
+  '......NNNN......',
+  '.NNN.NYYYYN.NNN.',
+  'NYYYNYYMMYYNYYYN',
+  'YYMMYYMKKMYYMMYY',
+  'YYMMYYMKKMYYMMYY',
+  'NYYYNYYMMYYNYYYN',
+  '.NHN.NYYYYN.NHN.',
+  '..HH..NHHN..HH..',
+  '...HH..HH..HH...',
+  '....NNNNNNNN....',
+  '....NEEEEEEN....',
+  '...NRRRNNRRRN...',
+  '....NERRRREN....',
+  '.....NEEEEN.....',
+  '......NEEN......',
+  '.......NN.......',
+];
+
+export const microfono = [
+  '................',
+  '......NNNN......',
+  '.....NCCCCN.....',
+  '....NCWCBCCN....',
+  '....NCCBCBCN....',
+  '....NCBCBCCN....',
+  '....NCCBCBCN....',
+  '.....NNNNNN.....',
+  '.....NYYYYN.....',
+  '......NAAN......',
+  '......NAAN......',
+  '......NRRN......',
+  '......NAAN......',
+  '......NAAN......',
+  '.......NN.......',
+  '................',
+];
+
+/** Mapa plegado con camino punteado y una X. */
+export const mapa = [
+  '................',
+  '..NNNNNNNNNNNN..',
+  '.NEEEEENKKKKEEN.',
+  '.NEHHEENKKKBEEN.',
+  '.NHHHEENKKBBEEN.',
+  '.NEHEEENKKKBEEN.',
+  '.NEEMEENKKKKEEN.',
+  '.NEEEMENKMKMEEN.',
+  '.NEEEEMNMKKKMEN.',
+  '.NEEEEENKKKKEMN.',
+  '.NEEEEENKKKREREN',
+  '.NEEEEENKKKKREN.',
+  '.NEEEEENKKKREREN',
+  '..NNNNNNNNNNNN..',
+  '................',
+  '................',
+];
+
+/** Hoja escrita a mano con un corazoncito al final. */
+export const carta = [
+  '................',
+  '..NNNNNNNNNN....',
+  '..NWWWWWWWWNN...',
+  '..NWMMMMMWWNEN..',
+  '..NWWWWWWWWNNNN.',
+  '..NWMMMMMMMMMWN.',
+  '..NWWWWWWWWWWWN.',
+  '..NWMMMMMMMMWWN.',
+  '..NWWWWWWWWWWWN.',
+  '..NWMMMMMMMWWWN.',
+  '..NWWWWWWWWWWWN.',
+  '..NWMMMMWRWRWWN.',
+  '..NWWWWWWRRRWWN.',
+  '..NWWWWWWWRWWWN.',
+  '..NNNNNNNNNNNNN.',
+  '................',
+];
+
+/** Bombón dorado genérico en su capacillo (sin marca). */
+export const ferrero = [
+  '................',
+  '................',
+  '.....NNNNNN.....',
+  '....NOYYYYON....',
+  '...NOYWYYYYON...',
+  '...NYWYOYYOYN...',
+  '...NOYYYOYYON...',
+  '...NYOYYYYOYN...',
+  '...NOYYOYYYON...',
+  '..NMNOYYYYONMN..',
+  '..NMKNNNNNNKMN..',
+  '..NKMKMKMKMKMN..',
+  '...NMKMKMKMKN...',
+  '...NKMKMKMKMN...',
+  '....NNNNNNNN....',
+  '................',
+];
+
+/** Canchita de cine en su balde a rayas. */
+export const pelicula = [
+  '................',
+  '....NN.NN.NN....',
+  '...NWWNWENWWN...',
+  '..NWEWWWWEWWEN..',
+  '..NWWWEWWWWWWN..',
+  '.NNNNNNNNNNNNNN.',
+  '.NWRRWWRRWWRRWN.',
+  '..NRRWWRRWWRRN..',
+  '..NRRWWRRWWRRN..',
+  '..NRRWWRRWWRRN..',
+  '...NRWWRRWWRN...',
+  '...NRWWRRWWRN...',
+  '...NRWWRRWWRN...',
+  '...NRWWRRWWRN...',
+  '...NNNNNNNNNN...',
+  '................',
+];
+
+export const camara = [
+  '................',
+  '................',
+  '.....NNNN.......',
+  '....NAAAAN..NN..',
+  '.NNNNNNNNNNNNNN.',
+  '.NAAAAANNNAAARN.',
+  '.NAAAANCCCNAAAN.',
+  '.NAAANCBBBCNAAN.',
+  '.NAAANCBWBCNAAN.',
+  '.NAAANCBBBCNAAN.',
+  '.NAAAANCCCNAAAN.',
+  '.NAAAAANNNAAAAN.',
+  '.NNNNNNNNNNNNNN.',
+  '................',
+  '................',
+  '................',
+];
+
+/** Ruleta de cuatro colores sobre su pie. */
+export const ruleta = [
+  '.......NN.......',
+  '......NRRN......',
+  '.....NNRRNN.....',
+  '...NNYYNNBBNN...',
+  '..NYYYYNNBBBBN..',
+  '..NYYYYNNBBBBN..',
+  '.NYYYYYNNBBBBBN.',
+  '.NNNNNNNWNNNNNN.',
+  '.NNNNNNWNNNNNNN.',
+  '.NRRRRRNNWWWWWN.',
+  '..NRRRRNNWWWWN..',
+  '..NRRRRNNWWWWN..',
+  '...NNRRNNWWNN...',
+  '.....NNNNNN.....',
+  '......NMMN......',
+  '.....NMMMMN.....',
+];
+
+/** Tajada de torta con fresa encima. */
+export const postre = [
+  '................',
+  '................',
+  '.........NN.....',
+  '........NRRN....',
+  '........NRWN....',
+  '......NNNRRNN...',
+  '....NNWWWNNWWN..',
+  '..NNWWWWWWWWWWN.',
+  '.NEEEEEEEEEEEEN.',
+  '.NKKKKKKKKKKKKN.',
+  '.NEEEEEEEEEEEEN.',
+  '.NRRRRRRRRRRRRN.',
+  '.NEEEEEEEEEEEEN.',
+  '.NKKKKKKKKKKKKN.',
+  '.NNNNNNNNNNNNNN.',
+  '................',
+];
+
+/** Plato con campana: la cena especial. */
+export const cena = [
+  '................',
+  '.......NN.......',
+  '......NCCN......',
+  '.......NN.......',
+  '.....NNNNNN.....',
+  '...NNCCCCCCNN...',
+  '..NCWCCCCCCCCN..',
+  '.NCWCCCCCCCCCCN.',
+  '.NCWCCCCCCCCCCN.',
+  '.NCCCCCCCCCCCBN.',
+  'NNNNNNNNNNNNNNNN',
+  'NWWWWWWWWWWWWWWN',
+  '.NNNNNNNNNNNNNN.',
+  '..Y..........Y..',
+  '................',
+  '................',
+];
+
+/** Media papaya con sus pepitas. */
+export const papaya = [
+  '................',
+  '................',
+  '.....NNNNNN.....',
+  '....NHHHHHHN....',
+  '...NHOOOOOOHN...',
+  '..NHOKKKKKKOHN..',
+  '..NHOKKNNKKOHN..',
+  '.NHOKKNKNNKKOHN.',
+  '.NHOKKKNNKNKOHN.',
+  '.NHOKKNKNKKKOHN.',
+  '.NHOKKKNNKKKOHN.',
+  '..NHOKKKKKKOHN..',
+  '...NHOOOOOOHN...',
+  '....NHHHHHHN....',
+  '.....NNNNNN.....',
+  '................',
+];

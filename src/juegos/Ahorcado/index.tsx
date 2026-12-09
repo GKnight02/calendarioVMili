@@ -4,11 +4,12 @@ import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { tocar } from '../../hooks/useSonido';
 import { Cabina, Dato } from '../Cabina/Cabina';
 import { CapaEfectos, useEfectos } from '../efectos/Efectos';
-import { Aviso, useEnvio } from '../comun';
+import { por } from '../ambientes';
+import { Aviso, useEnvio, useJuego } from '../comun';
 import estilos from './Ahorcado.module.css';
 
-/** mascara llega del servidor ("___ ____"): nunca la palabra. */
-type Config = { enunciado: string; mascara: string; vidas?: number };
+/** mascara llega del servidor ("___ ____"): nunca la palabra. max_errores: si no, según la dificultad. */
+type Config = { enunciado: string; mascara: string; max_errores?: number; vidas?: number };
 
 const TECLADO = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const FRASES = ['Me quiere...', 'No me quiere...'];
@@ -18,21 +19,25 @@ const FRASES = ['Me quiere...', 'No me quiere...'];
  * El servidor solo dice dónde está cada letra pedida.
  */
 export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: PropsJuego<Config>) {
-  const vidasMax = Math.min(10, Math.max(3, config.vidas ?? 6));
+  const { dificultad } = useJuego();
+  const vidasMax = Math.min(10, Math.max(3, config.max_errores ?? config.vidas ?? por(dificultad, [8, 6, 4])));
   const mascara = config.mascara ?? '';
   const [letras, setLetras] = useState<string[]>(() => [...mascara]);
-  const [usadas, setUsadas] = useState<Record<string, 'si' | 'no'>>({});
+  /** 'espera': ya se pidió y el servidor aún no responde. */
+  const [usadas, setUsadas] = useState<Record<string, 'si' | 'no' | 'espera'>>({});
   const [vidas, setVidas] = useState(vidasMax);
-  const [ocupado, setOcupado] = useState(false);
   const [carita, setCarita] = useState<'feliz' | 'triste' | 'normal'>('normal');
   const [ronda, setRonda] = useState(0);
   const { aviso, setAviso, enviar } = useEnvio();
   const { efectos, lanzarEn } = useEfectos();
   const zona = useRef<HTMLDivElement>(null);
   const casillas = useRef<(HTMLSpanElement | null)[]>([]);
+  // Las letras se revisan en orden, una tras otra: si escribe rápido, ninguna se pierde.
+  const cola = useRef<Promise<void>>(Promise.resolve());
+  const pedidas = useRef(new Set<string>());
+  const juego = useRef({ letras: [...mascara], errores: 0 });
   const completa = letras.length > 0 && !letras.includes('_');
   const perdio = vidas <= 0;
-
   useEffect(() => {
     if (!completa) return;
     tocar('combo');
@@ -48,33 +53,48 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
   }, [carita, completa]);
 
   const probar = useCallback(
-    async (l: string) => {
+    (l: string) => {
       const letra = l.toLowerCase();
-      if (ocupado || usadas[letra] || perdio || completa) return;
-      setOcupado(true);
-      try {
-        const pos = await probarLetra(letra);
-        if (pos.length) {
-          tocar('moneda');
-          setCarita('feliz');
-          setLetras((ls) => ls.map((c, i) => (pos.includes(i) ? letra : c)));
-          setUsadas((u) => ({ ...u, [letra]: 'si' }));
-          pos.forEach((p, k) =>
-            window.setTimeout(() => lanzarEn(casillas.current[p], zona.current, { cantidad: 6, color: 'var(--girasol)' }), k * 90),
-          );
-        } else {
-          tocar('petalo');
-          setCarita('triste');
-          setUsadas((u) => ({ ...u, [letra]: 'no' }));
-          setVidas((v) => v - 1);
+      const terminado = () => !juego.current.letras.includes('_') || juego.current.errores >= vidasMax;
+      if (pedidas.current.has(letra) || terminado()) return;
+      pedidas.current.add(letra);
+      setUsadas((u) => ({ ...u, [letra]: 'espera' }));
+      const olvidar = () => {
+        pedidas.current.delete(letra);
+        setUsadas((u) => {
+          const resto = { ...u };
+          delete resto[letra];
+          return resto;
+        });
+      };
+      cola.current = cola.current.then(async () => {
+        // Puede haber terminado mientras esperaba su turno.
+        if (terminado()) return olvidar();
+        try {
+          const pos = await probarLetra(letra);
+          if (pos.length) {
+            juego.current.letras = juego.current.letras.map((c, i) => (pos.includes(i) ? letra : c));
+            tocar('moneda');
+            setCarita('feliz');
+            setLetras(juego.current.letras);
+            setUsadas((u) => ({ ...u, [letra]: 'si' }));
+            pos.forEach((p, k) =>
+              window.setTimeout(() => lanzarEn(casillas.current[p], zona.current, { cantidad: 6, color: 'var(--girasol)' }), k * 90),
+            );
+          } else {
+            juego.current.errores++;
+            tocar('petalo');
+            setCarita('triste');
+            setUsadas((u) => ({ ...u, [letra]: 'no' }));
+            setVidas(vidasMax - juego.current.errores);
+          }
+        } catch {
+          olvidar();
+          setAviso('No pude revisar esa letra. Prueba otra vez.');
         }
-      } catch {
-        setAviso('No pude revisar esa letra. Prueba otra vez.');
-      } finally {
-        setOcupado(false);
-      }
+      });
     },
-    [ocupado, usadas, perdio, completa, probarLetra, setAviso, lanzarEn],
+    [vidasMax, probarLetra, setAviso, lanzarEn],
   );
 
   useEffect(() => {
@@ -88,6 +108,8 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
 
   function reiniciar() {
     tocar('abrir');
+    pedidas.current.clear();
+    juego.current = { letras: [...mascara], errores: 0 };
     setLetras([...mascara]);
     setUsadas({});
     setVidas(vidasMax);
@@ -179,8 +201,8 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
                   <button
                     key={t}
                     type="button"
-                    className={`${estilos.tecla} ${estado ? estilos[estado] : ''}`}
-                    disabled={!!estado || ocupado || completa}
+                    className={`${estilos.tecla} ${estado && estado !== 'espera' ? estilos[estado] : ''}`}
+                    disabled={!!estado || completa}
                     onClick={() => probar(t)}
                   >
                     {t}

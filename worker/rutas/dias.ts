@@ -8,12 +8,14 @@ import {
   configPublica,
   demasiadosIntentos,
   esDeHabilidad,
+  indiceDeSegmento,
   leerJson,
   marcarAbierto,
   parseDia,
   pistasVisibles,
   puntajeDeEntrada,
   registrarIntento,
+  sortearSegmento,
   textoDeEntrada,
 } from '../juego';
 import { esCorrecta, letraNormalizada, posicionesDeLetra } from '../respuestas';
@@ -63,22 +65,34 @@ dias.get('/dias/:n', async (c) => {
 /** Respuesta común para responder y puntaje. */
 async function evaluar(c: Context<Ctx>, fila: FilaDia, correcto: boolean, detalle: string) {
   const db = c.env.DB;
+  const ruleta = fila.tipo === 'ruleta';
   const previo = await progresoDe(db, fila.dia);
   if (previo.completado_en) {
-    // Idempotente: no se crea un segundo vale.
+    // Idempotente: no se crea un segundo vale y la ruleta repite lo que ya salió.
+    const vale = correcto ? await cargarVale(db, fila.dia) : null;
     return c.json({
       correcto,
       yaCompletado: true,
       intentos: previo.intentos,
       pistas: [],
-      vale: correcto ? await cargarVale(db, fila.dia) : null,
+      vale,
+      indice: ruleta ? indiceDeSegmento(fila, vale?.premio) : undefined,
     });
   }
   if (await demasiadosIntentos(db, fila.dia)) return c.json({ error: 'muy_rapido' }, 429);
 
-  const intentos = await registrarIntento(db, fila.dia, correcto, detalle);
+  const sorteo = ruleta && correcto ? sortearSegmento(fila) : null;
+  const intentos = await registrarIntento(db, fila.dia, correcto, sorteo ? `ruleta: ${sorteo.premio}` : detalle, sorteo?.premio);
   if (correcto) {
-    return c.json({ correcto: true, intentos, pistas: [], vale: await cargarVale(db, fila.dia) });
+    const vale = await cargarVale(db, fila.dia);
+    return c.json({
+      correcto: true,
+      intentos,
+      pistas: [],
+      vale,
+      // Si dos pedidos se cruzan, manda lo que quedó guardado, no lo sorteado.
+      indice: ruleta ? indiceDeSegmento(fila, vale?.premio) : undefined,
+    });
   }
   return c.json({
     correcto: false,

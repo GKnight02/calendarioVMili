@@ -2,11 +2,15 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { PropsJuego, Resultado } from '../../tipos';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
-import { Cabina } from '../Cabina/Cabina';
-import { EntradaRespuesta, Opciones } from '../comun';
+import { por } from '../ambientes';
+import { Cabina, Dato } from '../Cabina/Cabina';
+import { EntradaRespuesta, Opciones, pendiente, rutaMedia, useJuego } from '../comun';
 import estilos from './Cancion.module.css';
 
 type Config = { enunciado: string; audio: string | null; opciones?: string[]; placeholder?: string; etiqueta?: string };
+
+/** Cuántas veces puede darle play: sin límite en fácil. */
+const ESCUCHAS: [number, number, number] = [Infinity, 5, 3];
 
 /** Casete: escucha el fragmento y adivina la canción (con opciones o escribiendo). */
 export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Config>) {
@@ -14,6 +18,11 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
   const [sonando, setSonando] = useState(false);
   const [avance, setAvance] = useState(0);
   const [acerto, setAcerto] = useState(false);
+  const [escuchas, setEscuchas] = useState(0);
+  const { dificultad } = useJuego();
+  const maximo = por(dificultad, ESCUCHAS);
+  const sinEscuchas = escuchas >= maximo;
+  const audio = config.audio && !pendiente(config.audio) ? rutaMedia(config.audio) : null;
   const opciones = (config.opciones ?? []).filter(Boolean);
 
   useEffect(() => {
@@ -25,8 +34,13 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
     const a = ref.current;
     if (!a) return;
     tocar('click');
-    if (a.paused) void a.play().then(() => setSonando(true)).catch(() => setSonando(false));
-    else {
+    if (a.paused) {
+      // Cada vez que arranca desde el principio cuenta como una escucha.
+      const desdeCero = a.currentTime === 0 || a.ended;
+      if (desdeCero && sinEscuchas) return;
+      if (desdeCero) setEscuchas((n) => n + 1);
+      void a.play().then(() => setSonando(true)).catch(() => setSonando(false));
+    } else {
       a.pause();
       setSonando(false);
     }
@@ -35,6 +49,11 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
   function rebobinar() {
     const a = ref.current;
     if (!a) return;
+    // Volver al inicio mientras suena es empezar otra escucha (si no, se esquivaba el límite).
+    if (!a.paused) {
+      if (sinEscuchas) return;
+      setEscuchas((n) => n + 1);
+    }
     tocar('voltear');
     a.currentTime = 0;
     setAvance(0);
@@ -54,8 +73,13 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
       nombre="Nuestra canción"
       icono="nota"
       dia={dia}
-      como="Dale play al casete y adivina qué canción es."
+      como={
+        Number.isFinite(maximo)
+          ? `Dale play al casete y adivina qué canción es. Hoy puedes escucharla ${maximo} veces.`
+          : 'Dale play al casete y adivina qué canción es.'
+      }
       enunciado={config.enunciado}
+      hud={Number.isFinite(maximo) ? <Dato etiqueta="Escuchas" valor={`${Math.max(0, maximo - escuchas)}`} alerta={maximo - escuchas <= 1} /> : undefined}
     >
       <div className={`${estilos.deck} ${sonando ? estilos.sonando : ''} ${acerto ? estilos.acerto : ''}`}>
         {sonando && (
@@ -89,11 +113,11 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
           ))}
         </div>
 
-        {config.audio ? (
+        {audio ? (
           <>
             <audio
               ref={ref}
-              src={config.audio}
+              src={audio}
               preload="auto"
               onEnded={() => {
                 setSonando(false);
@@ -105,10 +129,15 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
               }}
             />
             <div className={estilos.teclas}>
-              <button type="button" className={estilos.tecla} onClick={rebobinar} aria-label="Desde el inicio">
+              <button type="button" className={estilos.tecla} onClick={rebobinar} aria-label="Desde el inicio" disabled={sinEscuchas}>
                 <span className={estilos.iconoRebobinar} />
               </button>
-              <button type="button" className={`${estilos.tecla} ${estilos.play} ${sonando ? estilos.hundida : ''}`} onClick={alternar}>
+              <button
+                type="button"
+                className={`${estilos.tecla} ${estilos.play} ${sonando ? estilos.hundida : ''}`}
+                onClick={alternar}
+                disabled={sinEscuchas && !sonando && (avance === 0 || avance >= 1)}
+              >
                 <span className={sonando ? estilos.iconoPausa : estilos.iconoPlay} />
                 {sonando ? 'Pausa' : 'Escuchar'}
               </button>
@@ -118,7 +147,7 @@ export default function Cancion({ config, enviarRespuesta, dia }: PropsJuego<Con
             </div>
           </>
         ) : (
-          <p className={estilos.todo}>TODO: agrega el audio en public/audio y pon su ruta en la config.</p>
+          <p className={estilos.todo}>TODO: agrega el audio en public/media y pon su ruta en la config ({config.audio ?? 'sin ruta'}).</p>
         )}
       </div>
 

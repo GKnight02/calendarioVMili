@@ -125,6 +125,13 @@
   right: -4px;
 }
 
+.zonaAviso {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: var(--e2);
+}
+
 .aviso {
   grid-column: 1 / -1;
   min-height: 1.2em;

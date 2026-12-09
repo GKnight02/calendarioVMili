@@ -6,17 +6,52 @@ import { spritePorNombre } from '../../sprites/dibujos';
 import { tocar } from '../../hooks/useSonido';
 import { Cabina, Dato } from '../Cabina/Cabina';
 import { CapaEfectos, useEfectos } from '../efectos/Efectos';
-import { Aviso, useEnvio } from '../comun';
+import { Aviso, pendiente, rutaMedia, useEnvio, useJuego } from '../comun';
 import estilos from './Diferencias.module.css';
 
-/** Con sprite: cambios en píxeles. Con fotos propias: imagenes [original, cambiada] y zonas en % (x, y, r). */
+/**
+ * Con fotos propias: imagen_a, imagen_b y zonas en % (x, y, r).
+ * Con sprite: cambios en píxeles. (imagenes [a, b]: formato antiguo)
+ */
 type Cambio = { x: number; y: number; c: string };
 type Zona = { x: number; y: number; r?: number };
-type Config = { enunciado: string; sprite?: string; cambios?: Cambio[]; imagenes?: [string, string]; zonas?: Zona[] };
+type Config = {
+  enunciado: string;
+  imagen_a?: string;
+  imagen_b?: string;
+  zonas?: Zona[];
+  sprite?: string;
+  cambios?: Cambio[];
+  imagenes?: [string, string];
+};
+
+/** Mientras falten las fotos, se juega con un dibujo para poder probar el día. */
+const RESPALDO: Cambio[] = [
+  { x: 7, y: 2, c: 'R' },
+  { x: 3, y: 12, c: 'B' },
+  { x: 11, y: 9, c: 'Y' },
+  { x: 8, y: 14, c: 'W' },
+  { x: 12, y: 4, c: 'H' },
+  { x: 4, y: 6, c: 'Y' },
+  { x: 13, y: 13, c: 'R' },
+  { x: 2, y: 2, c: 'C' },
+];
+
+const SIN_CAMBIOS: Cambio[] = [];
+const CONGELADA_MS = 2000;
 
 /** Dos dibujos casi iguales: toca las diferencias en cualquiera de los dos. */
 export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
-  const conFotos = Array.isArray(config.imagenes) && config.imagenes.length === 2;
+  const fotos: [string, string] | null =
+    config.imagen_a && config.imagen_b ? [config.imagen_a, config.imagen_b] : (config.imagenes ?? null);
+  const faltanFotos = !!fotos && (pendiente(fotos[0]) || pendiente(fotos[1]));
+  const conFotos = !!fotos && !faltanFotos;
+  // El dibujo de prueba tiene tantos cambios como zonas pide el día (así se puede ganar igual).
+  const cuantos = Math.min(RESPALDO.length, config.zonas?.length || 5);
+  const respaldo = useMemo(() => RESPALDO.slice(0, cuantos), [cuantos]);
+  const cambios = conFotos ? SIN_CAMBIOS : faltanFotos || !config.cambios?.length ? respaldo : config.cambios;
+  const { dificultad } = useJuego();
+  const [congelada, setCongelada] = useState(false);
   const base = spritePorNombre(config.sprite ?? 'girasol');
   const ancho = base[0].length;
   const alto = base.length;
@@ -24,18 +59,19 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
   // Todas las diferencias en %, para tratar fotos y sprites igual.
   const zonas: Required<Zona>[] = useMemo(() => {
     if (conFotos) return (config.zonas ?? []).map((z) => ({ x: z.x, y: z.y, r: z.r ?? 8 }));
-    return (config.cambios ?? []).map((c) => ({
+    return cambios.map((c) => ({
       x: ((c.x + 0.5) / ancho) * 100,
       y: ((c.y + 0.5) / alto) * 100,
       r: (1.6 / ancho) * 100,
     }));
-  }, [conFotos, config.zonas, config.cambios, ancho, alto]);
+  }, [conFotos, config.zonas, cambios, ancho, alto]);
 
   const [original, cambiada] = useMemo(() => {
-    if (conFotos) return config.imagenes as [string, string];
-    const otro = conPixeles(base, (config.cambios ?? []).map((c) => [c.x, c.y, c.c]));
+    if (conFotos && fotos) return [rutaMedia(fotos[0]), rutaMedia(fotos[1])];
+    const otro = conPixeles(base, cambios.map((c) => [c.x, c.y, c.c]));
     return [dibujoAUrl(base, 'E'), dibujoAUrl(otro, 'E')];
-  }, [conFotos, config.imagenes, config.cambios, base]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conFotos, fotos?.[0], fotos?.[1], cambios, base]);
 
   const [halladas, setHalladas] = useState<number[]>([]);
   const [fallos, setFallos] = useState<{ id: number; x: number; y: number; lado: number }[]>([]);
@@ -43,7 +79,7 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
   const enviado = useRef(false);
   const mesa = useRef<HTMLDivElement>(null);
   const idFallo = useRef(0);
-  const { aviso, enviar } = useEnvio();
+  const { aviso, enviar, reintentar } = useEnvio();
   const { efectos, lanzar } = useEfectos();
   const total = zonas.length;
 
@@ -56,6 +92,7 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
   }, [halladas, total, enviar, enviarPuntaje]);
 
   function tocarFoto(e: PointerEvent<HTMLDivElement>, lado: number) {
+    if (congelada) return;
     const r = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 100;
     const y = ((e.clientY - r.top) / r.height) * 100;
@@ -71,6 +108,11 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
       const id = idFallo.current++;
       setFallos((f) => [...f, { id, x, y, lado }]);
       window.setTimeout(() => setFallos((f) => f.filter((z) => z.id !== id)), 700);
+      // En difícil, tocar al azar se paga: la mesa se congela un momento.
+      if (dificultad === 'dificil') {
+        setCongelada(true);
+        window.setTimeout(() => setCongelada(false), CONGELADA_MS);
+      }
     }
   }
 
@@ -126,7 +168,7 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
       nombre="Diferencias"
       icono={config.sprite ?? 'tulipan'}
       dia={dia}
-      como="Las dos fotos parecen iguales, pero no lo son. Toca cada diferencia en cualquiera de las dos."
+      como={`Las dos fotos parecen iguales, pero no lo son. Toca cada diferencia en cualquiera de las dos.${dificultad === 'dificil' ? ' Ojo: cada toque equivocado te congela 2 segundos.' : ''}`}
       enunciado={config.enunciado}
       hud={
         <>
@@ -139,12 +181,18 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
         </>
       }
     >
-      <div ref={mesa} className={estilos.mesa}>
+      <div ref={mesa} className={`${estilos.mesa} ${congelada ? estilos.congelada : ''}`}>
         {foto(original, 0, 'Foto original')}
         {foto(cambiada, 1, 'Foto con diferencias')}
         <CapaEfectos efectos={efectos} />
+        {congelada && (
+          <p className={estilos.hielo} role="status">
+            Ups, espera un ratito...
+          </p>
+        )}
       </div>
-      <Aviso texto={aviso} />
+      {faltanFotos && <p className={estilos.todo}>TODO: faltan las fotos del día ({fotos?.join(', ')}). Mientras, se juega con un dibujo.</p>}
+      <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );
 }
