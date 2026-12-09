@@ -1,0 +1,51 @@
+.zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e6);
+  margin-bottom: var(--e3);
+}
+
+.mapa {
+  width: min(100%, 380px);
+  margin: var(--p);
+}
+
+.cruceta {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 4px;
+}
+
+.cruceta button {
+  font-size: 20px;
+  color: var(--hueso);
+  background: var(--azul-noche);
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--azul),
+    0 0 0 2px var(--noche);
+}
+
+.cruceta button:active {
+  background: var(--azul);
+  transform: translateY(2px);
+}
+
+.arriba {
+  grid-column: 2;
+  grid-row: 1;
+}
+.izq {
+  grid-column: 1;
+  grid-row: 2;
+}
+.der {
+  grid-column: 3;
+  grid-row: 2;
+}
+.abajo {
+  grid-column: 2;
+  grid-row: 3;
+}

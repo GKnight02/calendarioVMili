@@ -1,0 +1,38 @@
+.pares {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e4);
+  max-width: 560px;
+  margin: 0 auto var(--e3);
+}
+
+.cuadro {
+  position: relative;
+  background: var(--azul-claro);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+  margin: var(--p);
+}
+
+.dibujo {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+}
+
+.tocable {
+  cursor: crosshair;
+}
+
+.marca {
+  position: absolute;
+  box-shadow: 0 0 0 3px var(--fresa);
+  pointer-events: none;
+  animation: aparecer 480ms var(--suave);
+}
+
+.fallo {
+  position: absolute;
+  background: var(--noche);
+  opacity: 0.6;
+  pointer-events: none;
+}

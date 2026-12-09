@@ -1,0 +1,515 @@
+/* ============================================================
+   Vale de papel. Cuatro modelos (boleto, postal, sobre, cupón)
+   cambian solo estas variables y sus adornos:
+   --papel     fondo del cuerpo
+   --talon     fondo del talón (donde va el premio)
+   --acento    color fuerte del modelo
+   --tinta     color del texto
+   --cinta     color de la cinta que pega la nota
+   ============================================================ */
+.tarjeta {
+  --papel: var(--hueso);
+  --talon: var(--crema);
+  --acento: var(--fresa);
+  --tinta: var(--noche);
+  --cinta: var(--girasol);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: var(--p);
+  color: var(--tinta);
+  background: var(--papel);
+  box-shadow:
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    calc(var(--p) * 2) calc(var(--p) * 3) 0 0 color-mix(in srgb, var(--cielo-alto) 80%, transparent),
+    0 20px 40px -18px color-mix(in srgb, var(--cielo-alto) 95%, transparent);
+  transition: transform var(--medio) var(--rebote);
+}
+
+@media (hover: hover) {
+  .tarjeta:hover {
+    transform: perspective(900px) translateY(-4px) rotateX(5deg) rotateY(-6deg);
+  }
+  .tarjeta:hover .marcoSprite {
+    transform: rotate(-6deg) scale(1.08);
+  }
+}
+
+/* --- Talón: el premio enmarcado --- */
+.talon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  padding: var(--e4);
+  min-width: calc(16px * var(--escala) + var(--e8));
+  background: var(--talon);
+}
+
+.marcoSprite {
+  display: grid;
+  place-items: center;
+  padding: var(--e2);
+  background: var(--papel);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    3px 3px 0 1px var(--acento);
+  transition: transform var(--medio) var(--elastico);
+}
+
+.dia {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: var(--madera);
+  white-space: nowrap;
+}
+
+/* --- Cuerpo --- */
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4) var(--e4) var(--e5);
+  min-width: 0;
+}
+
+.rotulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--e2);
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.numero {
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--tinta) 45%, var(--papel));
+}
+
+.premio {
+  font-size: var(--t-m);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+/* --- La nota: papel rayado pegado con cinta, un poco chueco --- */
+.nota {
+  position: relative;
+  margin: var(--e3) var(--e1) var(--e1);
+  padding: var(--e4) var(--e4) var(--e3) var(--e5);
+  /* mismo tamaño de letra que el texto: así los renglones (en em) calzan */
+  font-size: var(--t-s);
+  color: var(--noche);
+  /* renglones con bordes duros y un margen rojo a la izquierda */
+  background:
+    linear-gradient(90deg, transparent 0 var(--e2), color-mix(in srgb, var(--fresa) 55%, var(--crema)) var(--e2) calc(var(--e2) + 2px), transparent 0),
+    repeating-linear-gradient(
+      180deg,
+      var(--crema) 0 calc(1.45em - 2px),
+      color-mix(in srgb, var(--azul-claro) 55%, var(--crema)) calc(1.45em - 2px) 1.45em
+    );
+  background-position: 0 0, 0 calc(var(--e4) + 0.1em);
+  box-shadow:
+    0 -2px 0 0 color-mix(in srgb, var(--noche) 70%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--noche) 70%, transparent),
+    -2px 0 0 0 color-mix(in srgb, var(--noche) 70%, transparent),
+    2px 0 0 0 color-mix(in srgb, var(--noche) 70%, transparent),
+    var(--p) var(--p) 0 0 color-mix(in srgb, var(--noche) 22%, transparent);
+  rotate: var(--inclinacion, -1deg);
+  cursor: default;
+}
+
+/* comilla grande de pixel */
+.nota::before {
+  content: '“';
+  position: absolute;
+  left: calc(var(--e2) * -1);
+  top: calc(var(--e3) * -1);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  line-height: 1;
+  color: var(--acento);
+  text-shadow: 2px 2px 0 var(--noche);
+}
+
+.cinta {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--e2) * -1);
+  width: 30%;
+  min-width: 48px;
+  height: var(--e4);
+  translate: -50% 0;
+  rotate: calc(var(--inclinacion, -1deg) * -2);
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cinta) 85%, transparent) 0 6px,
+    color-mix(in srgb, var(--cinta) 65%, transparent) 6px 12px
+  );
+}
+
+.texto {
+  position: relative;
+  font-family: var(--texto);
+  line-height: 1.45em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* lo que falta escribir ocupa su lugar para que la nota no salte */
+.resto {
+  visibility: hidden;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.12em;
+  background: var(--acento);
+  animation: parpadeo 700ms steps(1) infinite;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.firma {
+  position: absolute;
+  right: var(--e2);
+  bottom: calc(var(--e2) * -1);
+  --escala: 2;
+}
+
+.todo .texto {
+  align-self: flex-start;
+  padding: 0 var(--e1);
+  background: var(--girasol);
+  outline: 2px dashed var(--noche);
+  outline-offset: -2px;
+}
+
+/* --- Pie y sellos --- */
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  margin-top: var(--e2);
+}
+
+.chip {
+  padding: 2px var(--e2) 0;
+  margin: 2px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--hoja);
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+/* sello de goma estampado encima del papel */
+.sello {
+  position: absolute;
+  right: var(--e4);
+  top: var(--e4);
+  padding: var(--e1) var(--e3) 2px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--fresa);
+  border: 3px double currentColor;
+  rotate: -12deg;
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: estampar 420ms var(--rebote) both;
+}
+
+/* con sello puesto, el número se esconde para que no se encimen */
+.pedido .numero,
+.canjeado .numero {
+  visibility: hidden;
+}
+
+.pedido .sello {
+  color: var(--girasol-oscuro);
+}
+
+@keyframes estampar {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 0.85;
+  }
+}
+
+.canjeado {
+  --papel: var(--crema);
+}
+
+.canjeado .premio {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--fresa);
+}
+
+.canjeado .marcoSprite {
+  filter: grayscale(0.7) brightness(0.9);
+}
+
+/* ============================================================
+   Modelos
+   ============================================================ */
+
+/* Boleto: talón amarillo con perforación y muescas */
+.boleto {
+  --talon: var(--girasol);
+  --acento: var(--fresa);
+  --cinta: var(--azul-claro);
+}
+
+.boleto .talon::after {
+  content: '';
+  position: absolute;
+  top: var(--e2);
+  bottom: var(--e2);
+  right: -2px;
+  width: var(--p);
+  background: repeating-linear-gradient(180deg, var(--noche) 0 var(--p), transparent var(--p) calc(var(--p) * 3));
+}
+
+.boleto .talon::before {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: calc(var(--p) * -1);
+  z-index: 1;
+  width: 12px;
+  height: calc(100% + var(--p) * 2);
+  background:
+    linear-gradient(var(--noche), var(--noche)) top / 12px 8px no-repeat,
+    linear-gradient(var(--noche), var(--noche)) bottom / 12px 8px no-repeat;
+}
+
+/* Postal: borde de correo aéreo y el premio como estampilla */
+.postal {
+  --talon: var(--hueso);
+  --acento: var(--azul);
+  --cinta: var(--fresa);
+  border: var(--e2) solid transparent;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--fresa) 0 10px,
+      var(--hueso) 10px 16px,
+      var(--azul) 16px 26px,
+      var(--hueso) 26px 32px
+    )
+    1;
+}
+
+.postal .marcoSprite {
+  /* bordes dentados de estampilla */
+  outline: var(--p) dashed var(--hueso);
+  outline-offset: calc(var(--p) * -1 + 1px);
+  background: var(--azul-claro);
+  rotate: 4deg;
+}
+
+/* matasellos: líneas onduladas que cruzan la estampilla */
+.postal .talon::after {
+  content: '';
+  position: absolute;
+  left: var(--e2);
+  right: var(--e2);
+  top: calc(var(--e4) + var(--e6));
+  height: 18px;
+  rotate: -8deg;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--noche) 55%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+  pointer-events: none;
+}
+
+.postal .talon {
+  box-shadow: inset -2px 0 0 0 color-mix(in srgb, var(--noche) 25%, transparent);
+}
+
+/* Sobre: solapa escalonada arriba y el premio como lacre */
+.sobre {
+  --papel: var(--crema);
+  --talon: var(--crema);
+  --acento: var(--fresa);
+  --cinta: var(--hoja);
+  padding-top: var(--e6);
+}
+
+.sobre::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--e10);
+  background: var(--caramelo);
+  /* triángulo hecho con escalones de 4 px */
+  clip-path: polygon(
+    0 0, 100% 0, 100% 10%, 92% 10%, 92% 30%, 82% 30%, 82% 50%, 70% 50%, 70% 70%, 58% 70%, 58% 90%, 42% 90%,
+    42% 70%, 30% 70%, 30% 50%, 18% 50%, 18% 30%, 8% 30%, 8% 10%, 0 10%
+  );
+  pointer-events: none;
+}
+
+.sobre .marcoSprite {
+  background: var(--fresa);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    inset 0 0 0 3px color-mix(in srgb, var(--noche) 25%, var(--fresa));
+}
+
+/* Cupón: borde de "recórtame" y talón verde */
+.cupon {
+  --talon: var(--hoja);
+  --acento: var(--hoja);
+  --cinta: var(--girasol);
+}
+
+.cupon .cuerpo {
+  outline: 3px dashed color-mix(in srgb, var(--hoja) 70%, var(--papel));
+  outline-offset: calc(var(--e2) * -1);
+}
+
+.cupon .dia {
+  color: var(--hueso);
+}
+
+/* --- Al ganarlo: llega girando, brilla y la nota se despliega --- */
+.nueva {
+  animation: desplegar 820ms var(--rebote) both;
+}
+
+.nueva::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0 42%,
+    color-mix(in srgb, var(--hueso) 70%, transparent) 42% 50%,
+    transparent 50% 54%,
+    color-mix(in srgb, var(--hueso) 45%, transparent) 54% 58%,
+    transparent 58%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  opacity: 0;
+  animation: lustre 1s var(--suave) 700ms;
+  pointer-events: none;
+}
+
+.nueva .nota {
+  transform-origin: 50% 0;
+  animation: desdoblar 560ms var(--rebote) 600ms both;
+}
+
+@keyframes desdoblar {
+  from {
+    transform: perspective(500px) rotateX(-85deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes lustre {
+  from {
+    opacity: 1;
+    background-position: 100% 0;
+  }
+  to {
+    opacity: 1;
+    background-position: 0 0;
+  }
+}
+
+@keyframes desplegar {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(40px) rotateY(-80deg) rotateZ(-6deg) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .tarjeta {
+    grid-template-columns: 1fr;
+  }
+  .talon {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: var(--e3) var(--e4);
+  }
+  .boleto .talon::after {
+    top: auto;
+    left: var(--e2);
+    right: var(--e2);
+    bottom: -2px;
+    width: auto;
+    height: var(--p);
+    background: repeating-linear-gradient(90deg, var(--noche) 0 var(--p), transparent var(--p) calc(var(--p) * 3));
+  }
+  .boleto .talon::before {
+    display: none;
+  }
+  .sello {
+    top: var(--e3);
+  }
+  .postal .talon {
+    box-shadow: none;
+  }
+  .postal .talon::after {
+    right: auto;
+    width: calc(16px * var(--escala) + var(--e6));
+  }
+}

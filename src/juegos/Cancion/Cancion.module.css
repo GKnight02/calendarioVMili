@@ -1,0 +1,49 @@
+.reproductor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e4);
+  padding: var(--e4);
+  margin: 0 var(--p) var(--e6);
+  background: var(--azul-noche);
+  color: var(--hueso);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+}
+
+.baila {
+  animation: flotar 1000ms var(--ola) infinite;
+}
+
+.ecualizador {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 40px;
+}
+
+.ecualizador > span {
+  width: 8px;
+  height: 8px;
+  background: var(--girasol);
+}
+
+.sonando > span {
+  animation: barra 500ms var(--ola) infinite alternate;
+}
+
+@keyframes barra {
+  from {
+    height: 8px;
+  }
+  to {
+    height: 40px;
+  }
+}
+
+.todo {
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--girasol);
+  padding: var(--e1) var(--e2);
+}

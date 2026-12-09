@@ -1,0 +1,238 @@
+.escena {
+  --mx: 0;
+  --my: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--cielo-alto);
+  pointer-events: none;
+}
+
+/* Cielo en bandas: degradado con cortes duros, como una paleta limitada */
+.cielo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--cielo-alto) 0 22%,
+    #12102a 22% 38%,
+    var(--cielo-medio) 38% 52%,
+    #221d48 52% 62%,
+    var(--violeta) 62% 72%,
+    #3d3170 72% 100%
+  );
+}
+
+/* Cada capa se desplaza según su profundidad (--prof, en px) */
+.capa {
+  position: absolute;
+  inset: -4% -6%;
+  transform: translate3d(calc(var(--mx) * var(--prof) * -1px), calc(var(--my) * var(--prof) * -0.6px), 0);
+  will-change: transform;
+}
+
+/* ---------- Estrellas ---------- */
+.estrellas > span {
+  position: absolute;
+  background: var(--color);
+  animation-name: titilar;
+  animation-iteration-count: infinite;
+  animation-timing-function: var(--ola);
+}
+
+.chica {
+  width: 2px;
+  height: 2px;
+}
+
+@media (min-width: 720px) {
+  .chica {
+    width: 3px;
+    height: 3px;
+  }
+}
+
+/* estrella en cruz, hecha con sombras duras + un halo de luz */
+.grande {
+  width: var(--p);
+  height: var(--p);
+  box-shadow:
+    var(--p) 0 0 0 var(--color),
+    calc(var(--p) * -1) 0 0 0 var(--color),
+    0 var(--p) 0 0 var(--color),
+    0 calc(var(--p) * -1) 0 0 var(--color),
+    0 0 14px 4px color-mix(in srgb, var(--color) 35%, transparent);
+}
+
+@keyframes titilar {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+
+/* ---------- Luna ---------- */
+.lunaZona {
+  inset: auto;
+  right: 8%;
+  top: 7%;
+}
+
+.luna {
+  position: relative;
+  filter: drop-shadow(0 0 18px var(--luz-hueso));
+}
+
+/* halo en anillos con borde duro, que respira despacio */
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--azul-claro) 22%, transparent) 0 34%,
+    color-mix(in srgb, var(--azul-claro) 12%, transparent) 34% 52%,
+    color-mix(in srgb, var(--azul-claro) 6%, transparent) 52% 70%,
+    transparent 70%
+  );
+  animation: respirar 7s var(--ola) infinite;
+}
+
+.halo2 {
+  width: 400%;
+  opacity: 0.5;
+  animation-duration: 11s;
+  animation-delay: -3s;
+}
+
+@media (max-width: 719px) {
+  .lunaZona {
+    --escala: 2;
+    right: 22px;
+    top: 76px;
+  }
+}
+
+/* ---------- Estrella fugaz ---------- */
+.fugaz {
+  position: absolute;
+  left: 78%;
+  top: 6%;
+  width: 120px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hueso) 0 8%, var(--azul-claro) 8% 30%, color-mix(in srgb, var(--azul) 50%, transparent) 30% 60%, transparent 60%);
+  transform-origin: 0 50%;
+  rotate: -28deg;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px var(--luz-hueso));
+  animation: fugaz 11s var(--suave) 3s infinite;
+}
+
+@keyframes fugaz {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.3 1;
+  }
+  2% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  8% {
+    opacity: 0;
+    translate: -420px 220px;
+    scale: 0.6 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -420px 220px;
+  }
+}
+
+/* ---------- Colinas en escalones ---------- */
+.colina {
+  inset: auto -6% -4%;
+  height: 40%;
+}
+
+.colina0 {
+  background: var(--violeta-claro);
+  opacity: 0.35;
+}
+
+.colina1 {
+  height: 34%;
+  background: var(--azul-noche);
+}
+
+.colina2 {
+  height: 26%;
+  background: var(--cielo-alto);
+}
+
+/* ---------- Luciérnagas ---------- */
+.luciernagas {
+  inset: 0 -6%;
+}
+
+.luciernagas > span {
+  position: absolute;
+  width: var(--p);
+  height: var(--p);
+  background: var(--girasol);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--girasol) 40%, transparent),
+    0 0 18px 6px var(--luz-girasol);
+  animation-name: deriva, pulso;
+  animation-iteration-count: infinite, infinite;
+  animation-timing-function: var(--ola), var(--ola);
+  animation-direction: alternate, alternate;
+}
+
+@keyframes deriva {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@keyframes pulso {
+  0%,
+  30% {
+    opacity: 0.1;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Bruma al pie, para que el contenido se apoye en algo */
+.bruma {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(to top, color-mix(in srgb, var(--cielo-alto) 80%, transparent), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fugaz {
+    display: none;
+  }
+  .capa {
+    transform: none;
+  }
+}

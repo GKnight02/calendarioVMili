@@ -1,0 +1,73 @@
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--e2);
+  width: min(100%, 420px);
+  margin: 0 auto var(--e4);
+  padding: var(--e2);
+  background: var(--madera);
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--caramelo),
+    0 0 0 var(--p) var(--noche);
+}
+
+.casilla {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: var(--e1);
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: clamp(14px, 4vw, 20px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  color: var(--crema);
+  background: var(--azul-noche);
+  box-shadow: inset 0 calc(var(--p) * -1) 0 0 var(--noche);
+}
+
+.encendida {
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow: inset 0 calc(var(--p) * -1) 0 0 var(--girasol-oscuro);
+}
+
+.ganadora {
+  animation: ganadora 700ms var(--ola) infinite;
+}
+
+@keyframes ganadora {
+  50% {
+    background: var(--hueso);
+  }
+}
+
+.centro {
+  aspect-ratio: 1;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--hueso);
+  background: var(--fresa);
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--crema),
+    inset 0 calc(var(--p) * -1) 0 0 var(--madera);
+}
+
+.centro:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.centro:disabled {
+  background: var(--caramelo);
+}
+
+.resultado {
+  min-height: 1.3em;
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  color: var(--fresa);
+}

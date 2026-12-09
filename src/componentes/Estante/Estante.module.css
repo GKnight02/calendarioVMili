@@ -1,0 +1,629 @@
+/*
+ * Estante en 3D con CSS: cada compartimento es un hueco con cinco caras
+ * (fondo, piso, techo y dos lados) colocadas con rotateX/rotateY. Las cajitas
+ * son sprites planos parados dentro, como en los juegos de portátil 3D.
+ * Cuidado: opacity < 1, filter, overflow o clip-path en .estante o en un
+ * .compartimento aplanan el 3D. Úsalos solo en las caras (hojas).
+ */
+
+.mundo {
+  --paso: 8px;
+  --borde: 4px;
+  --escala: 2;
+  --tejado: 34px;
+  --prof: calc(var(--pasos, 4) * var(--paso));
+  --rx: 0;
+  --ry: 0;
+  position: relative;
+  width: 100%;
+  padding: calc(var(--tejado) + 48px) 0 var(--e8);
+  perspective: 1000px;
+  perspective-origin: 50% 0%;
+}
+
+@media (min-width: 600px) {
+  .mundo {
+    --paso: 12px;
+    --borde: 6px;
+    --escala: 3;
+    --tejado: 52px;
+    padding-top: calc(var(--tejado) + 64px);
+  }
+}
+
+.estante {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ry) * var(--incl-y) * -1deg)) rotateY(calc(var(--rx) * var(--incl-x) * 1deg));
+}
+
+/* ---------- Tonos: m1 cara, m2 luz, m3 sombra ---------- */
+.madera {
+  --m1: var(--madera);
+  --m2: var(--caramelo);
+  --m3: color-mix(in srgb, var(--madera) 55%, var(--noche));
+}
+.caramelo {
+  --m1: var(--caramelo);
+  --m2: var(--crema);
+  --m3: var(--madera);
+}
+.fresa {
+  --m1: var(--fresa);
+  --m2: color-mix(in srgb, var(--fresa) 55%, var(--hueso));
+  --m3: color-mix(in srgb, var(--fresa) 45%, var(--madera));
+}
+.azul {
+  --m1: var(--azul);
+  --m2: var(--azul-claro);
+  --m3: var(--azul-noche);
+}
+.crema {
+  --m1: var(--crema);
+  --m2: var(--hueso);
+  --m3: var(--caramelo);
+}
+.hoja {
+  --m1: var(--hoja);
+  --m2: color-mix(in srgb, var(--hoja) 55%, var(--crema));
+  --m3: color-mix(in srgb, var(--hoja) 55%, var(--noche));
+}
+
+/* ---------- Compartimento ---------- */
+.compartimento {
+  --hz: 0;
+  position: relative;
+  display: flex;
+  transform-style: preserve-3d;
+  transform: translateZ(calc((var(--z) + var(--hz)) * var(--paso)));
+  transition: transform 420ms var(--rebote);
+  /* llega volando desde el fondo, uno tras otro */
+  animation: llegar 900ms var(--rebote) both;
+  animation-delay: calc(var(--orden) * 70ms);
+}
+
+@keyframes llegar {
+  from {
+    translate: 0 30px -320px;
+    rotate: x 35deg;
+    scale: 0.7;
+  }
+  to {
+    translate: 0 0 0;
+    rotate: x 0deg;
+    scale: 1;
+  }
+}
+
+@media (hover: hover) {
+  .compartimento:hover {
+    --hz: 0.7;
+  }
+}
+
+/* caras exteriores: lados y tapa de arriba, para que se vea macizo */
+.compartimento::before,
+.compartimento::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--prof);
+  background: var(--m3);
+  pointer-events: none;
+}
+
+.compartimento::before {
+  left: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+
+.compartimento::after {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+}
+
+.fondo,
+.piso,
+.techo,
+.lado,
+.entrepano,
+.marco,
+.vidrio,
+.tejado,
+.mensula,
+.haz,
+.tarima {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fondo {
+  inset: var(--borde);
+  transform: translateZ(calc(var(--prof) * -1));
+  /* tablas verticales y sombra del techo en bandas */
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--noche) 55%, transparent) 0 14%, color-mix(in srgb, var(--noche) 25%, transparent) 14% 30%, transparent 30%),
+    repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in srgb, var(--noche) 35%, transparent) 22px 24px),
+    color-mix(in srgb, var(--m1) 62%, var(--noche));
+}
+
+.piso {
+  left: var(--borde);
+  right: var(--borde);
+  bottom: var(--borde);
+  height: var(--prof);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background:
+    linear-gradient(to top, var(--m2) 0 3px, transparent 3px),
+    repeating-linear-gradient(to top, transparent 0 10px, color-mix(in srgb, var(--noche) 18%, transparent) 10px 12px),
+    color-mix(in srgb, var(--m1) 80%, var(--hueso));
+}
+
+.techo {
+  left: var(--borde);
+  right: var(--borde);
+  top: var(--borde);
+  height: var(--prof);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background: color-mix(in srgb, var(--m1) 35%, var(--noche));
+}
+
+.lado {
+  top: var(--borde);
+  bottom: var(--borde);
+  width: var(--prof);
+  background: color-mix(in srgb, var(--m1) 50%, var(--noche));
+}
+
+.lado.izq {
+  left: var(--borde);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+
+.lado.der {
+  right: var(--borde);
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+  background: color-mix(in srgb, var(--m1) 40%, var(--noche));
+}
+
+/* Marco frontal con bisel de píxel: luz arriba, sombra abajo */
+.marco {
+  inset: 0;
+  transform-style: preserve-3d;
+  border: var(--borde) solid var(--m1);
+  border-top-color: var(--m2);
+  border-bottom-color: var(--m3);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 0 0 2px var(--noche);
+}
+
+/* tapa de arriba (exterior), iluminada */
+.marco::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--borde) * -1);
+  right: calc(var(--borde) * -1);
+  top: calc(var(--borde) * -1);
+  height: var(--prof);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background:
+    linear-gradient(to bottom, var(--m2) 0 3px, transparent 3px),
+    color-mix(in srgb, var(--m2) 70%, var(--m1));
+}
+
+.contenido {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 2px;
+  min-width: 0;
+  padding: calc(var(--borde) + 6px) calc(var(--borde) + 2px) calc(var(--borde) + 4px);
+  transform: translateZ(calc(var(--prof) * -0.45));
+}
+
+.ranura {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.adornoDentro {
+  position: absolute;
+  bottom: calc(var(--borde) + 4px);
+  translate: -50% 0;
+  pointer-events: none;
+  animation: mecer 3.4s var(--ola) infinite;
+}
+
+/* ---------- Torre: dos pisos ---------- */
+.torre .contenido {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: end;
+  justify-items: center;
+}
+
+.entrepano {
+  left: var(--borde);
+  right: var(--borde);
+  top: 50%;
+  height: var(--prof);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background:
+    linear-gradient(to bottom, var(--m2) 0 3px, transparent 3px),
+    color-mix(in srgb, var(--m1) 80%, var(--hueso));
+}
+
+/* ---------- Saliente: ménsulas en escalera debajo ---------- */
+.mensula {
+  top: 100%;
+  width: calc(var(--z) * var(--paso));
+  height: 18px;
+  transform-origin: 0 0;
+  transform: rotateY(90deg);
+  background: var(--m3);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%);
+}
+
+.mensula.izq {
+  left: 14%;
+}
+
+.mensula.der {
+  left: 86%;
+}
+
+/* ---------- Vitrina: vidrio con reflejo que pasa ---------- */
+.vidrio {
+  inset: var(--borde);
+  transform: translateZ(-1px);
+  background:
+    linear-gradient(115deg, transparent 0 38%, color-mix(in srgb, var(--hueso) 32%, transparent) 38% 44%, transparent 44% 48%, color-mix(in srgb, var(--hueso) 18%, transparent) 48% 51%, transparent 51%) 0 0 / 300% 100%,
+    color-mix(in srgb, var(--azul-claro) 12%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--azul-claro) 45%, transparent);
+  animation: reflejo 5s var(--suave) infinite;
+}
+
+@keyframes reflejo {
+  0%,
+  30% {
+    background-position:
+      100% 0,
+      0 0;
+  }
+  70%,
+  100% {
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+
+/* ---------- Colgante: cajitas en un hilo, columpiándose ---------- */
+.colgante .contenido {
+  align-items: flex-start;
+  padding-top: 0;
+}
+
+.colgante .ranura {
+  padding-top: 18px;
+  transform-origin: 50% 0;
+  animation: columpio 3s var(--ola) infinite;
+}
+
+@keyframes columpio {
+  0%,
+  100% {
+    transform: perspective(400px) rotateZ(-7deg) rotateY(-18deg);
+  }
+  50% {
+    transform: perspective(400px) rotateZ(7deg) rotateY(18deg);
+  }
+}
+
+.hilo {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--borde) * -1 - 6px);
+  width: 2px;
+  height: calc(28px + var(--borde));
+  translate: -50% 0;
+  background: var(--madera);
+}
+
+/* el clavito del que cuelga */
+.hilo::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 6px;
+  height: 4px;
+  background: var(--girasol-oscuro);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+/* ---------- Cajón abierto ---------- */
+.gaveta {
+  position: relative;
+  flex: 1;
+  display: flex;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--prof) * 0.85));
+  animation: abrirCajon 900ms var(--rebote) both;
+  animation-delay: calc(var(--orden) * 70ms + 500ms);
+}
+
+@keyframes abrirCajon {
+  from {
+    translate: 0 0 calc(var(--prof) * -0.85);
+  }
+  to {
+    translate: 0 0 0;
+  }
+}
+
+.gaveta .contenido {
+  padding-bottom: calc(var(--frente) + 2px);
+}
+
+.gaveta {
+  --frente: 18px;
+}
+
+@media (min-width: 600px) {
+  .gaveta {
+    --frente: 24px;
+  }
+}
+
+.cajonPiso,
+.cajonLado,
+.cajonFrente {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cajonPiso {
+  left: var(--borde);
+  right: var(--borde);
+  bottom: var(--borde);
+  height: var(--prof);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background: color-mix(in srgb, var(--m1) 70%, var(--noche));
+}
+
+.cajonLado {
+  bottom: var(--borde);
+  height: calc(var(--frente) + 6px);
+  width: var(--prof);
+  background: var(--m3);
+}
+
+.cajonLado.izq {
+  left: var(--borde);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+
+.cajonLado.der {
+  right: var(--borde);
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+}
+
+.cajonFrente {
+  left: calc(var(--borde) - 2px);
+  right: calc(var(--borde) - 2px);
+  bottom: calc(var(--borde) - 2px);
+  height: var(--frente);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(to bottom, var(--m2) 0 3px, var(--m1) 3px calc(100% - 4px), var(--m3) calc(100% - 4px));
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+.tirador {
+  width: 28%;
+  height: 6px;
+  background: var(--girasol);
+  box-shadow:
+    0 2px 0 0 var(--girasol-oscuro),
+    0 0 0 2px var(--noche);
+}
+
+/* ---------- Ático: techito a dos aguas en escalones ---------- */
+.tejado {
+  bottom: 100%;
+  left: -8px;
+  right: -8px;
+  height: var(--tejado);
+  clip-path: polygon(0 100%, 0 84%, 8% 84%, 8% 68%, 17% 68%, 17% 52%, 26% 52%, 26% 36%, 35% 36%, 35% 20%, 43% 20%, 43% 0, 57% 0, 57% 20%, 65% 20%, 65% 36%, 74% 36%, 74% 52%, 83% 52%, 83% 68%, 92% 68%, 92% 84%, 100% 84%, 100% 100%);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 6px, color-mix(in srgb, var(--noche) 30%, transparent) 6px 8px),
+    var(--m1);
+}
+
+.tejadoAtras {
+  transform: translateZ(calc(var(--prof) * -1));
+  background: var(--m3);
+}
+
+.atico .encima {
+  bottom: calc(100% + var(--tejado) - 4px);
+}
+
+/* ---------- Pedestal: foco de luz y tarima ---------- */
+.haz {
+  top: var(--borde);
+  bottom: var(--borde);
+  left: 52%;
+  width: 46%;
+  transform: translateZ(calc(var(--prof) * -0.7));
+  transform-origin: 50% 0;
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--girasol) 38%, transparent) 0 25%,
+    color-mix(in srgb, var(--girasol) 24%, transparent) 25% 55%,
+    color-mix(in srgb, var(--girasol) 14%, transparent) 55%
+  );
+  animation: barrerFoco 5s var(--ola) infinite;
+}
+
+@keyframes barrerFoco {
+  0%,
+  100% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+
+.tarima {
+  left: 12%;
+  right: 4%;
+  bottom: var(--borde);
+  height: 8px;
+  transform: translateZ(calc(var(--prof) * -0.3));
+  background: linear-gradient(to bottom, var(--m2) 0 3px, var(--m3) 3px);
+}
+
+.protagonista {
+  --escala: 3;
+  flex: 1.6;
+}
+
+@media (min-width: 600px) {
+  .protagonista {
+    --escala: 4;
+  }
+}
+
+/* ---------- Adornos encima ---------- */
+.encima {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 0;
+  transform: translateZ(calc(var(--prof) * -0.5));
+}
+
+.adorno {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  animation: mecer 3.6s var(--ola) infinite;
+  animation-delay: calc(var(--k, 0) * -1.1s);
+}
+
+@keyframes mecer {
+  0%,
+  100% {
+    transform: perspective(300px) rotateZ(-4deg) rotateY(-12deg);
+  }
+  50% {
+    transform: perspective(300px) rotateZ(4deg) rotateY(12deg);
+  }
+}
+
+.secreto {
+  opacity: 0.9;
+  transition: opacity var(--rapido) var(--suave);
+}
+
+.secreto:hover,
+.secreto:focus-visible {
+  opacity: 1;
+  animation-duration: 0.8s;
+}
+
+/* ---------- Guirnalda ---------- */
+.guirnalda {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--paso) * 2.4));
+  pointer-events: none;
+}
+
+.cable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cable polyline {
+  fill: none;
+  stroke: var(--noche);
+  stroke-width: 2;
+}
+
+.foco {
+  position: absolute;
+  width: 6px;
+  height: 8px;
+  translate: -50% 0;
+  background: var(--color);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 0 12px 3px color-mix(in srgb, var(--color) 55%, transparent);
+  animation: encenderFoco 1.8s var(--ola) infinite;
+  animation-delay: calc(var(--n) * 0.3s);
+}
+
+@keyframes encenderFoco {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Sombra en el piso, bajo el mueble */
+.sombra {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 4px;
+  height: 24px;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--cielo-alto) 70%, transparent) 0 40%,
+    color-mix(in srgb, var(--cielo-alto) 35%, transparent) 40% 70%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estante {
+    transform: none;
+  }
+}

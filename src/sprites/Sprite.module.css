@@ -1,0 +1,8 @@
+.sprite {
+  display: block;
+  width: calc(var(--w) * var(--escala, 3) * 1px);
+  height: calc(var(--h) * var(--escala, 3) * 1px);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}

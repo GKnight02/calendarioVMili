@@ -1,0 +1,114 @@
+.enunciado {
+  font-size: var(--t-l);
+  line-height: 1.1;
+  margin-bottom: var(--e5);
+}
+
+.entrada {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--e3);
+  align-items: stretch;
+}
+
+.campo {
+  min-width: 0;
+  min-height: 48px;
+  padding: var(--e2) var(--e3);
+  font-size: var(--t-m);
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    inset var(--p) var(--p) 0 0 var(--crema),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
+  margin: var(--p);
+}
+
+.campo::placeholder {
+  color: var(--caramelo);
+}
+
+.campo:focus-visible {
+  outline: none;
+  background: var(--hueso);
+  box-shadow:
+    inset var(--p) var(--p) 0 0 var(--crema),
+    0 calc(var(--p) * -1) 0 0 var(--girasol-oscuro),
+    0 var(--p) 0 0 var(--girasol-oscuro),
+    calc(var(--p) * -1) 0 0 0 var(--girasol-oscuro),
+    var(--p) 0 0 0 var(--girasol-oscuro);
+}
+
+.aviso {
+  grid-column: 1 / -1;
+  min-height: 1.2em;
+  font-size: var(--t-m);
+  color: var(--fresa);
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e4);
+  padding: var(--p);
+}
+
+@media (min-width: 520px) {
+  .opciones {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.descartada {
+  text-decoration: line-through;
+}
+
+/* Piezas compartidas por varios juegos */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+  text-align: center;
+}
+
+.marcador {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e3);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  margin-bottom: var(--e3);
+}
+
+.lienzo {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--azul-noche);
+  box-shadow:
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
+}
+
+.nota {
+  font-size: var(--t-s);
+  color: var(--madera);
+}

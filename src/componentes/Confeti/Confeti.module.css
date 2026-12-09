@@ -1,0 +1,39 @@
+.confeti {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* cada pieza sube un poco, gira y cae con gravedad */
+.confeti > span {
+  position: absolute;
+  top: 38%;
+  animation-name: caer;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes caer {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  18% {
+    transform: translate(calc(var(--deriva) * 0.6), var(--salto)) rotate(calc(var(--giro) * 0.3)) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--deriva), 70vh) rotate(var(--giro)) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confeti {
+    display: none;
+  }
+}

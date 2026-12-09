@@ -1,0 +1,195 @@
+.entrada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 72px) var(--gutter) 48px;
+  text-align: center;
+}
+
+.escenario {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--e5);
+}
+
+/* halo de luz detrás del regalo */
+.escenario::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 40%;
+  width: 240px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--girasol) 26%, transparent) 0 24%,
+    color-mix(in srgb, var(--girasol) 12%, transparent) 24% 40%,
+    color-mix(in srgb, var(--violeta-claro) 10%, transparent) 40% 60%,
+    transparent 60%
+  );
+  animation: respirar 3.2s var(--ola) infinite;
+}
+
+.regalo {
+  --escala: 5;
+  animation: levitar 3.2s var(--ola) infinite;
+  filter: drop-shadow(0 0 12px var(--luz-girasol));
+}
+
+@keyframes levitar {
+  0% {
+    transform: perspective(500px) translateY(0) rotateY(0) rotateX(8deg);
+  }
+  50% {
+    transform: perspective(500px) translateY(-14px) rotateY(180deg) rotateX(-6deg);
+  }
+  100% {
+    transform: perspective(500px) translateY(0) rotateY(360deg) rotateX(8deg);
+  }
+}
+
+/* chispas que orbitan el regalo */
+/* órbita inclinada: las chispas pasan por delante y por detrás */
+.orbita {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: perspective(600px) rotateX(70deg);
+  animation: girar 6s linear infinite;
+}
+
+.orbita > span {
+  position: absolute;
+  width: var(--p);
+  height: var(--p);
+  background: var(--hueso);
+  box-shadow: 0 0 10px 2px var(--luz-girasol);
+  transform: rotate(var(--a)) translateX(78px);
+}
+
+.orbita > span:nth-child(even) {
+  background: var(--girasol);
+}
+
+@keyframes girar {
+  to {
+    transform: perspective(600px) rotateX(70deg) rotateZ(360deg);
+  }
+}
+
+.suelo {
+  width: 72px;
+  height: 8px;
+  margin-top: 8px;
+  background: color-mix(in srgb, var(--cielo-alto) 70%, transparent);
+  animation: sombra 3.2s var(--ola) infinite;
+}
+
+@keyframes sombra {
+  50% {
+    transform: scaleX(0.7);
+    opacity: 0.6;
+  }
+}
+
+.titulo {
+  font-size: var(--t-xxl);
+  color: var(--hueso);
+  text-shadow:
+    0 2px 0 var(--azul-claro),
+    0 4px 0 var(--azul),
+    0 7px 0 var(--azul-noche),
+    0 14px 24px color-mix(in srgb, var(--cielo-alto) 80%, transparent);
+  animation: brotar 800ms var(--rebote) 150ms both;
+}
+
+.titulo em {
+  display: inline-block;
+  font-style: normal;
+  color: var(--girasol);
+  text-shadow:
+    0 2px 0 var(--girasol-oscuro),
+    0 4px 0 var(--caramelo),
+    0 7px 0 var(--madera),
+    0 0 30px var(--luz-girasol);
+}
+
+.sub {
+  animation: aparecer 600ms var(--suave) 400ms both;
+  margin: var(--e3) 0 var(--e6);
+  font-size: var(--t-m);
+  color: var(--azul-claro);
+}
+
+.dialogo {
+  width: 100%;
+  text-align: left;
+  margin-bottom: var(--e6);
+}
+
+.form {
+  animation: aparecer 600ms var(--suave) 600ms both;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  width: 100%;
+  text-align: left;
+}
+
+.label {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--crema);
+}
+
+.campo {
+  min-height: 56px;
+  padding: var(--e2) var(--e4);
+  margin: var(--p) var(--p) var(--e2);
+  font-size: var(--t-l);
+  color: var(--noche);
+  background: var(--hueso);
+  transition: box-shadow var(--medio) var(--suave);
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--crema),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    0 0 0 calc(var(--p) * 2) var(--azul);
+}
+
+.campo::placeholder {
+  color: var(--caramelo);
+}
+
+.campo:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--crema),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    0 0 0 calc(var(--p) * 2) var(--girasol),
+    0 0 28px 6px var(--luz-girasol);
+}
+
+.error {
+  min-height: 1.3em;
+  font-size: var(--t-m);
+  color: var(--fresa);
+  text-align: center;
+}

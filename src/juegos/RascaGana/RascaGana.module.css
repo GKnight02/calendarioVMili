@@ -1,0 +1,50 @@
+.tarjeta {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 30 / 18;
+  margin: var(--p) auto var(--e3);
+  background: var(--hueso);
+  box-shadow:
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    var(--p) calc(var(--p) * 2) 0 0 var(--noche);
+}
+
+.premio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  padding: var(--e3);
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--fresa);
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.fuera {
+  animation: desaparecer 480ms var(--suave) forwards;
+  pointer-events: none;
+}
+
+@keyframes desaparecer {
+  to {
+    opacity: 0;
+  }
+}

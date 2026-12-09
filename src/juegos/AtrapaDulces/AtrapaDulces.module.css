@@ -1,0 +1,32 @@
+.marco {
+  position: relative;
+  max-width: 400px;
+  margin: 0 auto var(--e3);
+  padding: var(--p);
+}
+
+.capa {
+  position: absolute;
+  inset: var(--p);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e4);
+  padding: var(--e4);
+  text-align: center;
+  color: var(--hueso);
+  background: var(--azul-noche);
+}
+
+.resultado {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  color: var(--girasol);
+}
+
+.instruccion {
+  font-size: var(--t-s);
+  color: var(--azul-claro);
+}

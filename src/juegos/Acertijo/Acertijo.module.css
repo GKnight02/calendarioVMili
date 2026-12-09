@@ -1,0 +1,13 @@
+.acertijo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e6);
+}
+
+.oculto {
+  visibility: hidden;
+}
+
+.visible {
+  animation: aparecer 480ms var(--suave) both;
+}

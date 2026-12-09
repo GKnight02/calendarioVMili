@@ -1,0 +1,109 @@
+.escena {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e10);
+  justify-items: center;
+}
+
+@media (min-width: 900px) {
+  .escena {
+    grid-template-columns: minmax(0, 620px) auto;
+    justify-content: center;
+    align-items: end;
+    gap: var(--e12);
+  }
+}
+
+/* ---------- Estante ---------- */
+.estanteZona {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 620px;
+  justify-self: stretch;
+}
+
+/* luz cálida de lámpara detrás del estante */
+.estanteZona::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 45%;
+  width: 150%;
+  aspect-ratio: 1.4;
+  translate: -50% -50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--girasol) 16%, transparent) 0 26%,
+    color-mix(in srgb, var(--caramelo) 12%, transparent) 26% 42%,
+    color-mix(in srgb, var(--violeta-claro) 8%, transparent) 42% 60%,
+    transparent 60%
+  );
+  animation: respirar 6s var(--ola) infinite;
+  pointer-events: none;
+}
+
+/* ---------- Lado: girasol y botones ---------- */
+@media (max-width: 899px) {
+  .lado {
+    --escala: 2;
+  }
+}
+
+.lado {
+  animation: aparecer 800ms var(--suave) 300ms both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e8);
+  width: 100%;
+  max-width: 320px;
+}
+
+.botones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  width: 100%;
+}
+
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: var(--e2);
+  padding: 1px 4px 3px;
+  font-size: var(--t-xs);
+  color: var(--hueso);
+  background: var(--fresa);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 0 12px 2px var(--luz-fresa);
+  animation: pulsar 1.6s var(--rebote) infinite;
+}
+
+@keyframes pulsar {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.25) rotate(-6deg);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+}
+
+/* ---------- Aviso flotante ---------- */
+.aviso {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  width: min(560px, calc(100% - 32px));
+  transform: translateX(-50%);
+}

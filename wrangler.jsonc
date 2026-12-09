@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calendario",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "calendario-db",
+      // Tras `npx wrangler d1 create calendario-db`, pega aquí el id que te muestre.
+      "database_id": "PEGAR_AQUI_EL_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Día 1 abre esta fecha a las 00:00 de Lima. Con 2026-12-01 el día 25 cae en Navidad.
+    "FECHA_INICIO": "2026-12-01",
+    // Tu número con código de país, sin "+".
+    "WHATSAPP": "51999999999"
+  }
+  // FECHA_SIMULADA va solo en .dev.vars (local), nunca aquí.
+}

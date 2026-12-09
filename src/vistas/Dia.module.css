@@ -1,0 +1,39 @@
+.numero {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--girasol);
+}
+
+.titulo {
+  font-size: var(--t-l);
+  color: var(--hueso);
+}
+
+.pistas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  animation: aparecer 480ms var(--suave);
+}
+
+.anteriores {
+  list-style: none;
+  padding: 0 var(--e3);
+  font-size: var(--t-s);
+  color: var(--azul-claro);
+}
+
+.ayuda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e4);
+  font-size: var(--t-m);
+  color: var(--crema);
+  text-align: center;
+}

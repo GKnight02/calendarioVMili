@@ -1,0 +1,148 @@
+.login {
+  max-width: 440px;
+  padding-top: 96px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  font-size: var(--t-s);
+  color: var(--crema);
+}
+
+.formulario input {
+  min-height: 48px;
+  padding: var(--e2) var(--e3);
+  font-size: var(--t-m);
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+  margin: var(--p);
+}
+
+.errorLogin {
+  min-height: 1.2em;
+  color: var(--fresa);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--e4);
+  margin-bottom: var(--e8);
+  font-size: var(--t-s);
+}
+
+@media (max-width: 520px) {
+  .cifras {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cifra {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  line-height: 1;
+}
+
+.seccion {
+  margin: var(--e6) 0 var(--e4);
+  font-size: var(--t-l);
+  color: var(--girasol);
+}
+
+.dias {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e3);
+}
+
+@media (min-width: 900px) {
+  .dias {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dia {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e3);
+  align-items: center;
+  padding: var(--e3);
+  background: var(--azul-noche);
+  color: var(--azul-claro);
+  box-shadow: inset var(--p) 0 0 0 var(--azul);
+}
+
+.abierto {
+  color: var(--hueso);
+  box-shadow: inset var(--p) 0 0 0 var(--girasol);
+}
+
+.hecho {
+  color: var(--hueso);
+  box-shadow: inset var(--p) 0 0 0 var(--hoja);
+}
+
+.sprite {
+  --escala: 2;
+  margin-left: var(--e2);
+}
+
+.info {
+  min-width: 0;
+}
+
+.nombre {
+  font-size: var(--t-m);
+  overflow-wrap: anywhere;
+}
+
+.nombre strong {
+  font-family: var(--titulo);
+  color: var(--girasol);
+}
+
+.meta {
+  font-size: var(--t-xs);
+  color: var(--azul-claro);
+}
+
+.botones {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  justify-content: flex-end;
+  padding: var(--p);
+}
+
+.eventos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  max-height: 420px;
+  overflow-y: auto;
+  font-size: var(--t-s);
+}
+
+.eventos li {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: var(--e3);
+  overflow-wrap: anywhere;
+}
+
+.hora {
+  color: var(--azul-claro);
+}

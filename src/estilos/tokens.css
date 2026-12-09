@@ -1,0 +1,111 @@
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/fuentes/pixelify-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/fuentes/pixelify-sans-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+/* Dígitos de VT323 un poco más grandes, para acompañar a Pixelify */
+@font-face {
+  font-family: 'Digitos';
+  src: url('/fuentes/vt323-400.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 130%;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: 'VT323';
+  src: url('/fuentes/vt323-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* Paleta base: los 12 colores de los sprites */
+  --noche: #14121a;
+  --azul-noche: #1f2a4d;
+  --azul: #3b5ba5;
+  --azul-claro: #7fa3d9;
+  --madera: #6b4226;
+  --caramelo: #a8703a;
+  --crema: #f2e6c9;
+  --hueso: #fff8ea;
+  --girasol: #f4c430;
+  --girasol-oscuro: #c98f1c;
+  --fresa: #d94a5a;
+  --hoja: #4f7a3a;
+
+  /* Tonos de ambiente (solo interfaz y cielo, nunca en sprites) */
+  --cielo-alto: #0d0b1a;
+  --cielo-medio: #19173a;
+  --violeta: #2e2558;
+  --violeta-claro: #5b4a9a;
+
+  /* Luz: halos y brillos, siempre derivados de la paleta */
+  --luz-girasol: color-mix(in srgb, var(--girasol) 55%, transparent);
+  --luz-hueso: color-mix(in srgb, var(--hueso) 45%, transparent);
+  --luz-fresa: color-mix(in srgb, var(--fresa) 50%, transparent);
+  --velo: color-mix(in srgb, var(--azul-noche) 72%, transparent);
+  --velo-fuerte: color-mix(in srgb, var(--cielo-alto) 82%, transparent);
+
+  /* Escala de píxel: los sprites se agrandan por enteros */
+  --escala: 3;
+  --p: 4px; /* un "píxel" de interfaz: bordes, sombras, desplazamientos */
+
+  /* Espacios en múltiplos de 4 */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 20px;
+  --e6: 24px;
+  --e8: 32px;
+  --e10: 40px;
+  --e12: 48px;
+
+  /* Tipografía: Pixelify en todo, dígitos de VT323 */
+  --titulo: 'Pixelify Sans', 'Digitos', 'Courier New', monospace;
+  --texto: 'Pixelify Sans', 'Digitos', 'Courier New', monospace;
+  --t-xs: 14px;
+  --t-s: 16px;
+  --t-m: 18px;
+  --t-l: 22px;
+  --t-xl: 28px;
+  --t-xxl: 40px;
+
+  /* Sombras: dura para piezas, tintada para profundidad */
+  --sombra: var(--p) var(--p) 0 0 var(--noche);
+  --sombra-suelo: 0 calc(var(--p) * 3) 0 calc(var(--p) * -1) color-mix(in srgb, var(--cielo-alto) 70%, transparent);
+
+  /* Movimiento: curvas suaves con rebote, nada de saltos */
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --elastico: cubic-bezier(0.5, 1.8, 0.4, 0.8);
+  --ola: cubic-bezier(0.45, 0, 0.55, 1);
+  --rapido: 160ms;
+  --medio: 320ms;
+  --lento: 640ms;
+
+  --gutter: 16px;
+  --ancho-max: 1120px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --escala: 4;
+    --t-xs: 15px;
+    --t-s: 17px;
+    --t-m: 19px;
+    --t-l: 24px;
+    --t-xl: 34px;
+    --t-xxl: 52px;
+    --gutter: 32px;
+  }
+}

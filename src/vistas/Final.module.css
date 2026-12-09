@@ -1,0 +1,48 @@
+.final {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e8);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .final {
+    grid-template-columns: auto minmax(0, 680px);
+    justify-content: center;
+    gap: var(--e12);
+  }
+  .girasol {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.girasol {
+  display: flex;
+  justify-content: center;
+  --escala: 4;
+}
+
+@media (min-width: 900px) {
+  .girasol {
+    --escala: 6;
+  }
+}
+
+.carta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e8);
+  min-width: 0;
+}
+
+.premio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e5);
+}
+
+.premio > article {
+  width: 100%;
+}

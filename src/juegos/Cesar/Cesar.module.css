@@ -1,0 +1,52 @@
+.rueda {
+  overflow-x: auto;
+  padding: var(--e2);
+  margin: 0 var(--p) var(--e4);
+  background: var(--azul-noche);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+  scrollbar-width: none;
+}
+
+.abc {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(18px, 1fr));
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  text-align: center;
+  color: var(--azul-claro);
+  min-width: 470px;
+}
+
+.abajo {
+  color: var(--girasol);
+  border-top: 2px solid var(--azul);
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e4);
+  margin-bottom: var(--e4);
+}
+
+.giro {
+  font-family: var(--titulo);
+  font-weight: 700;
+  min-width: 5ch;
+  text-align: center;
+}
+
+.mensaje {
+  padding: var(--e4);
+  margin: 0 var(--p) var(--e5);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  letter-spacing: 3px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+}

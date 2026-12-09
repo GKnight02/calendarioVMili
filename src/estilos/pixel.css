@@ -1,0 +1,124 @@
+/*
+ * Utilidades de píxel. Borde con esquinas "mordidas": cuatro sombras duras
+ * desplazadas en un solo eje dejan las esquinas vacías. El píxel se queda
+ * nítido; lo que se mueve, se mueve suave.
+ */
+.pixel-borde {
+  --b: var(--p);
+  --c: var(--noche);
+  box-shadow:
+    0 calc(var(--b) * -1) 0 0 var(--c),
+    0 var(--b) 0 0 var(--c),
+    calc(var(--b) * -1) 0 0 0 var(--c),
+    var(--b) 0 0 0 var(--c);
+}
+
+/* Borde mordido + sombra de suelo */
+.pixel-caja {
+  --b: var(--p);
+  --c: var(--noche);
+  box-shadow:
+    0 calc(var(--b) * -1) 0 0 var(--c),
+    0 var(--b) 0 0 var(--c),
+    calc(var(--b) * -1) 0 0 0 var(--c),
+    var(--b) 0 0 0 var(--c),
+    var(--sombra-suelo);
+}
+
+.pixelado {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Cada vista entra subiendo con un leve rebote */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(20px) rotateX(14deg) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.aparecer {
+  animation: aparecer 520ms var(--suave) both;
+}
+
+@keyframes temblar {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-1.5deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(1deg);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.temblar {
+  animation: temblar 360ms var(--suave);
+}
+
+@keyframes parpadeo {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--p) * -1.5));
+  }
+}
+
+/* Halo que respira alrededor de algo con luz propia */
+@keyframes respirar {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* Entra desde abajo, crece y se asienta (para listas escalonadas) */
+@keyframes brotar {
+  0% {
+    opacity: 0;
+    transform: perspective(500px) translateY(18px) rotateX(-70deg) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Destello diagonal que cruza un botón o una tarjeta */
+@keyframes barrido {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}

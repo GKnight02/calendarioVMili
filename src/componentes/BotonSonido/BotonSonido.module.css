@@ -1,0 +1,39 @@
+.boton {
+  --escala: 2;
+  position: fixed;
+  z-index: 50;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--velo);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform var(--medio) var(--rebote);
+  box-shadow:
+    inset 0 3px 0 0 color-mix(in srgb, var(--azul-claro) 50%, transparent),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
+}
+
+@media (hover: hover) {
+  .boton:hover {
+    transform: translateY(-3px) rotate(-6deg) scale(1.06);
+  }
+}
+
+.boton:active {
+  transform: scale(0.9);
+  transition-duration: 80ms;
+}
+
+@media (min-width: 720px) {
+  .boton {
+    top: 20px;
+    right: 20px;
+  }
+}

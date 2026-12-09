@@ -1,0 +1,89 @@
+.carta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e5);
+}
+
+.titulo {
+  font-size: var(--t-xl);
+  text-align: center;
+  color: var(--fresa);
+}
+
+.papel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e6) var(--e5);
+  background: var(--hueso);
+  /* renglones de cuaderno, línea dura cada 28 px */
+  background-image: linear-gradient(transparent 26px, var(--crema) 26px);
+  background-size: 100% 28px;
+  box-shadow:
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    var(--p) calc(var(--p) * 2) 0 0 var(--caramelo);
+  margin: var(--p);
+  color: var(--noche);
+}
+
+.linea {
+  font-size: var(--t-m);
+  line-height: 1.17;
+  animation: aparecer 480ms var(--suave);
+}
+
+.actual {
+  margin: 0;
+  padding: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.firma {
+  align-self: flex-end;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  color: var(--fresa);
+  animation: aparecer 480ms var(--suave);
+}
+
+.todo {
+  background: var(--girasol);
+  outline: 2px dashed var(--noche);
+  outline-offset: -2px;
+  padding: 0 var(--e1);
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+}
+
+.regalo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e5);
+  animation: aparecer 480ms var(--suave);
+}
+
+.anuncio {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--girasol);
+  text-shadow: var(--p) var(--p) 0 var(--noche);
+}
+
+.anuncio.todo {
+  color: var(--noche);
+  text-shadow: none;
+}

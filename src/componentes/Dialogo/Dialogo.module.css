@@ -1,0 +1,132 @@
+.dialogo {
+  transform-origin: 50% 100%;
+  --fondo: var(--velo-fuerte);
+  --tinta: var(--hueso);
+  --linea: color-mix(in srgb, var(--azul-claro) 55%, transparent);
+  --acento: var(--girasol);
+  position: relative;
+  display: flex;
+  gap: var(--e4);
+  align-items: flex-start;
+  margin: var(--p);
+  background: var(--fondo);
+  color: var(--tinta);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  /* línea de luz por dentro, borde mordido por fuera y sombra de profundidad */
+  box-shadow:
+    inset 0 0 0 2px var(--linea),
+    inset 0 3px 0 0 color-mix(in srgb, var(--hueso) 18%, transparent),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    0 20px 44px -18px color-mix(in srgb, var(--cielo-alto) 95%, transparent);
+  padding: var(--e4) var(--e5) var(--e5);
+  cursor: default;
+  animation: entrar 560ms var(--rebote) both;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: perspective(700px) translateY(14px) rotateX(-55deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.papel {
+  --fondo: var(--hueso);
+  --tinta: var(--noche);
+  --linea: var(--crema);
+  --acento: var(--fresa);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.retrato {
+  --escala: 3;
+  position: relative;
+  flex-shrink: 0;
+  padding: var(--e1);
+  background: color-mix(in srgb, var(--azul) 35%, transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--linea),
+    0 0 20px -2px color-mix(in srgb, var(--acento) 35%, transparent);
+  animation: asentir 2.8s var(--ola) infinite;
+}
+
+.papel .retrato {
+  background: var(--crema);
+}
+
+@keyframes asentir {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(1deg);
+  }
+}
+
+.contenido {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* el nombre es una pestaña que sobresale arriba */
+.nombre {
+  display: inline-block;
+  margin: calc(var(--e4) * -1 - 12px) 0 var(--e2);
+  padding: 3px var(--e2) 4px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: var(--noche);
+  background: var(--acento);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.papel .nombre {
+  color: var(--hueso);
+}
+
+.texto {
+  font-size: var(--t-m);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+/* el texto que falta ocupa su lugar para que la caja no salte de tamaño */
+.resto {
+  visibility: hidden;
+}
+
+.flecha {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--e2) * -1);
+  width: 12px;
+  height: 8px;
+  background: var(--acento);
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 83% 25%, 83% 50%, 67% 50%, 67% 75%, 33% 75%, 33% 50%, 17% 50%, 17% 25%, 0 25%);
+  animation: rebotar 900ms var(--ola) infinite;
+}
+
+@keyframes rebotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}

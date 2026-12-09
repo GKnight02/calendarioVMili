@@ -1,0 +1,6 @@
+# Copia este archivo como .dev.vars para desarrollo local. Nunca lo subas.
+FRASE_ENTRADA="2 de agosto"
+CLAVE_ADMIN="clave-admin-local"
+FIRMA_COOKIE="cambia-esto-por-32-o-mas-caracteres-aleatorios"
+# Simula "hoy" en Lima para probar días futuros. Bórrala para usar la fecha real.
+FECHA_SIMULADA="2026-12-25"

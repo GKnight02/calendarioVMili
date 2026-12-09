@@ -1,0 +1,355 @@
+.caja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  padding-top: calc(var(--escala) * 6px);
+  width: 100%;
+  color: inherit;
+  perspective: 320px;
+  /* cada cajita aparece después de la anterior */
+  animation: brotar 620ms var(--rebote) both;
+  animation-delay: calc(var(--i, 0) * 35ms + 120ms);
+}
+
+.dibujo {
+  position: relative;
+  display: block;
+  width: calc(16px * var(--escala));
+  height: calc(16px * var(--escala));
+  transform-origin: 50% 100%;
+  /* plano a propósito: cada pieza gira con su propia perspectiva y se pinta
+     en orden (halo, premio, caja), así ninguna atraviesa a la otra al girar */
+  transform-style: flat;
+  transition: transform 460ms var(--rebote);
+}
+
+/* grosor de píxel: una copia oscura detrás, como sprite con volumen */
+.dibujo > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(calc(var(--escala) * 1px) calc(var(--escala) * 1px) 0 color-mix(in srgb, var(--noche) 75%, transparent));
+}
+
+.etiqueta {
+  position: relative;
+  z-index: 1;
+  min-width: calc(12px * var(--escala));
+  padding: 2px var(--e1) 3px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche);
+  transition:
+    transform var(--medio) var(--rebote),
+    background var(--medio) var(--suave);
+}
+
+/* --- Bloqueada: dormida, en tonos de noche --- */
+.bloqueado .dibujo {
+  filter: saturate(0.6) brightness(0.85);
+}
+
+.bloqueado .etiqueta {
+  font-family: var(--texto);
+  font-weight: 400;
+  font-size: var(--t-xs);
+  color: var(--azul-claro);
+  background: var(--azul-noche);
+}
+
+.candado {
+  --escala: 1;
+  left: auto !important;
+  top: auto !important;
+  right: calc(var(--p) * -1);
+  bottom: calc(var(--p) * -1);
+  transform-origin: 50% 0;
+}
+
+@media (min-width: 720px) {
+  .candado {
+    --escala: 2;
+  }
+}
+
+@media (hover: hover) {
+  .bloqueado:hover .candado {
+    animation: balancear 700ms var(--ola);
+  }
+}
+
+@keyframes balancear {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -14deg;
+  }
+  55% {
+    rotate: 9deg;
+  }
+  80% {
+    rotate: -4deg;
+  }
+}
+
+/* --- Disponible: flota, respira luz y brilla --- */
+.flota {
+  animation: flotarCaja 3s var(--ola) infinite;
+  animation-delay: var(--retraso);
+  filter:
+    drop-shadow(calc(var(--escala) * 1px) calc(var(--escala) * 1px) 0 color-mix(in srgb, var(--noche) 75%, transparent))
+    drop-shadow(0 0 6px var(--luz-girasol)) !important;
+}
+
+/* flota y gira despacio sobre sí misma, como un objeto en 3D */
+@keyframes flotarCaja {
+  0%,
+  100% {
+    transform: perspective(260px) translateY(0) rotateY(-22deg) rotateX(6deg);
+  }
+  50% {
+    transform: perspective(260px) translateY(calc(var(--p) * -1.5)) rotateY(22deg) rotateX(-4deg);
+  }
+}
+
+.halo {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--girasol) 32%, transparent) 0 30%,
+    color-mix(in srgb, var(--girasol) 16%, transparent) 30% 46%,
+    color-mix(in srgb, var(--girasol) 6%, transparent) 46% 62%,
+    transparent 62%
+  );
+  animation: respirar 2.4s var(--ola) infinite;
+  animation-delay: var(--retraso);
+  pointer-events: none;
+}
+
+.disponible .etiqueta {
+  background: var(--girasol);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    0 0 14px 2px var(--luz-girasol);
+}
+
+.chispa {
+  position: absolute;
+  width: var(--p);
+  height: var(--p);
+  background: var(--hueso);
+  box-shadow: 0 0 8px 2px var(--luz-hueso);
+  animation: chispear 1.8s var(--ola) infinite;
+  pointer-events: none;
+}
+
+@keyframes chispear {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1) rotate(45deg);
+  }
+}
+
+.c1 {
+  left: -8%;
+  top: 4%;
+  animation-delay: calc(var(--retraso) + 100ms);
+}
+
+.c2 {
+  right: -6%;
+  top: 30%;
+  background: var(--girasol);
+  animation-delay: calc(var(--retraso) + 700ms);
+}
+
+.c3 {
+  left: 44%;
+  top: -20%;
+  animation-delay: calc(var(--retraso) + 1200ms);
+}
+
+/* --- Abriendo: se aplasta, se estira, la tapa sale volando y estalla en chispas --- */
+.abriendo .dibujo {
+  animation: estirar 420ms var(--suave);
+}
+
+@keyframes estirar {
+  0% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.18, 0.82);
+  }
+  55% {
+    transform: scale(0.9, 1.14);
+  }
+  80% {
+    transform: scale(1.04, 0.97);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.tapa {
+  transform-origin: 50% 30%;
+  animation: tapaSalta 620ms var(--suave) 120ms forwards;
+}
+
+/* la tapa salta, da una vuelta y medio en el aire y se apaga de golpe
+   (sin fundido: un sprite a medio transparentar se ve gris y sucio) */
+@keyframes tapaSalta {
+  0% {
+    transform: perspective(260px) translate3d(0, 0, 0) rotateX(0) rotateZ(0);
+    opacity: 1;
+  }
+  45% {
+    transform: perspective(260px) translate3d(calc(var(--escala) * 5px), calc(var(--escala) * -11px), 24px) rotateX(160deg) rotateZ(18deg);
+  }
+  84% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: perspective(260px) translate3d(calc(var(--escala) * 8px), calc(var(--escala) * -14px), 30px) rotateX(250deg) rotateZ(30deg);
+    opacity: 0;
+  }
+}
+
+.destello {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 70%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* anillo de luz con bordes duros que se abre desde adentro de la caja */
+  background: radial-gradient(
+    circle,
+    var(--hueso) 0 14%,
+    transparent 14% 22%,
+    var(--hueso) 22% 30%,
+    var(--girasol) 30% 38%,
+    transparent 38%
+  );
+  opacity: 0;
+  animation: destello 460ms var(--suave) 140ms forwards;
+  pointer-events: none;
+}
+
+@keyframes destello {
+  0% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  74% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.particula {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: var(--p);
+  height: var(--p);
+  background: var(--girasol);
+  box-shadow: 0 0 6px 1px var(--luz-girasol);
+  opacity: 0;
+  animation: estallar 520ms var(--suave) 180ms forwards;
+  pointer-events: none;
+}
+
+.particula:nth-child(odd) {
+  background: var(--hueso);
+}
+
+/* las chispas se encogen en vez de fundirse: siempre color pleno */
+@keyframes estallar {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--ang)) translateX(0) scale(1.4);
+  }
+  99% {
+    opacity: 1;
+    transform: rotate(var(--ang)) translateX(calc(var(--escala) * 16px)) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ang)) translateX(calc(var(--escala) * 16px)) scale(0);
+  }
+}
+
+/* --- Completada: abierta, con su premio meciéndose --- */
+/* el premio gira como moneda y descansa un rato */
+.premio {
+  /* el premio asoma justo sobre el borde del cuerpo abierto */
+  top: calc((var(--corte, 7) - 10) * var(--escala) * 1px) !important;
+  animation: moneda 4.2s var(--suave) infinite;
+  animation-delay: var(--retraso);
+}
+
+@keyframes moneda {
+  0%,
+  55% {
+    transform: perspective(260px) translateY(0) rotateY(0);
+  }
+  75% {
+    transform: perspective(260px) translateY(-6px) rotateY(180deg);
+  }
+  100% {
+    transform: perspective(260px) translateY(0) rotateY(360deg);
+  }
+}
+
+.completado .etiqueta {
+  color: var(--hueso);
+  background: var(--hoja);
+}
+
+@media (hover: hover) {
+  .caja:not(.bloqueado):hover .dibujo {
+    transform: translateY(-6px) translateZ(24px) rotateY(-28deg) rotateX(12deg);
+  }
+  .caja:not(.bloqueado):hover .etiqueta {
+    transform: translateY(-2px) scale(1.08);
+  }
+}
+
+.caja:not(.bloqueado):active .dibujo {
+  transform: translateZ(-10px) scale(0.92, 0.88);
+  transition-duration: 80ms;
+}
+
+.caja:focus-visible {
+  outline-offset: 2px;
+}

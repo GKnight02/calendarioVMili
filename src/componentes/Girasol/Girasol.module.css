@@ -1,0 +1,149 @@
+.girasol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.planta {
+  position: relative;
+  transform-origin: 50% 100%;
+  /* se mece con la brisa, desde la base */
+  animation: brisa 4.8s var(--ola) infinite;
+}
+
+/* luz cálida detrás de la flor */
+.planta::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 110%;
+  aspect-ratio: 1;
+  translate: -50% -15%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--girasol) 20%, transparent) 0 32%,
+    color-mix(in srgb, var(--girasol) 9%, transparent) 32% 52%,
+    transparent 52%
+  );
+  animation: respirar 4.8s var(--ola) infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* se mece y gira un poco sobre su tallo, como una flor de papel en 3D */
+@keyframes brisa {
+  0%,
+  100% {
+    transform: perspective(500px) rotateZ(-1.5deg) rotateY(-16deg);
+  }
+  50% {
+    transform: perspective(500px) rotateZ(1.5deg) rotateY(16deg);
+  }
+}
+
+.florecio .planta {
+  animation: brisa 3.2s var(--ola) infinite;
+  filter: drop-shadow(0 0 16px var(--luz-girasol));
+}
+
+.brillo {
+  position: absolute;
+  width: var(--p);
+  height: var(--p);
+  background: var(--girasol);
+  box-shadow:
+    var(--p) 0 0 0 var(--hueso),
+    calc(var(--p) * -1) 0 0 0 var(--hueso),
+    0 var(--p) 0 0 var(--hueso),
+    0 calc(var(--p) * -1) 0 0 var(--hueso);
+  animation: chispa 1.6s var(--ola) infinite;
+}
+
+@keyframes chispa {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(90deg);
+  }
+}
+
+.b1 {
+  left: 8%;
+  top: 6%;
+}
+.b2 {
+  right: 6%;
+  top: 16%;
+  animation-delay: 530ms;
+}
+.b3 {
+  left: 18%;
+  top: 32%;
+  animation-delay: 1060ms;
+}
+
+.pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.barra {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(25, 6px);
+  gap: 2px;
+  padding: 4px;
+  background: var(--noche);
+  overflow: hidden;
+}
+
+/* un brillo recorre la barra de vez en cuando */
+.barra::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  background: color-mix(in srgb, var(--hueso) 40%, transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: barrido 4s var(--suave) 1.2s infinite;
+}
+
+.barra > span {
+  height: 10px;
+  background: var(--azul-noche);
+}
+
+/* los cuadritos llenos se encienden uno tras otro */
+.barra > .lleno {
+  background: var(--girasol);
+  box-shadow: inset 0 -3px 0 0 var(--girasol-oscuro);
+  animation: encender 420ms var(--rebote) both;
+  animation-delay: calc(var(--i) * 45ms + 400ms);
+}
+
+@keyframes encender {
+  from {
+    transform: scaleY(0.2);
+    background: var(--hueso);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.texto {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--crema);
+}

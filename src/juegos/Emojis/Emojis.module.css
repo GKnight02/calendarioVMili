@@ -1,0 +1,23 @@
+.emojis {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  padding: var(--e5) var(--e3);
+  margin-bottom: var(--e5);
+  font-size: 44px;
+  line-height: 1;
+  background: var(--azul-noche);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+}
+
+.emojis > span {
+  display: inline-block;
+  animation: flotar 2.4s var(--ola) infinite;
+}
+
+@media (min-width: 720px) {
+  .emojis {
+    font-size: 64px;
+  }
+}
