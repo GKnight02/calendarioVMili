@@ -87,3 +87,170 @@
   color: var(--noche);
   text-shadow: none;
 }
+
+/* ===== sobre con sello ===== */
+.escenaSobre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+  padding: var(--e8) 0;
+}
+
+.sobre {
+  --ancho: min(320px, 80vw);
+  position: relative;
+  width: var(--ancho);
+  height: calc(var(--ancho) * 0.64);
+  perspective: 700px;
+  animation: llegaSobre 900ms var(--rebote) both;
+}
+
+@keyframes llegaSobre {
+  0% {
+    transform: translateY(-60px) rotate(-18deg) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-2deg);
+    opacity: 1;
+  }
+}
+
+.cuerpo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(32deg, var(--crema) 0 50%, transparent 50%) 0 100% / 50% 100% no-repeat,
+    linear-gradient(-32deg, var(--crema) 0 50%, transparent 50%) 100% 100% / 50% 100% no-repeat,
+    var(--hueso);
+  box-shadow:
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    10px 14px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+}
+
+/* solapa triangular que gira hacia atrás */
+.solapa {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  background: var(--crema);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform 600ms var(--suave);
+}
+
+.abriendo .solapa {
+  z-index: 1;
+  transform: rotateX(180deg);
+}
+
+/* la hoja que asoma y sube */
+.hojaSale {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  bottom: 6%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px;
+  background: var(--hueso);
+  box-shadow: 0 0 0 3px var(--noche);
+  transition: transform 800ms var(--rebote) 450ms;
+}
+
+.hojaSale span {
+  height: 3px;
+  background: var(--crema);
+}
+
+.abriendo .hojaSale {
+  transform: translateY(-62%);
+}
+
+.sello {
+  --escala: 2;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 58%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--fresa);
+  box-shadow:
+    inset 4px 4px 0 0 color-mix(in srgb, var(--fresa) 70%, var(--hueso)),
+    inset -4px -4px 0 0 var(--madera),
+    0 0 0 3px var(--noche),
+    0 0 24px var(--luz-fresa);
+  transform: translate(-50%, -50%);
+  animation: latirSello 1.4s var(--ola) 900ms infinite;
+}
+
+@keyframes latirSello {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  15% {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  45% {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+.abriendo .sello {
+  animation: romperSello 500ms var(--suave) forwards;
+}
+
+@keyframes romperSello {
+  40% {
+    transform: translate(-50%, -50%) scale(1.3) rotate(10deg);
+  }
+  100% {
+    transform: translate(-50%, 40px) scale(0) rotate(90deg);
+  }
+}
+
+.paraTi {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  color: var(--girasol);
+  text-shadow:
+    0 3px 0 var(--girasol-oscuro),
+    0 0 24px var(--luz-girasol);
+}
+
+.tocaSello {
+  font-size: var(--t-s);
+  color: var(--azul-claro);
+  animation: parpadeo 1.6s steps(1) infinite;
+}
+
+.abriendo .tocaSello {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sobre,
+  .sello,
+  .tocaSello {
+    animation: none;
+  }
+}

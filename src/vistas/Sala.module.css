@@ -1,0 +1,85 @@
+.repisa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--e6) var(--e4);
+  list-style: none;
+  padding: var(--e2);
+}
+
+.repisa li {
+  animation: brotar 520ms var(--rebote) calc(var(--i) * 45ms) backwards;
+}
+
+/* cartucho de consola: cuerpo de color, muescas arriba y etiqueta de papel */
+.cartucho {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 18px 10px 14px;
+  text-align: left;
+  background: var(--color);
+  box-shadow:
+    inset 0 4px 0 0 color-mix(in srgb, var(--hueso) 35%, var(--color)),
+    inset 0 -8px 0 0 color-mix(in srgb, var(--noche) 40%, var(--color)),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    8px 10px 0 0 color-mix(in srgb, var(--cielo-alto) 70%, transparent);
+  transition: transform var(--medio) var(--rebote);
+}
+
+@media (hover: hover) {
+  .cartucho:hover {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+  .cartucho:hover .icono {
+    transform: scale(1.2) rotate(-8deg);
+  }
+}
+
+.cartucho:active {
+  transform: translateY(2px) scale(0.97);
+}
+
+.muescas {
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  right: 14px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--noche) 45%, var(--color)) 0 8px, transparent 8px 14px);
+}
+
+.etiqueta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 120px;
+  padding: 10px;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow: inset 0 -4px 0 0 var(--crema);
+}
+
+.icono {
+  --escala: 3;
+  margin-bottom: 4px;
+  transition: transform var(--medio) var(--elastico);
+}
+
+.nombre {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.titulo {
+  font-size: var(--t-xs);
+  color: var(--madera);
+  line-height: 1.15;
+}

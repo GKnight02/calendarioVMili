@@ -37,3 +37,13 @@
   color: var(--crema);
   text-align: center;
 }
+
+.juego {
+  position: relative;
+}
+
+.sinJuego {
+  padding: var(--e5);
+  color: var(--noche);
+  background: var(--crema);
+}

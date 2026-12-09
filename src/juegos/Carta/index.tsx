@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { Dialogo } from '../../componentes/Dialogo/Dialogo';
+import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { Aviso, useEnvio } from '../comun';
 import estilos from './Carta.module.css';
@@ -16,6 +17,7 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
   const [linea, setLinea] = useState(yaLeida ? total : 0);
   const [escribiendo, setEscribiendo] = useState(!yaLeida);
   const [regaloVisto, setRegaloVisto] = useState(!!yaLeida);
+  const [sobre, setSobre] = useState<'cerrado' | 'abriendo' | 'fuera'>(yaLeida ? 'fuera' : 'cerrado');
   const fin = useRef<HTMLDivElement>(null);
   const { enviando, aviso, enviar } = useEnvio();
   const terminada = linea >= total;
@@ -28,6 +30,33 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
     tocar('voltear');
     setLinea((l) => l + 1);
     setEscribiendo(true);
+  }
+
+  function abrirSobre() {
+    tocar('abrir');
+    setSobre('abriendo');
+    window.setTimeout(() => setSobre('fuera'), 1500);
+  }
+
+  if (sobre !== 'fuera') {
+    return (
+      <div className={`${estilos.escenaSobre} ${sobre === 'abriendo' ? estilos.abriendo : ''}`}>
+        <div className={estilos.sobre}>
+          <span className={estilos.hojaSale} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className={estilos.cuerpo} aria-hidden="true" />
+          <span className={estilos.solapa} aria-hidden="true" />
+          <button type="button" className={estilos.sello} onClick={abrirSobre} disabled={sobre !== 'cerrado'} aria-label="Abrir la carta">
+            <Sprite dibujo="corazon" />
+          </button>
+        </div>
+        <p className={estilos.paraTi}>{config.titulo ?? 'Para ti'}</p>
+        <p className={estilos.tocaSello}>Toca el sello para abrirla</p>
+      </div>
+    );
   }
 
   return (

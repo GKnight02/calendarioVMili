@@ -1,13 +1,296 @@
-.acertijo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e6);
+.escena {
+  position: relative;
+  height: 150px;
+  margin: calc(var(--e2) * -1) 0 var(--e2);
+}
+
+/* rama que cruza la pantalla, con dos hojas */
+.rama {
+  position: absolute;
+  left: -24px;
+  right: 30%;
+  bottom: 18px;
+  height: 12px;
+  background: var(--madera);
+  box-shadow:
+    inset 0 3px 0 0 var(--caramelo),
+    inset 0 -3px 0 0 var(--noche),
+    0 4px 0 0 color-mix(in srgb, var(--noche) 60%, transparent);
+  transform: rotate(-3deg);
+  transform-origin: left;
+}
+
+.hoja {
+  position: absolute;
+  left: 30%;
+  top: -14px;
+  width: 16px;
+  height: 10px;
+  background: var(--hoja);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, var(--hoja) 60%, var(--noche)),
+    8px 6px 0 -2px var(--hoja);
+  transform-origin: bottom left;
+  animation: mecer 3s var(--ola) infinite;
+}
+
+.hoja2 {
+  left: 72%;
+  top: 10px;
+  transform: scaleY(-1);
+  animation-delay: -1.4s;
+}
+
+@keyframes mecer {
+  50% {
+    transform: rotate(-12deg);
+  }
+}
+
+.personaje {
+  --escala: 5;
+  position: absolute;
+  left: calc(50% - 40px);
+  bottom: 26px;
+  transform-origin: bottom center;
+  filter: drop-shadow(4px 4px 0 var(--noche));
+  animation: respirarBuho 2.6s var(--ola) infinite;
+}
+
+@media (max-width: 400px) {
+  .personaje {
+    --escala: 4;
+    left: calc(50% - 32px);
+  }
+}
+
+@keyframes respirarBuho {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+/* parpadeo: el sprite con ojos cerrados se asoma un instante */
+.ojos {
+  position: relative;
+  display: block;
+}
+
+.cerrado {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  animation: parpadear 4.2s steps(1) infinite;
+}
+
+@keyframes parpadear {
+  0%,
+  92%,
+  96%,
+  100% {
+    visibility: hidden;
+  }
+  93%,
+  95% {
+    visibility: visible;
+  }
+}
+
+/* reacciones */
+.mal {
+  animation: negar 620ms var(--suave);
+}
+
+@keyframes negar {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(10deg);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+
+.bien {
+  animation: festejar 700ms var(--rebote) 2;
+}
+
+@keyframes festejar {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-26px) scale(0.92, 1.1);
+  }
+  60% {
+    transform: translateY(0) scale(1.12, 0.88);
+  }
+}
+
+.corazones {
+  --escala: 2;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.corazones > * {
+  position: absolute;
+  left: 40%;
+  top: 0;
+  animation: corazon 1.4s var(--suave) forwards;
+}
+
+.corazones > :nth-child(2) {
+  --dx: -50px;
+  animation-delay: 120ms;
+}
+.corazones > :nth-child(3) {
+  --dx: 50px;
+  animation-delay: 240ms;
+}
+
+@keyframes corazon {
+  0% {
+    transform: translate(0, 10px) scale(0);
+  }
+  40% {
+    transform: translate(calc(var(--dx, 0px) * 0.6), -40px) scale(1.2);
+  }
+  100% {
+    transform: translate(var(--dx, 0px), -80px) scale(0);
+  }
+}
+
+.globito {
+  position: absolute;
+  right: 4%;
+  top: 14px;
+  max-width: 44%;
+  padding: var(--e2) var(--e3) 10px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    var(--sombra);
+  animation: globito 2.6s var(--rebote) forwards;
+}
+
+.globito::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  bottom: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--hueso);
+  box-shadow:
+    -4px 4px 0 0 var(--hueso),
+    0 0 0 3px var(--noche);
+}
+
+@keyframes globito {
+  0% {
+    transform: scale(0) rotate(-10deg);
+  }
+  12%,
+  85% {
+    transform: scale(1) rotate(2deg);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+.luciernaga {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--girasol);
+  box-shadow: 0 0 10px 2px var(--luz-girasol);
+  animation: luciernaga calc(3s + var(--i) * 0.4s) var(--ola) calc(var(--i) * -0.7s) infinite;
+}
+
+@keyframes luciernaga {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(10px, -12px);
+  }
+  50% {
+    transform: translate(-6px, -22px);
+    opacity: 0.2;
+  }
+  75% {
+    transform: translate(-12px, -6px);
+  }
+}
+
+.bocadillo {
+  position: relative;
+  margin-bottom: var(--e5);
+}
+
+/* piquito del bocadillo apuntando al búho */
+.bocadillo::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 8px);
+  top: -14px;
+  width: 16px;
+  height: 8px;
+  background: var(--hueso);
+  box-shadow:
+    4px -4px 0 -0px var(--hueso),
+    0 -3px 0 0 var(--noche);
+  clip-path: polygon(0 100%, 100% 100%, 75% 0, 50% 0);
 }
 
 .oculto {
   visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
 }
 
 .visible {
-  animation: aparecer 480ms var(--suave) both;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--medio) var(--suave),
+    transform var(--medio) var(--rebote);
+}
+
+.toca {
+  margin-top: calc(var(--e8) * -1);
+  font-size: var(--t-xs);
+  text-align: center;
+  color: var(--azul-claro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .personaje,
+  .hoja,
+  .luciernaga,
+  .cerrado {
+    animation: none;
+  }
 }

@@ -78,4 +78,5 @@ export type Vista =
   | { v: 'dia'; n: number; prueba?: boolean }
   | { v: 'vales' }
   | { v: 'admin' }
-  | { v: 'muestrario' };
+  | { v: 'muestrario' }
+  | { v: 'sala'; n?: number };

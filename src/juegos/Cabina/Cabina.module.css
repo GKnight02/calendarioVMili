@@ -1,0 +1,671 @@
+/*
+ * La consola de cada minijuego. El tema (data-tema) cambia el chasis, la pantalla
+ * y el acento; los juegos leen estas variables para pintar sus piezas.
+ */
+.cabina {
+  /* valores por defecto: consola azul de noche */
+  --chasis: var(--azul);
+  --chasis-luz: var(--azul-claro);
+  --chasis-sombra: var(--azul-noche);
+  --acento: var(--girasol);
+  --acento-oscuro: var(--girasol-oscuro);
+  --acento-luz: var(--luz-girasol);
+  --tinta: var(--hueso);
+  --tinta-suave: var(--azul-claro);
+  --pantalla-color: var(--azul-noche);
+  --pantalla: var(--pantalla-color);
+  --campo: var(--hueso);
+  --campo-tinta: var(--noche);
+  --pieza: var(--crema);
+  --pieza-luz: var(--hueso);
+  --pieza-sombra: var(--caramelo);
+  --pieza-tinta: var(--noche);
+
+  position: relative;
+  padding: var(--e3) var(--e3) var(--e2);
+  background: var(--chasis);
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--chasis-luz),
+    inset 0 calc(var(--p) * -2) 0 0 var(--chasis-sombra),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    0 22px 40px -18px color-mix(in srgb, var(--acento) 45%, transparent),
+    var(--sombra-suelo);
+  animation: encender 620ms var(--rebote) both;
+}
+
+@keyframes encender {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(26px) rotateX(18deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* tornillos en las esquinas del chasis */
+.cabina::before,
+.cabina::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 4px;
+  height: 4px;
+  background: var(--chasis-sombra);
+  box-shadow: 0 0 0 0 var(--chasis-luz);
+}
+.cabina::before {
+  left: 6px;
+}
+.cabina::after {
+  right: 6px;
+}
+
+/* ===== Etiqueta del cartucho ===== */
+.etiqueta {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: 0 var(--e2) var(--e3);
+}
+
+.ficha {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--chasis-sombra);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, var(--noche) 60%, transparent),
+    0 0 0 2px var(--noche);
+  flex-shrink: 0;
+}
+
+.iconoEtiqueta {
+  --escala: 2;
+  animation: flotar 2.4s var(--ola) infinite;
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  line-height: 1;
+  color: var(--hueso);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow:
+    0 2px 0 var(--chasis-sombra),
+    0 3px 0 var(--noche);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nivel {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px 6px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  line-height: 1;
+  color: var(--acento);
+  background: var(--noche);
+  box-shadow: 0 0 0 2px var(--chasis-sombra);
+}
+
+.nivel small {
+  font-size: 11px;
+  color: var(--tinta-suave);
+  text-transform: uppercase;
+}
+
+/* ===== Pantalla ===== */
+.pantalla {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 320px;
+  padding: var(--e4);
+  color: var(--tinta);
+  background: var(--pantalla);
+  box-shadow:
+    inset 0 var(--p) 0 0 color-mix(in srgb, var(--noche) 55%, transparent),
+    inset var(--p) 0 0 0 color-mix(in srgb, var(--noche) 30%, transparent),
+    0 0 0 var(--p) var(--noche);
+}
+
+@media (min-width: 520px) {
+  .pantalla {
+    padding: var(--e5) var(--e6);
+  }
+}
+
+.sacudir {
+  animation: sacudir 380ms var(--suave);
+}
+
+@keyframes sacudir {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(-6px, 2px) rotate(-0.6deg);
+  }
+  35% {
+    transform: translate(5px, -2px) rotate(0.5deg);
+  }
+  55% {
+    transform: translate(-3px, 1px);
+  }
+  75% {
+    transform: translate(2px, 0);
+  }
+}
+
+/* reflejo de vidrio: dos bandas de corte duro en la esquina */
+.reflejo {
+  position: absolute;
+  z-index: 5;
+  top: -40%;
+  left: -10%;
+  width: 34%;
+  height: 80%;
+  background: linear-gradient(
+    100deg,
+    transparent 0 30%,
+    color-mix(in srgb, var(--hueso) 7%, transparent) 30% 52%,
+    transparent 52% 60%,
+    color-mix(in srgb, var(--hueso) 5%, transparent) 60% 68%,
+    transparent 68%
+  );
+  pointer-events: none;
+  transform: rotate(8deg);
+}
+
+.juego {
+  position: relative;
+  z-index: 1;
+  animation: entrarJuego 480ms var(--suave) both;
+}
+
+@keyframes entrarJuego {
+  0% {
+    opacity: 0;
+    clip-path: inset(48% 0 48% 0);
+  }
+  60% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: none;
+  }
+}
+
+.enunciado {
+  font-size: var(--t-l);
+  line-height: 1.15;
+  margin-bottom: var(--e4);
+  color: var(--tinta);
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--noche) 60%, transparent);
+}
+
+/* ===== Marcador ===== */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2) var(--e3);
+  margin: calc(var(--e2) * -1) calc(var(--e2) * -1) var(--e4);
+  padding: var(--e2);
+  background: color-mix(in srgb, var(--noche) 55%, transparent);
+  box-shadow: 0 2px 0 0 color-mix(in srgb, var(--noche) 70%, transparent);
+}
+
+.dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  line-height: 1;
+  color: var(--hueso);
+}
+
+.iconoDato {
+  --escala: 1;
+}
+
+.etiquetaDato {
+  font-size: 12px;
+  color: var(--azul-claro);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.valor {
+  display: inline-block;
+  min-width: 1ch;
+  color: var(--acento);
+  animation: saltoValor 360ms var(--rebote);
+}
+
+.alerta .valor {
+  color: var(--fresa);
+  animation: saltoValor 360ms var(--rebote), parpadeo 600ms steps(1) infinite;
+}
+
+@keyframes saltoValor {
+  0% {
+    transform: translateY(-6px) scale(1.4);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.barra {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--noche);
+}
+
+.barra > span {
+  width: 6px;
+  height: 10px;
+  background: var(--azul-noche);
+  transition: background var(--rapido) var(--suave);
+}
+
+.barra > .lleno {
+  background: var(--acento);
+  box-shadow: inset 0 -2px 0 0 var(--acento-oscuro);
+}
+
+/* ===== Pantalla de título ===== */
+.titulo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e2) 0 var(--e4);
+  text-align: center;
+}
+
+.escenario {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 140px;
+}
+
+.halo {
+  position: absolute;
+  inset: 10px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--acento) 40%, transparent) 0 30%,
+    color-mix(in srgb, var(--acento) 20%, transparent) 30% 50%,
+    transparent 50%
+  );
+  animation: respirar 2.8s var(--ola) infinite;
+}
+
+.heroe {
+  --escala: 5;
+  position: relative;
+  filter: drop-shadow(0 0 14px var(--acento-luz)) drop-shadow(4px 4px 0 var(--noche));
+  animation: heroe 2.2s var(--ola) infinite;
+}
+
+@keyframes heroe {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+.suelo {
+  position: absolute;
+  bottom: 0;
+  width: 70px;
+  height: 8px;
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+  animation: sombraHeroe 2.2s var(--ola) infinite;
+}
+
+@keyframes sombraHeroe {
+  50% {
+    transform: scaleX(0.7);
+  }
+}
+
+.chispa {
+  --angulo: calc(var(--i) * 45deg);
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--acento);
+  transform: rotate(var(--angulo)) translateY(-62px);
+  animation: chispaTitulo 2.4s var(--ola) calc(var(--i) * -0.3s) infinite;
+}
+
+.chispa:nth-child(even) {
+  width: 4px;
+  height: 4px;
+  background: var(--hueso);
+}
+
+@keyframes chispaTitulo {
+  0%,
+  100% {
+    transform: rotate(var(--angulo)) translateY(-56px) scale(0.6);
+  }
+  50% {
+    transform: rotate(calc(var(--angulo) + 30deg)) translateY(-72px) scale(1.1);
+  }
+}
+
+.dia {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: var(--tinta-suave);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.nombreGrande {
+  font-size: var(--t-xl);
+  color: var(--acento);
+  text-transform: uppercase;
+  text-shadow:
+    0 3px 0 var(--acento-oscuro),
+    0 6px 0 var(--noche),
+    0 0 24px var(--acento-luz);
+}
+
+.nombreGrande span {
+  display: inline-block;
+  animation: letraTitulo 700ms var(--rebote) calc(var(--i) * 45ms) both;
+}
+
+@keyframes letraTitulo {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.4) rotate(-20deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.como {
+  max-width: 34ch;
+  font-size: var(--t-s);
+  color: var(--tinta);
+  opacity: 0.92;
+  animation: aparecer 600ms var(--suave) 400ms both;
+}
+
+.jugar {
+  margin-top: var(--e2);
+  animation: latidoBoton 1.6s var(--ola) 800ms infinite;
+}
+
+@keyframes latidoBoton {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* ===== Base de la consola: rejilla de parlante y botones ===== */
+.base {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: var(--e2) var(--e2) 0;
+}
+
+.base span {
+  width: 18px;
+  height: 4px;
+  background: var(--chasis-sombra);
+}
+
+.base span:first-child {
+  margin-right: auto;
+  width: 10px;
+  height: 10px;
+  background: var(--acento);
+  box-shadow: 0 0 10px var(--acento-luz);
+  animation: parpadeo 3s steps(1) infinite;
+}
+
+/* ================================================================
+ * TEMAS
+ * ================================================================ */
+
+/* Concurso de TV: cortina violeta y focos */
+[data-tema='concurso'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--girasol) 22%, transparent) 0 30%, color-mix(in srgb, var(--girasol) 10%, transparent) 30% 48%, transparent 48%),
+    repeating-linear-gradient(90deg, var(--violeta) 0 22px, color-mix(in srgb, var(--violeta) 80%, var(--noche)) 22px 26px),
+    var(--violeta);
+  --tinta-suave: var(--violeta-claro);
+}
+
+/* Bosque del búho: noche con luna */
+[data-tema='bosque'] {
+  --chasis: var(--madera);
+  --chasis-luz: var(--caramelo);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    radial-gradient(circle at 82% 16%, var(--hueso) 0 18px, color-mix(in srgb, var(--hueso) 18%, transparent) 18px 30px, transparent 30px),
+    linear-gradient(var(--cielo-alto) 0 30%, var(--cielo-medio) 30% 62%, var(--violeta) 62%);
+}
+
+/* Podio: piso de cuadros y reflector */
+[data-tema='podio'] {
+  --chasis: var(--caramelo);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--crema) 14%, transparent) 0 40%, transparent 40%),
+    repeating-conic-gradient(var(--azul-noche) 0 25%, color-mix(in srgb, var(--azul-noche) 80%, var(--noche)) 0 50%) 0 0 / 32px 32px;
+}
+
+/* Línea del tiempo: mapa con cuadrícula */
+[data-tema='linea'] {
+  --chasis: var(--hoja);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 10%, transparent) 0 2px, transparent 2px) 0 0 / 24px 24px,
+    linear-gradient(color-mix(in srgb, var(--azul-claro) 10%, transparent) 0 2px, transparent 2px) 0 0 / 24px 24px,
+    var(--azul-noche);
+}
+
+/* Mesa de cartas: paño verde */
+[data-tema='cartas'] {
+  --chasis: var(--azul);
+  --chasis-luz: var(--azul-claro);
+  --chasis-sombra: var(--azul-noche);
+  --pantalla:
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--hoja) 100%, var(--crema) 8%) 0 45%, transparent 45%),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--hoja) 85%, var(--noche)) 0 2px, var(--hoja) 2px 8px);
+}
+
+/* Sopa de letras: cuaderno cuadriculado (tema claro) */
+[data-tema='sopa'] {
+  --chasis: var(--girasol-oscuro);
+  --chasis-luz: var(--girasol);
+  --chasis-sombra: var(--madera);
+  --acento: var(--fresa);
+  --acento-oscuro: var(--madera);
+  --acento-luz: var(--luz-fresa);
+  --tinta: var(--noche);
+  --tinta-suave: var(--madera);
+  --pantalla:
+    linear-gradient(90deg, transparent 0 28px, color-mix(in srgb, var(--fresa) 45%, transparent) 28px 30px, transparent 30px),
+    linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 30%, transparent) 0 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(color-mix(in srgb, var(--azul-claro) 30%, transparent) 0 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--hueso);
+}
+
+[data-tema='sopa'] .enunciado {
+  text-shadow: none;
+}
+
+[data-tema='sopa'] .hud {
+  background: var(--crema);
+  box-shadow: 0 2px 0 0 var(--caramelo);
+}
+
+[data-tema='sopa'] .etiquetaDato {
+  color: var(--madera);
+}
+
+/* Jardín de noche con colinas */
+[data-tema='jardin'] {
+  --chasis: var(--hoja);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    radial-gradient(ellipse at 20% 112%, var(--hoja) 0 34%, transparent 34%),
+    radial-gradient(ellipse at 85% 118%, color-mix(in srgb, var(--hoja) 70%, var(--noche)) 0 40%, transparent 40%),
+    linear-gradient(var(--cielo-alto) 0 35%, var(--cielo-medio) 35% 70%, var(--violeta) 70%);
+}
+
+/* Dulcería: chasis a rayas de caramelo */
+[data-tema='dulceria'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--madera);
+  background: repeating-linear-gradient(-45deg, var(--fresa) 0 12px, var(--crema) 12px 24px);
+  --pantalla: var(--azul-noche);
+}
+
+/* Taller: mesa de madera */
+[data-tema='taller'] {
+  --chasis: var(--madera);
+  --chasis-luz: var(--caramelo);
+  --chasis-sombra: var(--noche);
+  --pantalla:
+    repeating-linear-gradient(0deg, var(--caramelo) 0 30px, color-mix(in srgb, var(--caramelo) 80%, var(--madera)) 30px 32px, var(--madera) 32px 34px),
+    var(--caramelo);
+}
+
+/* Raspadita: brillo dorado */
+[data-tema='raspadita'] {
+  --chasis: var(--girasol);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--girasol-oscuro);
+  --acento: var(--girasol);
+  --pantalla:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--violeta-claro) 50%, transparent) 0 35%, transparent 35%),
+    var(--violeta);
+}
+
+[data-tema='raspadita'] .nombre {
+  color: var(--noche);
+  text-shadow: 0 2px 0 var(--hueso);
+}
+
+/* Feria: carpa de circo */
+[data-tema='feria'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fresa) 22%, var(--cielo-medio)) 0 28px, var(--cielo-medio) 28px 56px);
+}
+
+/* Laberinto: seto de noche */
+[data-tema='laberinto'] {
+  --chasis: var(--hoja);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--noche);
+  --pantalla: var(--cielo-alto);
+}
+
+/* Detective: escritorio con lámpara */
+[data-tema='detective'] {
+  --chasis: var(--azul-noche);
+  --chasis-luz: var(--azul);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--girasol) 16%, transparent) 0 55%, transparent 55%),
+    repeating-linear-gradient(0deg, var(--madera) 0 22px, color-mix(in srgb, var(--madera) 80%, var(--noche)) 22px 24px);
+}
+
+/* Bóveda: terminal verde */
+[data-tema='boveda'] {
+  --chasis: var(--azul);
+  --chasis-luz: var(--azul-claro);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--hoja) 10%, transparent) 3px 4px),
+    var(--noche);
+}
+
+/* Cine: telón rojo */
+[data-tema='cine'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --pantalla: var(--noche);
+}
+
+/* Radio: madera y perillas */
+[data-tema='radio'] {
+  --chasis: var(--caramelo);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--azul) 35%, transparent) 0 40%, transparent 40%),
+    var(--azul-noche);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabina,
+  .juego,
+  .heroe,
+  .chispa,
+  .jugar,
+  .nombreGrande span {
+    animation: none;
+  }
+}

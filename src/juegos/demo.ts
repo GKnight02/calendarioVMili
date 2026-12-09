@@ -1,0 +1,274 @@
+/**
+ * Sala de juegos de demostración (/sala): un día de ejemplo por cada tipo de juego,
+ * evaluado aquí mismo en el navegador. Es contenido inventado para probar el diseño;
+ * las respuestas reales viven solo en D1 y nunca llegan aquí.
+ */
+import type { DiaDetalle, Resultado, Vale } from '../tipos';
+
+type DiaDemo = {
+  tipo: string;
+  titulo: string;
+  config: Record<string, unknown>;
+  respuestas?: string[];
+  puntaje_min?: number;
+  pistas: string[];
+  premio: string;
+  premio_sprite: string;
+};
+
+export const DIAS_DEMO: DiaDemo[] = [
+  {
+    tipo: 'pregunta',
+    titulo: 'Pregunta con opciones',
+    config: { enunciado: '¿Cuántas cajitas hay en el estante?', opciones: ['12', '20', '25', '31'] },
+    respuestas: ['25'],
+    pistas: ['Son tantas como días tiene el calendario'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'tulipan',
+  },
+  {
+    tipo: 'pregunta',
+    titulo: 'Pregunta escrita',
+    config: { enunciado: '¿Qué animal cuenta los acertijos en esta web?', placeholder: 'un animal' },
+    respuestas: ['buho', 'el buho'],
+    pistas: ['Sale de noche', 'Hace hu-hu'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'bombon',
+  },
+  {
+    tipo: 'acertijo',
+    titulo: 'El acertijo del búho',
+    config: {
+      acertijo: 'Salgo de noche, soy blanca y redonda, y a veces me ves solo a la mitad. ¿Qué soy?',
+    },
+    respuestas: ['luna', 'la luna'],
+    pistas: ['Mira el cielo'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'crepe',
+  },
+  {
+    tipo: 'ordenar',
+    titulo: 'Del más chico al más grande',
+    config: { enunciado: 'Ordena del más chico al más grande', items: ['Gato', 'Ballena', 'Hormiga', 'Caballo'], arriba: 'Más chico', abajo: 'Más grande' },
+    respuestas: ['Hormiga|Gato|Caballo|Ballena'],
+    pistas: ['El primero cabe en tu dedo'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'chocolate',
+  },
+  {
+    tipo: 'cronologia',
+    titulo: 'Un día cualquiera',
+    config: {
+      enunciado: 'Ordena las comidas del día',
+      items: [
+        { texto: 'Almuerzo', sprite: 'pollo', detalle: 'al mediodía' },
+        { texto: 'Cena', sprite: 'hamburguesa' },
+        { texto: 'Desayuno', sprite: 'crepe', detalle: 'temprano' },
+        { texto: 'Lonche', sprite: 'jugo' },
+      ],
+    },
+    respuestas: ['Desayuno|Almuerzo|Lonche|Cena'],
+    pistas: ['La primera es temprano'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'rosa',
+  },
+  {
+    tipo: 'memoria',
+    titulo: 'Parejas dulces',
+    config: { enunciado: 'Encuentra las 6 parejas', sprites: ['chocolate', 'gomitas', 'crepe', 'jugo', 'corazon', 'girasol'] },
+    puntaje_min: 6,
+    pistas: ['Empieza por las esquinas'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'gomitas',
+  },
+  {
+    tipo: 'sopaletras',
+    titulo: 'Sopa de la escena',
+    config: { enunciado: 'Encuentra las 5 palabras', palabras: ['PIXEL', 'ESTANTE', 'MACETA', 'LUNA', 'VALE'], tamano: 9 },
+    puntaje_min: 5,
+    pistas: ['Algunas van en diagonal'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'jugo',
+  },
+  {
+    tipo: 'ahorcado',
+    titulo: 'Palabra secreta',
+    config: { enunciado: 'Donde caen los dulces del otro juego', vidas: 6, mascara: '_______' },
+    respuestas: ['canasta'],
+    pistas: ['Es de mimbre'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'corazon',
+  },
+  {
+    tipo: 'atrapadulces',
+    titulo: 'Lluvia de dulces',
+    config: { enunciado: 'Atrapa 15 dulces en 30 segundos', duracion: 30, meta: 15 },
+    puntaje_min: 15,
+    pistas: ['Quédate cerca del centro'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'gomitas',
+  },
+  {
+    tipo: 'rompecabezas',
+    titulo: 'Arma el dibujo',
+    config: { enunciado: 'Arma el girasol', sprite: 'girasol' },
+    puntaje_min: 1,
+    pistas: ['Empieza por la flor'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'girasol',
+  },
+  {
+    tipo: 'rascagana',
+    titulo: 'Raspa y gana',
+    config: { enunciado: 'Raspa la tarjeta con el dedo', texto: 'Premio de prueba', sprite: 'pollo' },
+    puntaje_min: 1,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'pollo',
+  },
+  {
+    tipo: 'ruleta',
+    titulo: 'La ruleta',
+    config: { enunciado: 'Gira y mira qué te toca', opciones: ['Crepe', 'Abrazo', 'Peli', 'Helado', 'Paseo', 'Postre', 'Masaje', 'Sorpresa'], gana: 3 },
+    puntaje_min: 1,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'crepe',
+  },
+  {
+    tipo: 'laberinto',
+    titulo: 'Llega al corazón',
+    config: { enunciado: 'Lleva la estrella hasta el corazón', ancho: 9, alto: 9, semilla: 5 },
+    puntaje_min: 1,
+    pistas: ['Sigue la pared de la derecha'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'corazon',
+  },
+  {
+    tipo: 'diferencias',
+    titulo: 'Encuentra las diferencias',
+    config: {
+      enunciado: 'Hay 3 diferencias',
+      sprite: 'pollo',
+      cambios: [
+        { x: 4, y: 4, c: 'R' },
+        { x: 11, y: 10, c: 'Y' },
+        { x: 7, y: 13, c: 'B' },
+      ],
+    },
+    puntaje_min: 3,
+    pistas: ['Una está abajo'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'tulipan',
+  },
+  {
+    tipo: 'cesar',
+    titulo: 'Mensaje en clave',
+    config: { enunciado: 'Gira el disco hasta que el mensaje tenga sentido', cifrado: 'KROD PXQGR' },
+    respuestas: ['hola mundo'],
+    pistas: ['Cada letra avanzó 3 lugares'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'chocolate',
+  },
+  {
+    tipo: 'emojis',
+    titulo: 'Peli en emojis',
+    config: { enunciado: '¿Qué película es?', emojis: '🌊🐠🔍' },
+    respuestas: ['buscando a nemo', 'nemo'],
+    pistas: ['Un pez payaso perdido'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'estrella',
+  },
+  {
+    tipo: 'cancion',
+    titulo: 'Adivina la canción',
+    config: { enunciado: '¿Qué canción es?', audio: null, opciones: ['Canción A', 'Canción B', 'Canción C'] },
+    respuestas: ['Canción B'],
+    pistas: ['Es la del medio'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'nota',
+  },
+  {
+    tipo: 'carta',
+    titulo: 'Carta de prueba',
+    config: {
+      titulo: 'Para ti',
+      lineas: ['Esta es una carta de prueba.', 'Cada línea aparece letra por letra.', 'Y al final, el regalo.'],
+      firma: 'La sala de juegos',
+      regalo: 'Aquí se anuncia el regalo principal',
+    },
+    puntaje_min: 1,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'regalo',
+  },
+];
+
+function normalizar(t: string) {
+  return t
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9|\s]/g, ' ')
+    .replace(/\s*\|\s*/g, '|')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const fallos = new Map<number, number>();
+const espera = () => new Promise((r) => setTimeout(r, 250));
+
+function diaDe(n: number): DiaDemo {
+  return DIAS_DEMO[n - 1] ?? DIAS_DEMO[0];
+}
+
+function vale(n: number): Vale {
+  const d = diaDe(n);
+  return {
+    dia: n,
+    titulo: d.titulo,
+    premio: d.premio,
+    premio_sprite: d.premio_sprite,
+    mensaje: 'Este es un vale de prueba de la sala de juegos.',
+    estado: 'disponible',
+    ganado_en: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    pedido_en: null,
+    canjeado_en: null,
+  };
+}
+
+function pistas(d: DiaDemo, f: number) {
+  if (f < 2 || !d.pistas.length) return [];
+  return d.pistas.slice(0, Math.min(d.pistas.length, 1 + Math.floor((f - 2) / 2)));
+}
+
+function evaluar(n: number, correcto: boolean): Resultado {
+  const d = diaDe(n);
+  const f = correcto ? (fallos.get(n) ?? 0) : (fallos.get(n) ?? 0) + 1;
+  fallos.set(n, f);
+  return { correcto, intentos: f, pistas: correcto ? [] : pistas(d, f), vale: correcto ? vale(n) : null, prueba: true };
+}
+
+export async function diaDemo(n: number): Promise<DiaDetalle> {
+  const d = diaDe(n);
+  fallos.set(n, 0);
+  return { dia: n, titulo: d.titulo, tipo: d.tipo, config: d.config, completado: false, intentos: 0, pistas: [], vale: null, prueba: true };
+}
+
+export async function responderDemo(n: number, respuesta: string): Promise<Resultado> {
+  await espera();
+  const r = normalizar(respuesta);
+  return evaluar(n, (diaDe(n).respuestas ?? []).some((v) => normalizar(v) === r));
+}
+
+export async function puntajeDemo(n: number, puntaje: number): Promise<Resultado> {
+  await espera();
+  return evaluar(n, puntaje >= (diaDe(n).puntaje_min ?? 1));
+}
+
+export async function letraDemo(n: number, letra: string): Promise<{ letra: string; posiciones: number[] }> {
+  await espera();
+  const palabra = normalizar(diaDe(n).respuestas?.[0] ?? '');
+  const l = normalizar(letra);
+  return { letra: l, posiciones: [...palabra].flatMap((c, i) => (c === l ? [i] : [])) };
+}

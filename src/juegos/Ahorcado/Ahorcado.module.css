@@ -1,95 +1,397 @@
-.vidas {
-  --escala: 2;
+/* ===== El girasol ===== */
+.escena {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--e1);
-  margin-bottom: var(--e4);
+  flex-direction: column;
+  align-items: center;
+  height: 196px;
+  margin-bottom: var(--e2);
 }
 
-.perdida {
-  opacity: 0.2;
+.flor {
+  --r: 42px;
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 132px;
+  margin-top: -6px;
+  animation: mecerFlor 4s var(--ola) infinite;
+  transform-origin: 50% 140%;
+}
+
+@keyframes mecerFlor {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.petalo {
+  position: absolute;
+  left: calc(50% - 11px);
+  top: calc(50% - 18px);
+  width: 22px;
+  height: 36px;
+  background: var(--girasol);
+  box-shadow:
+    inset -4px 0 0 0 var(--girasol-oscuro),
+    inset 0 4px 0 0 var(--hueso),
+    0 0 0 3px var(--noche);
+  clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 100%, 0 100%, 0 20%);
+  transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
+  transform-origin: 50% 50%;
+  animation: brotarPetalo 500ms var(--elastico) calc(var(--i) * 60ms) backwards;
+}
+
+@keyframes brotarPetalo {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(0);
+  }
+}
+
+/* el pétalo se suelta, gira y cae hasta el pasto */
+.cae {
+  animation: caerPetalo 1.4s var(--suave) forwards;
+}
+
+@keyframes caerPetalo {
+  0% {
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
+  }
+  15% {
+    transform: rotate(calc(var(--a) + 20deg)) translateY(calc(var(--r) * -1.4));
+  }
+  100% {
+    transform: translate(calc(cos(var(--a)) * 60px), 150px) rotate(calc(var(--a) + 260deg)) scale(0.6);
+    visibility: hidden;
+  }
+}
+
+.florece .petalo {
+  animation: florecer 700ms var(--elastico) calc(var(--i) * 50ms);
+}
+
+@keyframes florecer {
+  40% {
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1.3)) scale(1.2);
+  }
+}
+
+.florece {
+  filter: drop-shadow(0 0 20px var(--luz-girasol));
+}
+
+/* el centro con carita */
+.centro {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 24px);
+  top: calc(50% - 24px);
+  width: 48px;
+  height: 48px;
+  background: var(--madera);
+  box-shadow:
+    inset 4px 4px 0 0 var(--caramelo),
+    inset -4px -4px 0 0 color-mix(in srgb, var(--madera) 60%, var(--noche)),
+    0 0 0 3px var(--noche);
+}
+
+.ojo {
+  position: absolute;
+  left: 12px;
+  top: 16px;
+  width: 6px;
+  height: 8px;
+  background: var(--noche);
+  box-shadow: inset 2px 2px 0 0 var(--hueso);
+  animation: parpadearOjo 3.6s steps(1) infinite;
+}
+
+.ojoDer {
+  left: 30px;
+}
+
+@keyframes parpadearOjo {
+  0%,
+  94% {
+    height: 8px;
+  }
+  95%,
+  98% {
+    height: 2px;
+    top: 20px;
+  }
+}
+
+.boca {
+  position: absolute;
+  left: 18px;
+  top: 30px;
+  width: 12px;
+  height: 4px;
+  background: var(--noche);
+}
+
+.feliz .boca {
+  height: 6px;
+  box-shadow: inset 0 -3px 0 0 var(--fresa);
+}
+
+.feliz .boca::before,
+.feliz .boca::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 4px;
+  background: var(--noche);
+}
+.feliz .boca::before {
+  left: -4px;
+}
+.feliz .boca::after {
+  right: -4px;
+}
+
+.triste .boca::before,
+.triste .boca::after,
+.nervioso .boca::before,
+.nervioso .boca::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  background: var(--noche);
+}
+.triste .boca::before,
+.nervioso .boca::before {
+  left: -4px;
+}
+.triste .boca::after,
+.nervioso .boca::after {
+  right: -4px;
+}
+
+.triste .ojo {
+  height: 4px;
+  top: 20px;
+}
+
+.nervioso {
+  animation: nervios 300ms var(--ola) infinite;
+}
+
+@keyframes nervios {
+  50% {
+    transform: translateX(1px);
+  }
+}
+
+.tallo {
+  position: absolute;
+  z-index: 1;
+  top: 110px;
+  width: 8px;
+  height: 80px;
+  background: var(--hoja);
+  box-shadow:
+    inset -3px 0 0 0 color-mix(in srgb, var(--hoja) 60%, var(--noche)),
+    0 0 0 3px var(--noche);
+}
+
+.hojita {
+  position: absolute;
+  top: 30px;
+  right: 8px;
+  width: 26px;
+  height: 12px;
+  background: var(--hoja);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, var(--hoja) 60%, var(--noche)),
+    0 0 0 3px var(--noche);
+  clip-path: polygon(0 50%, 30% 0, 100% 0, 100% 100%, 30% 100%);
+  transform: rotate(-20deg);
+  transform-origin: right;
+}
+
+.hojitaDer {
+  top: 50px;
+  left: 8px;
+  right: auto;
+  transform: scaleX(-1) rotate(-20deg);
+  transform-origin: left;
+}
+
+.susurro {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  top: 18px;
+  max-width: 34%;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--crema);
+  text-shadow: 0 2px 0 var(--noche);
+  transform: rotate(6deg);
+}
+
+/* ===== La palabra ===== */
+.zona {
+  position: relative;
 }
 
 .palabra {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
-  margin-bottom: var(--e6);
-  min-height: 48px;
+  gap: 6px;
+  min-height: 52px;
+  margin-bottom: var(--e5);
+  perspective: 400px;
 }
 
-.hueco,
-.letra {
+.casilla {
   display: grid;
-  place-items: end center;
-  width: clamp(16px, 5.6vw, 36px);
-  height: 44px;
+  place-items: center;
+  width: 30px;
+  height: 40px;
   font-family: var(--titulo);
   font-weight: 700;
   font-size: var(--t-l);
-  line-height: 1;
-  border-bottom: var(--p) solid var(--noche);
+  color: var(--noche);
+  background: color-mix(in srgb, var(--noche) 55%, transparent);
+  box-shadow:
+    inset 0 -4px 0 0 var(--crema),
+    0 0 0 2px var(--noche);
+  animation: brotar 420ms var(--rebote) calc(var(--i) * 40ms) backwards;
 }
 
-.letra {
-  color: var(--fresa);
-  animation: aparecer 480ms var(--suave);
+.revelada {
+  background: var(--hueso);
+  box-shadow:
+    inset 0 -4px 0 0 var(--crema),
+    0 0 0 2px var(--noche),
+    0 0 14px var(--luz-hueso);
+  animation: girarFicha 520ms var(--rebote);
+}
+
+@keyframes girarFicha {
+  0% {
+    transform: rotateX(90deg) translateY(-10px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .casilla {
+    width: 24px;
+    height: 34px;
+    font-size: var(--t-m);
+  }
 }
 
 .espacio {
   width: 16px;
 }
 
+/* ===== Teclado ===== */
 .teclado {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  align-items: center;
+  user-select: none;
 }
 
 .fila {
   display: flex;
-  gap: 5px;
   justify-content: center;
-  width: 100%;
+  gap: 5px;
 }
 
 .tecla {
-  flex: 0 1 40px;
+  flex: 0 1 36px;
   min-width: 0;
-  height: 48px;
-  font-family: var(--texto);
-  font-size: var(--t-l);
+  height: 44px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
   color: var(--noche);
-  background: var(--hueso);
+  background: var(--crema);
   box-shadow:
-    inset 0 -3px 0 0 var(--crema),
-    0 -2px 0 0 var(--noche),
-    0 2px 0 0 var(--noche),
-    -2px 0 0 0 var(--noche),
-    2px 0 0 0 var(--noche);
-  margin: 2px 0;
+    inset 0 2px 0 0 var(--hueso),
+    inset 0 -5px 0 0 var(--caramelo),
+    0 0 0 2px var(--noche);
+  transition:
+    transform var(--rapido) var(--rebote),
+    box-shadow var(--rapido) var(--suave);
+}
+
+@media (hover: hover) {
+  .tecla:hover:not(:disabled) {
+    transform: translateY(-3px);
+  }
 }
 
 .tecla:active:not(:disabled) {
   transform: translateY(2px);
+  box-shadow:
+    inset 0 -1px 0 0 var(--caramelo),
+    0 0 0 2px var(--noche);
 }
 
 .si {
-  background: var(--hoja);
   color: var(--hueso);
+  background: var(--hoja);
+  box-shadow:
+    inset 0 -5px 0 0 color-mix(in srgb, var(--hoja) 60%, var(--noche)),
+    0 0 0 2px var(--noche);
+  animation: teclaBien 400ms var(--rebote);
+}
+
+@keyframes teclaBien {
+  40% {
+    transform: translateY(-8px) scale(1.15);
+  }
 }
 
 .no {
+  color: var(--azul-claro);
   background: var(--azul-noche);
-  color: var(--azul);
+  box-shadow: 0 0 0 2px var(--noche);
+  text-decoration: line-through 2px var(--fresa);
+  animation: temblar 360ms var(--suave);
+}
+
+.tecla:disabled {
+  cursor: default;
 }
 
 .perdio {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--e4);
+  gap: var(--e3);
   text-align: center;
+  font-size: var(--t-m);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flor,
+  .ojo,
+  .nervioso,
+  .casilla,
+  .petalo {
+    animation: none;
+  }
+  .cae {
+    animation: none;
+    visibility: hidden;
+  }
 }

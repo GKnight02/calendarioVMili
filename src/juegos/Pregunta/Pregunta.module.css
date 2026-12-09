@@ -1,0 +1,110 @@
+/* Letrero de concurso: marco de madera, focos que corren y pregunta al centro */
+.cartel {
+  --foco: var(--girasol);
+  position: relative;
+  margin: var(--e2) var(--e1) var(--e6);
+  padding: var(--e8) var(--e4) var(--e8);
+  text-align: center;
+  background: var(--noche);
+  box-shadow:
+    inset 0 0 0 var(--p) var(--madera),
+    inset 0 0 0 calc(var(--p) * 2) var(--caramelo),
+    0 0 0 var(--p) var(--noche),
+    0 18px 36px -12px color-mix(in srgb, var(--foco) 45%, transparent);
+  animation: cartel 700ms var(--rebote) both;
+}
+
+@keyframes cartel {
+  0% {
+    transform: perspective(700px) rotateX(-70deg) translateY(-20px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* hilera de focos: corren saltando de uno en uno */
+.focos {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 12px;
+  background:
+    radial-gradient(circle, var(--foco) 0 3px, color-mix(in srgb, var(--foco) 35%, transparent) 3px 5px, transparent 5px) 0 0 / 24px 12px repeat-x,
+    radial-gradient(circle, color-mix(in srgb, var(--foco) 45%, var(--madera)) 0 3px, transparent 3px) 12px 0 / 24px 12px repeat-x;
+  animation: correr 520ms steps(1) infinite;
+}
+
+.arriba {
+  top: 12px;
+}
+
+.abajo {
+  bottom: 12px;
+  animation-direction: reverse;
+}
+
+@keyframes correr {
+  50% {
+    background-position:
+      12px 0,
+      0 0;
+  }
+}
+
+.categoria {
+  display: inline-block;
+  margin-bottom: var(--e3);
+  padding: 2px var(--e3) 4px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--noche);
+  background: var(--foco);
+  transform: rotate(-2deg);
+}
+
+.pregunta {
+  font-size: var(--t-xl);
+  line-height: 1.1;
+  color: var(--hueso);
+  text-shadow:
+    0 3px 0 var(--violeta),
+    0 0 20px color-mix(in srgb, var(--hueso) 30%, transparent);
+}
+
+@media (max-width: 400px) {
+  .pregunta {
+    font-size: var(--t-l);
+  }
+}
+
+.bien {
+  --foco: var(--hoja);
+}
+.bien .focos {
+  animation-duration: 160ms;
+}
+.bien .pregunta {
+  color: var(--girasol);
+}
+
+.mal {
+  --foco: var(--fresa);
+}
+.mal .focos {
+  animation: correr 160ms steps(1) 4, correr 520ms steps(1) 640ms infinite;
+}
+
+.respuestas {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartel,
+  .focos {
+    animation: none;
+  }
+}

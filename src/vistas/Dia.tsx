@@ -4,7 +4,7 @@ import { BotonPixel, EnlacePixel } from '../componentes/BotonPixel/BotonPixel';
 import { Confeti } from '../componentes/Confeti/Confeti';
 import { Dialogo } from '../componentes/Dialogo/Dialogo';
 import { Cargando, ErrorPixel } from '../componentes/Estados/Estados';
-import { MarcoPixel } from '../componentes/MarcoPixel/MarcoPixel';
+import { NivelSuperado } from '../componentes/NivelSuperado/NivelSuperado';
 import { TarjetaVale } from '../componentes/TarjetaVale/TarjetaVale';
 import { JUEGOS } from '../juegos/registro';
 import { tocar } from '../hooks/useSonido';
@@ -32,7 +32,12 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
   const [nuevo, setNuevo] = useState(false);
   const [jugarOtraVez, setJugarOtraVez] = useState(false);
   const [partida, setPartida] = useState(0);
+  /** sprite del premio mientras se muestra "nivel superado" */
+  const [celebrando, setCelebrando] = useState<string | null>(null);
   const fallos = useRef(0);
+  const temporizador = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(temporizador.current), []);
   const avisos = useRef({ onCompletado, onSinSesion });
   avisos.current = { onCompletado, onSinSesion };
 
@@ -62,11 +67,20 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
       return;
     }
     if (r.vale) {
-      tocar('premio');
-      setVale(r.vale);
-      setNuevo(!r.yaCompletado);
-      setJugarOtraVez(false);
-      if (!r.prueba) avisos.current.onCompletado();
+      const ganado = r.vale;
+      // Primero la pantalla de "nivel superado"; después, el vale.
+      setCelebrando(ganado.premio_sprite);
+      tocar('nivel');
+      if (!r.prueba && !r.yaCompletado) avisos.current.onCompletado();
+      window.clearTimeout(temporizador.current);
+      temporizador.current = window.setTimeout(() => {
+        tocar('premio');
+        setCelebrando(null);
+        setVale(ganado);
+        setNuevo(!r.yaCompletado);
+        setJugarOtraVez(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 2600);
     }
   }, []);
 
@@ -94,15 +108,16 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
   );
   const probarLetra = useCallback(async (l: string) => (await api.letra(n, l, modo)).posiciones, [n, modo]);
 
-  const prueba = modo === 'prueba';
+  const prueba = modo !== 'ella';
+  const demo = modo === 'demo';
   const encabezado = (
     <header className={comun.encabezado}>
       <BotonPixel variante="noche" tamano="chico" onClick={onVolver} className={comun.volver}>
-        ◀ {prueba ? 'Panel' : 'Volver'}
+        ◀ {demo ? 'Sala' : prueba ? 'Panel' : 'Volver'}
       </BotonPixel>
       <div className={comun.bloque}>
         <p className={estilos.numero}>
-          Día {n} {prueba && <span className={comun.insignia}>Vista previa</span>}
+          {demo ? 'Juego' : 'Día'} {n} {prueba && <span className={comun.insignia}>{demo ? 'Demo' : 'Vista previa'}</span>}
         </p>
         {detalle && <h1 className={estilos.titulo}>{detalle.titulo}</h1>}
       </div>
@@ -170,7 +185,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
               </BotonPixel>
             )}
             <BotonPixel variante="secundario" onClick={onVolver}>
-              {prueba ? 'Volver al panel' : 'Al calendario'}
+              {demo ? 'Volver a la sala' : prueba ? 'Volver al panel' : 'Al calendario'}
             </BotonPixel>
             <BotonPixel
               variante="noche"
@@ -186,7 +201,8 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
         </section>
       ) : (
         <section className={comun.pila}>
-          <MarcoPixel variante="papel" relleno="normal" className="aparecer">
+          {celebrando && <NivelSuperado dia={n} premio={celebrando} />}
+          <div className={estilos.juego}>
             {Juego ? (
               <Juego
                 key={partida}
@@ -198,9 +214,9 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
                 pista={pistas[pistas.length - 1]}
               />
             ) : (
-              <p>TODO: el tipo de juego “{detalle.tipo}” no existe en juegos/registro.ts</p>
+              <p className={estilos.sinJuego}>TODO: el tipo de juego “{detalle.tipo}” no existe en juegos/registro.ts</p>
             )}
-          </MarcoPixel>
+          </div>
 
           {pistas.length > 0 && (
             <div className={estilos.pistas}>

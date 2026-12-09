@@ -1,15 +1,66 @@
+/* boleto dorado con borde perforado */
+.boleto {
+  position: relative;
+  max-width: 400px;
+  margin: var(--e2) auto 0;
+  padding: var(--e3) var(--e4) var(--e3);
+  color: var(--noche);
+  background:
+    radial-gradient(circle, var(--violeta) 0 4px, transparent 4px) -6px 0 / 12px 14px repeat-y,
+    radial-gradient(circle, var(--violeta) 0 4px, transparent 4px) calc(100% + 6px) 0 / 12px 14px repeat-y,
+    var(--girasol);
+  box-shadow:
+    inset 0 4px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 18px 40px -14px var(--luz-girasol);
+  transform: rotate(-1.5deg);
+  animation: boleto 700ms var(--rebote) both;
+}
+
+@keyframes boleto {
+  0% {
+    transform: perspective(700px) rotateY(80deg) scale(0.8);
+  }
+  100% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--e2);
+  padding: 0 var(--e2);
+}
+
+.marca {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  text-transform: uppercase;
+  color: var(--fresa);
+  text-shadow:
+    0 2px 0 var(--hueso),
+    0 3px 0 var(--noche);
+}
+
+.serie {
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: var(--madera);
+}
+
 .tarjeta {
   position: relative;
-  width: min(100%, 420px);
-  aspect-ratio: 30 / 18;
-  margin: var(--p) auto var(--e3);
+  aspect-ratio: 48 / 28;
+  overflow: hidden;
   background: var(--hueso);
   box-shadow:
-    0 calc(var(--p) * -1) 0 0 var(--noche),
-    0 var(--p) 0 0 var(--noche),
-    calc(var(--p) * -1) 0 0 0 var(--noche),
-    var(--p) 0 0 0 var(--noche),
-    var(--p) calc(var(--p) * 2) 0 0 var(--noche);
+    inset 0 0 0 3px var(--madera),
+    inset 0 0 0 6px var(--crema);
+  cursor: none;
 }
 
 .premio {
@@ -25,7 +76,55 @@
   font-family: var(--titulo);
   font-weight: 700;
   font-size: var(--t-m);
-  color: var(--fresa);
+  line-height: 1.1;
+  color: var(--noche);
+}
+
+.premio p {
+  position: relative;
+}
+
+.sprite {
+  --escala: 3;
+  position: relative;
+}
+
+/* rayos de luz que giran detrás del premio */
+.rayos {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--girasol) 55%, transparent) 0 10deg,
+    transparent 10deg 30deg
+  );
+  animation: girarRayos 8s linear infinite;
+}
+
+@keyframes girarRayos {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.revelada .sprite {
+  animation: premio 900ms var(--elastico) both;
+  filter: drop-shadow(0 0 12px var(--luz-girasol));
+}
+
+@keyframes premio {
+  0% {
+    transform: scale(0.4) rotate(-20deg);
+  }
+  60% {
+    transform: scale(1.4) rotate(8deg);
+  }
+  100% {
+    transform: scale(1.15);
+  }
 }
 
 .capa {
@@ -35,16 +134,58 @@
   height: 100%;
   image-rendering: pixelated;
   touch-action: none;
-  cursor: crosshair;
 }
 
-.fuera {
-  animation: desaparecer 480ms var(--suave) forwards;
+.revelada .capa {
   pointer-events: none;
 }
 
-@keyframes desaparecer {
-  to {
-    opacity: 0;
+/* moneda que raspa */
+.moneda {
+  position: absolute;
+  z-index: 15;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  pointer-events: none;
+  background: var(--girasol);
+  box-shadow:
+    inset 4px 4px 0 0 var(--hueso),
+    inset -4px -4px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    4px 4px 0 3px color-mix(in srgb, var(--noche) 40%, transparent);
+  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+  animation: monedaRaspa 260ms var(--ola) infinite;
+}
+
+.moneda::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  width: 6px;
+  height: 12px;
+  background: var(--girasol-oscuro);
+}
+
+@keyframes monedaRaspa {
+  50% {
+    transform: rotate(-18deg) translate(-2px, 1px);
+  }
+}
+
+.letraChica {
+  margin-top: var(--e2);
+  text-align: center;
+  font-size: 12px;
+  color: var(--madera);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boleto,
+  .rayos,
+  .moneda,
+  .revelada .sprite {
+    animation: none;
   }
 }

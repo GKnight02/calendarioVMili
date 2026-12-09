@@ -1,88 +1,150 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { PropsJuego } from '../../tipos';
-import { Sprite } from '../../sprites/Sprite';
+import { dibujoAUrl } from '../../sprites/Sprite';
 import { conPixeles } from '../../sprites/paleta';
 import { spritePorNombre } from '../../sprites/dibujos';
 import { tocar } from '../../hooks/useSonido';
-import { Aviso, Enunciado, useEnvio } from '../comun';
-import comun from '../comun.module.css';
+import { Cabina, Dato } from '../Cabina/Cabina';
+import { CapaEfectos, useEfectos } from '../efectos/Efectos';
+import { Aviso, useEnvio } from '../comun';
 import estilos from './Diferencias.module.css';
 
+/** Con sprite: cambios en píxeles. Con fotos propias: imagenes [original, cambiada] y zonas en % (x, y, r). */
 type Cambio = { x: number; y: number; c: string };
-type Config = { enunciado: string; sprite: string; cambios: Cambio[] };
+type Zona = { x: number; y: number; r?: number };
+type Config = { enunciado: string; sprite?: string; cambios?: Cambio[]; imagenes?: [string, string]; zonas?: Zona[] };
 
-/** Dos dibujos casi iguales: toca las diferencias en el de la derecha. */
-export default function Diferencias({ config, enviarPuntaje }: PropsJuego<Config>) {
-  const base = spritePorNombre(config.sprite);
-  const cambiado = useMemo(() => conPixeles(base, config.cambios.map((c) => [c.x, c.y, c.c])), [base, config.cambios]);
-  const [halladas, setHalladas] = useState<number[]>([]);
-  const [fallo, setFallo] = useState<{ x: number; y: number } | null>(null);
-  const enviado = useRef(false);
-  const { aviso, enviar } = useEnvio();
+/** Dos dibujos casi iguales: toca las diferencias en cualquiera de los dos. */
+export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
+  const conFotos = Array.isArray(config.imagenes) && config.imagenes.length === 2;
+  const base = spritePorNombre(config.sprite ?? 'girasol');
   const ancho = base[0].length;
   const alto = base.length;
 
-  useEffect(() => {
-    if (halladas.length !== config.cambios.length || enviado.current) return;
-    enviado.current = true;
-    void enviar(() => enviarPuntaje(halladas.length));
-  }, [halladas, config.cambios.length, enviar, enviarPuntaje]);
+  // Todas las diferencias en %, para tratar fotos y sprites igual.
+  const zonas: Required<Zona>[] = useMemo(() => {
+    if (conFotos) return (config.zonas ?? []).map((z) => ({ x: z.x, y: z.y, r: z.r ?? 8 }));
+    return (config.cambios ?? []).map((c) => ({
+      x: ((c.x + 0.5) / ancho) * 100,
+      y: ((c.y + 0.5) / alto) * 100,
+      r: (1.6 / ancho) * 100,
+    }));
+  }, [conFotos, config.zonas, config.cambios, ancho, alto]);
 
-  function tocarDibujo(e: MouseEvent<HTMLDivElement>) {
+  const [original, cambiada] = useMemo(() => {
+    if (conFotos) return config.imagenes as [string, string];
+    const otro = conPixeles(base, (config.cambios ?? []).map((c) => [c.x, c.y, c.c]));
+    return [dibujoAUrl(base, 'E'), dibujoAUrl(otro, 'E')];
+  }, [conFotos, config.imagenes, config.cambios, base]);
+
+  const [halladas, setHalladas] = useState<number[]>([]);
+  const [fallos, setFallos] = useState<{ id: number; x: number; y: number; lado: number }[]>([]);
+  const [lupa, setLupa] = useState<{ x: number; y: number; lado: number } | null>(null);
+  const enviado = useRef(false);
+  const mesa = useRef<HTMLDivElement>(null);
+  const idFallo = useRef(0);
+  const { aviso, enviar } = useEnvio();
+  const { efectos, lanzar } = useEfectos();
+  const total = zonas.length;
+
+  useEffect(() => {
+    if (halladas.length !== total || total === 0 || enviado.current) return;
+    enviado.current = true;
+    tocar('nivel');
+    const t = window.setTimeout(() => void enviar(() => enviarPuntaje(halladas.length)), 1000);
+    return () => window.clearTimeout(t);
+  }, [halladas, total, enviar, enviarPuntaje]);
+
+  function tocarFoto(e: PointerEvent<HTMLDivElement>, lado: number) {
     const r = e.currentTarget.getBoundingClientRect();
-    const x = Math.floor(((e.clientX - r.left) / r.width) * ancho);
-    const y = Math.floor(((e.clientY - r.top) / r.height) * alto);
-    const i = config.cambios.findIndex((c, j) => !halladas.includes(j) && Math.abs(c.x - x) <= 1 && Math.abs(c.y - y) <= 1);
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    const holgura = conFotos ? 1.3 : 1.25;
+    const i = zonas.findIndex((z, j) => !halladas.includes(j) && Math.hypot(z.x - x, z.y - y) <= z.r * holgura + 4);
+    const m = mesa.current?.getBoundingClientRect();
     if (i >= 0) {
-      tocar('moneda');
+      tocar(halladas.length + 1 === total ? 'combo' : 'moneda');
       setHalladas((h) => [...h, i]);
+      if (m) lanzar(e.clientX - m.left, e.clientY - m.top, { texto: '¡Ahí!', cantidad: 12 });
     } else {
       tocar('error');
-      setFallo({ x, y });
-      window.setTimeout(() => setFallo(null), 400);
+      const id = idFallo.current++;
+      setFallos((f) => [...f, { id, x, y, lado }]);
+      window.setTimeout(() => setFallos((f) => f.filter((z) => z.id !== id)), 700);
     }
   }
 
-  const marcas = (
-    <>
-      {halladas.map((i) => {
-        const c = config.cambios[i];
-        return (
-          <span
-            key={i}
-            className={estilos.marca}
-            style={{ left: `${((c.x - 1) / ancho) * 100}%`, top: `${((c.y - 1) / alto) * 100}%`, width: `${(3 / ancho) * 100}%`, height: `${(3 / alto) * 100}%` }}
-          />
-        );
-      })}
-    </>
-  );
-
-  return (
-    <div>
-      <Enunciado>{config.enunciado}</Enunciado>
-      <p className={comun.marcador}>
-        <span>
-          Encontradas {halladas.length}/{config.cambios.length}
-        </span>
-      </p>
-      <div className={estilos.pares}>
-        <div className={estilos.cuadro}>
-          <Sprite dibujo={base} className={estilos.dibujo} titulo="Dibujo original" />
-          {marcas}
-        </div>
-        <div className={`${estilos.cuadro} ${estilos.tocable}`} onClick={tocarDibujo}>
-          <Sprite dibujo={cambiado} className={estilos.dibujo} titulo="Dibujo con diferencias" />
-          {marcas}
-          {fallo && (
+  function foto(url: string, lado: number, titulo: string) {
+    return (
+      <figure className={`${estilos.polaroid} ${lado ? estilos.derecha : ''}`}>
+        <div
+          className={estilos.foto}
+          onPointerUp={(e) => tocarFoto(e, lado)}
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return;
+            const r = e.currentTarget.getBoundingClientRect();
+            setLupa({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, lado });
+          }}
+          onPointerLeave={() => setLupa(null)}
+          role="img"
+          aria-label={titulo}
+        >
+          <img src={url} alt="" draggable={false} />
+          {halladas.map((i) => (
             <span
-              className={estilos.fallo}
-              style={{ left: `${(fallo.x / ancho) * 100}%`, top: `${(fallo.y / alto) * 100}%`, width: `${100 / ancho}%`, height: `${100 / alto}%` }}
+              key={i}
+              className={estilos.aro}
+              style={{ left: `${zonas[i].x}%`, top: `${zonas[i].y}%`, '--r': `${zonas[i].r * 2.4}%` } as CSSProperties}
+            />
+          ))}
+          {fallos
+            .filter((f) => f.lado === lado)
+            .map((f) => (
+              <span key={f.id} className={estilos.equis} style={{ left: `${f.x}%`, top: `${f.y}%` }} />
+            ))}
+          {lupa?.lado === lado && (
+            <span
+              className={estilos.lupa}
+              style={{
+                left: `${lupa.x}%`,
+                top: `${lupa.y}%`,
+                backgroundImage: `url(${url})`,
+                backgroundPosition: `${lupa.x}% ${lupa.y}%`,
+              }}
+              aria-hidden="true"
             />
           )}
         </div>
+        <figcaption>{lado ? 'B' : 'A'}</figcaption>
+      </figure>
+    );
+  }
+
+  return (
+    <Cabina
+      tema="detective"
+      nombre="Diferencias"
+      icono={config.sprite ?? 'tulipan'}
+      dia={dia}
+      como="Las dos fotos parecen iguales, pero no lo son. Toca cada diferencia en cualquiera de las dos."
+      enunciado={config.enunciado}
+      hud={
+        <>
+          <Dato etiqueta="Encontradas" valor={`${halladas.length}/${total}`} />
+          <span className={estilos.ranuras} aria-hidden="true">
+            {zonas.map((_, i) => (
+              <span key={i} className={i < halladas.length ? estilos.llena : ''} />
+            ))}
+          </span>
+        </>
+      }
+    >
+      <div ref={mesa} className={estilos.mesa}>
+        {foto(original, 0, 'Foto original')}
+        {foto(cambiada, 1, 'Foto con diferencias')}
+        <CapaEfectos efectos={efectos} />
       </div>
       <Aviso texto={aviso} />
-    </div>
+    </Cabina>
   );
 }

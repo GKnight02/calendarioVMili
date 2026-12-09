@@ -10,6 +10,7 @@ import { Calendario } from './vistas/Calendario';
 import { Dia } from './vistas/Dia';
 import { Entrada } from './vistas/Entrada';
 import { Muestrario } from './vistas/Muestrario';
+import { Sala } from './vistas/Sala';
 import { Vales } from './vistas/Vales';
 
 /** Sin librería de rutas: la vista es un estado, sincronizado con la URL para el botón "atrás". */
@@ -18,6 +19,8 @@ function rutaAVista(ruta: string): Vista {
   if (prueba) return { v: 'dia', n: Number(prueba[1]), prueba: true };
   if (/^\/admin\/?$/.test(ruta)) return { v: 'admin' };
   if (/^\/muestrario\/?$/.test(ruta)) return { v: 'muestrario' };
+  const sala = ruta.match(/^\/sala(?:\/(\d+))?\/?$/);
+  if (sala) return { v: 'sala', n: sala[1] ? Number(sala[1]) : undefined };
   if (/^\/vales\/?$/.test(ruta)) return { v: 'vales' };
   const dia = ruta.match(/^\/dia\/(\d+)\/?$/);
   if (dia) return { v: 'dia', n: Number(dia[1]) };
@@ -34,12 +37,15 @@ function vistaARuta(v: Vista): string {
       return '/admin';
     case 'muestrario':
       return '/muestrario';
+    case 'sala':
+      return v.n ? `/sala/${v.n}` : '/sala';
     default:
       return '/';
   }
 }
 
-const sinSesionNecesaria = (v: Vista) => v.v === 'admin' || v.v === 'muestrario' || (v.v === 'dia' && v.prueba);
+const sinSesionNecesaria = (v: Vista) =>
+  v.v === 'admin' || v.v === 'muestrario' || v.v === 'sala' || (v.v === 'dia' && v.prueba);
 
 export function App() {
   const [vista, setVista] = useState<Vista>(() => rutaAVista(window.location.pathname));
@@ -65,6 +71,19 @@ export function App() {
   let contenido;
   if (vista.v === 'muestrario') {
     contenido = <Muestrario />;
+  } else if (vista.v === 'sala' && vista.n) {
+    contenido = (
+      <Dia
+        n={vista.n}
+        modo="demo"
+        onVolver={() => ir({ v: 'sala' })}
+        onVales={() => ir({ v: 'sala' })}
+        onCompletado={() => {}}
+        onSinSesion={() => ir({ v: 'sala' })}
+      />
+    );
+  } else if (vista.v === 'sala') {
+    contenido = <Sala onJugar={(n) => ir({ v: 'sala', n })} />;
   } else if (vista.v === 'admin') {
     contenido = <Admin onProbar={(n) => ir({ v: 'dia', n, prueba: true })} onSalir={alCalendario} />;
   } else if (vista.v === 'dia' && vista.prueba) {

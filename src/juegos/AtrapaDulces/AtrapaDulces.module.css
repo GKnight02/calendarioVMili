@@ -1,32 +1,98 @@
 .marco {
   position: relative;
   max-width: 400px;
-  margin: 0 auto var(--e3);
-  padding: var(--p);
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lienzo {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: none;
+  box-shadow:
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
 }
 
 .capa {
   position: absolute;
-  inset: var(--p);
+  inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--e4);
+  gap: var(--e3);
   padding: var(--e4);
   text-align: center;
-  color: var(--hueso);
-  background: var(--azul-noche);
+  pointer-events: none;
+}
+
+.velo {
+  pointer-events: auto;
+  background: var(--velo-fuerte);
+  animation: aparecer 400ms var(--suave);
+}
+
+.cuenta {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: 88px;
+  line-height: 1;
+  color: var(--girasol);
+  text-shadow:
+    0 5px 0 var(--girasol-oscuro),
+    0 10px 0 var(--noche),
+    0 0 40px var(--luz-girasol);
+  animation: cuenta 650ms var(--rebote) both;
+}
+
+@keyframes cuenta {
+  0% {
+    transform: scale(2.4) rotate(-12deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.tituloFin {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  color: var(--girasol);
+  text-shadow: 0 4px 0 var(--noche);
+  animation: brotar 600ms var(--rebote) both;
 }
 
 .resultado {
-  font-family: var(--titulo);
-  font-weight: 700;
   font-size: var(--t-l);
+  color: var(--hueso);
+}
+
+.resultado b {
+  font-size: var(--t-xxl);
   color: var(--girasol);
 }
 
-.instruccion {
-  font-size: var(--t-s);
-  color: var(--azul-claro);
+@media (prefers-reduced-motion: reduce) {
+  .cuenta {
+    animation: none;
+  }
 }

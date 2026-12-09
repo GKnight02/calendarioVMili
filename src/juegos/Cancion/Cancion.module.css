@@ -1,49 +1,318 @@
-.reproductor {
+.deck {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--e4);
-  padding: var(--e4);
-  margin: 0 var(--p) var(--e6);
-  background: var(--azul-noche);
+  margin-bottom: var(--e6);
+}
+
+/* ===== casete ===== */
+.casete {
+  position: relative;
+  width: min(300px, 100%);
+  padding: 12px 14px 16px;
+  background: var(--azul);
+  box-shadow:
+    inset 0 4px 0 0 var(--azul-claro),
+    inset 0 -6px 0 0 var(--azul-noche),
+    0 0 0 var(--p) var(--noche),
+    8px 10px 0 var(--p) color-mix(in srgb, var(--noche) 45%, transparent);
+  animation: meterCasete 700ms var(--rebote) both;
+}
+
+@keyframes meterCasete {
+  0% {
+    transform: translateY(-40px) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+.sonando .casete {
+  animation: vibrar 180ms var(--ola) infinite;
+}
+
+@keyframes vibrar {
+  50% {
+    transform: translateY(1px);
+  }
+}
+
+.acerto .casete {
+  box-shadow:
+    inset 0 4px 0 0 var(--azul-claro),
+    inset 0 -6px 0 0 var(--azul-noche),
+    0 0 0 var(--p) var(--noche),
+    0 0 34px var(--luz-girasol);
+}
+
+.etiqueta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: 6px 8px 22px;
+  background: var(--crema);
+  box-shadow: inset 0 -4px 0 0 var(--fresa);
+}
+
+.lado {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-family: var(--titulo);
+  font-weight: 700;
   color: var(--hueso);
-  box-shadow: 0 0 0 var(--p) var(--noche);
+  background: var(--fresa);
 }
 
-.baila {
-  animation: flotar 1000ms var(--ola) infinite;
+.titulo {
+  flex: 1;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--madera);
+  transform: rotate(-2deg);
 }
 
-.ecualizador {
+.rayas {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 2px;
+  background: var(--caramelo);
+  box-shadow: 0 -5px 0 var(--caramelo);
+  opacity: 0.6;
+}
+
+/* ventana con los dos carretes */
+.ventana {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  margin: -14px 26px 0;
+  padding: 0 10px;
+  background: var(--noche);
+  box-shadow: 0 0 0 3px var(--azul-noche);
+}
+
+.carrete {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(46px * var(--t));
+  height: calc(46px * var(--t));
+  min-width: 24px;
+  min-height: 24px;
+  background: var(--madera);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--madera) 60%, var(--noche));
+  transition:
+    width 300ms var(--suave),
+    height 300ms var(--suave);
+}
+
+/* eje dentado que gira */
+.eje {
+  width: 18px;
+  height: 18px;
+  background: var(--hueso);
+  box-shadow: inset 0 0 0 5px var(--crema);
+  clip-path: polygon(40% 0, 60% 0, 60% 35%, 100% 40%, 100% 60%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0 60%, 0 40%, 40% 35%);
+}
+
+.sonando .eje {
+  animation: girarEje 900ms linear infinite;
+}
+
+@keyframes girarEje {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.cinta {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 6px;
+  height: 3px;
+  background: var(--madera);
+}
+
+.tornillos {
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--azul-noche) 0 0) 0 0 / 4px 4px no-repeat,
+    linear-gradient(var(--azul-noche) 0 0) 100% 0 / 4px 4px no-repeat,
+    linear-gradient(var(--azul-noche) 0 0) 0 100% / 4px 4px no-repeat,
+    linear-gradient(var(--azul-noche) 0 0) 100% 100% / 4px 4px no-repeat;
+}
+
+/* ===== vúmetro de LEDs ===== */
+.vumetro {
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  height: 40px;
+  height: 44px;
 }
 
-.ecualizador > span {
-  width: 8px;
+.vumetro span {
+  width: 10px;
   height: 8px;
-  background: var(--girasol);
+  background:
+    linear-gradient(0deg, var(--hoja) 0 16px, var(--girasol) 16px 28px, var(--fresa) 28px) 0 100% / 100% 44px no-repeat;
+  box-shadow: inset 0 0 0 1px var(--noche);
 }
 
-.sonando > span {
-  animation: barra 500ms var(--ola) infinite alternate;
+.sonando .vumetro span {
+  animation: vu 420ms var(--ola) var(--d) infinite alternate;
 }
 
-@keyframes barra {
-  from {
+@keyframes vu {
+  0% {
     height: 8px;
   }
-  to {
-    height: 40px;
+  50% {
+    height: 30px;
+  }
+  100% {
+    height: 44px;
+  }
+}
+
+/* ===== teclas de casetera ===== */
+.teclas {
+  display: flex;
+  gap: var(--e2);
+}
+
+.tecla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-width: 52px;
+  height: 52px;
+  padding: 0 var(--e4);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -8px 0 0 var(--caramelo),
+    0 0 0 3px var(--noche);
+  transition:
+    transform 80ms var(--suave),
+    box-shadow 80ms var(--suave);
+}
+
+.play {
+  background: var(--girasol);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -8px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 20px var(--luz-girasol);
+}
+
+.tecla:active,
+.hundida {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 -2px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche);
+}
+
+.iconoPlay {
+  width: 0;
+  height: 0;
+  border-left: 12px solid var(--noche);
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+.iconoPausa {
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(90deg, var(--noche) 0 4px, transparent 4px 8px, var(--noche) 8px);
+}
+
+.iconoRebobinar {
+  width: 0;
+  height: 0;
+  border-right: 10px solid var(--noche);
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  box-shadow: -4px 0 0 0 var(--noche);
+}
+
+.progreso {
+  width: min(300px, 100%);
+  height: 8px;
+  background: var(--noche);
+  box-shadow: 0 0 0 2px var(--azul);
+}
+
+.progreso span {
+  display: block;
+  height: 100%;
+  background: var(--girasol);
+  transition: width 250ms linear;
+}
+
+/* notas que salen flotando del casete */
+.notas {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+
+.notaVuela {
+  --escala: 2;
+  position: absolute;
+  left: calc(20% + var(--i) * 18%);
+  top: 30%;
+  animation: notaVuela 2.2s var(--suave) calc(var(--i) * 0.55s) infinite;
+}
+
+@keyframes notaVuela {
+  0% {
+    transform: translate(0, 0) scale(0);
+  }
+  20% {
+    transform: translate(-6px, -20px) scale(1) rotate(-10deg);
+  }
+  60% {
+    transform: translate(8px, -60px) scale(1) rotate(10deg);
+  }
+  100% {
+    transform: translate(-4px, -100px) scale(0);
   }
 }
 
 .todo {
+  max-width: 34ch;
+  text-align: center;
   font-size: var(--t-s);
-  color: var(--noche);
-  background: var(--girasol);
-  padding: var(--e1) var(--e2);
+  color: var(--fresa);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casete,
+  .sonando .casete,
+  .sonando .eje,
+  .sonando .vumetro span,
+  .notaVuela {
+    animation: none;
+  }
 }

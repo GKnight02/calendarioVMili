@@ -1,137 +1,340 @@
+.extremo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  margin: 0 0 var(--e2);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--tinta-suave);
+}
+
+.extremoAbajo {
+  margin: var(--e2) 0 0;
+}
+
+.iconoExtremo {
+  --escala: 1;
+}
+
 .lista {
-  list-style: none;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--e3);
-  margin-bottom: var(--e6);
+  list-style: none;
   padding: var(--p);
+  touch-action: none;
 }
 
 .item {
+  position: relative;
   display: flex;
   align-items: stretch;
-  gap: var(--e2);
-  background: var(--hueso);
-  box-shadow:
-    0 calc(var(--p) * -1) 0 0 var(--noche),
-    0 var(--p) 0 0 var(--noche),
-    calc(var(--p) * -1) 0 0 0 var(--noche),
-    var(--p) 0 0 0 var(--noche);
+  gap: var(--e3);
+  transition: transform 300ms var(--rebote);
+  /* backwards: al terminar no pisa el transform del arrastre */
+  animation: brotar 520ms var(--rebote) calc(var(--i) * 70ms) backwards;
 }
 
 .arrastrando {
-  background: var(--girasol);
-  transform: translate(-2px, -2px);
-  box-shadow:
-    0 calc(var(--p) * -1) 0 0 var(--noche),
-    0 var(--p) 0 0 var(--noche),
-    calc(var(--p) * -1) 0 0 0 var(--noche),
-    var(--p) 0 0 0 var(--noche),
-    var(--p) var(--p) 0 var(--p) var(--noche);
-  position: relative;
-  z-index: 1;
+  z-index: 5;
+  transition: none;
 }
 
-.asa {
+/* ===== tarjeta ===== */
+.tarjeta {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   gap: var(--e3);
-  padding: var(--e2) var(--e3);
-  min-height: 52px;
+  min-height: 56px;
+  padding: var(--e2) var(--e3) calc(var(--e2) + 4px);
+  color: var(--noche);
+  background: var(--crema);
   cursor: grab;
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--caramelo),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
+  transition: box-shadow var(--rapido) var(--suave);
 }
 
-.arrastrando .asa {
+.arrastrando .tarjeta {
   cursor: grabbing;
+  background: var(--hueso);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--girasol-oscuro),
+    0 calc(var(--p) * -1) 0 0 var(--girasol),
+    0 var(--p) 0 0 var(--girasol),
+    calc(var(--p) * -1) 0 0 0 var(--girasol),
+    var(--p) 0 0 0 var(--girasol),
+    10px 16px 0 0 color-mix(in srgb, var(--noche) 55%, transparent),
+    0 0 24px var(--luz-girasol);
 }
 
-.numero {
-  font-family: var(--titulo);
-  font-weight: 700;
-  font-size: var(--t-s);
-  min-width: 2ch;
-  color: var(--fresa);
-}
-
-.sprite {
-  --escala: 2;
+@media (hover: hover) {
+  .item:not(.arrastrando) .tarjeta:hover {
+    background: var(--hueso);
+  }
 }
 
 .texto {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--titulo);
+  font-weight: 700;
   font-size: var(--t-m);
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .texto small {
-  display: block;
+  font-family: var(--texto);
+  font-weight: 400;
   font-size: var(--t-xs);
   color: var(--madera);
 }
 
-/* tres rayitas de agarre */
-.agarre {
-  width: 16px;
-  height: 14px;
-  background:
-    linear-gradient(var(--caramelo), var(--caramelo)) 0 0 / 16px 2px no-repeat,
-    linear-gradient(var(--caramelo), var(--caramelo)) 0 6px / 16px 2px no-repeat,
-    linear-gradient(var(--caramelo), var(--caramelo)) 0 12px / 16px 2px no-repeat;
+.sprite {
+  --escala: 2;
+  flex-shrink: 0;
 }
 
+/* tres rayitas para agarrar */
+.agarre {
+  width: 16px;
+  height: 4px;
+  margin-right: 2px;
+  background: var(--caramelo);
+  box-shadow:
+    0 -7px 0 var(--caramelo),
+    0 7px 0 var(--caramelo);
+}
+
+/* ===== podio: medallas ===== */
+.puesto {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+}
+
+.medalla {
+  --m: var(--azul);
+  --m-luz: var(--azul-claro);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--hueso);
+  background: var(--m);
+  box-shadow:
+    inset 3px 3px 0 0 var(--m-luz),
+    inset -3px -3px 0 0 color-mix(in srgb, var(--m) 60%, var(--noche)),
+    0 0 0 3px var(--noche);
+  transition: transform var(--medio) var(--elastico);
+}
+
+.oro .medalla {
+  --m: var(--girasol);
+  --m-luz: var(--hueso);
+  color: var(--noche);
+  filter: drop-shadow(0 0 10px var(--luz-girasol));
+}
+
+.plata .medalla {
+  --m: var(--azul-claro);
+  --m-luz: var(--hueso);
+  color: var(--noche);
+}
+
+.bronce .medalla {
+  --m: var(--caramelo);
+  --m-luz: var(--crema);
+}
+
+/* cinta de la medalla */
+.oro .medalla::before,
+.plata .medalla::before,
+.bronce .medalla::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  top: -12px;
+  width: 12px;
+  height: 10px;
+  background: var(--fresa);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.medalla {
+  position: relative;
+}
+
+.arrastrando .medalla {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+/* ===== cronología: camino con banderas ===== */
+.cronologia .puesto {
+  position: relative;
+}
+
+/* tramo de camino punteado que une cada bandera con la siguiente */
+.cronologia .item:not(:last-child) .puesto::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 40px;
+  bottom: calc(var(--e3) * -1 - 4px);
+  width: 4px;
+  background: repeating-linear-gradient(var(--girasol) 0 6px, transparent 6px 12px);
+}
+
+.bandera {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  margin-top: 6px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -3px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche);
+  clip-path: polygon(0 0, 100% 0, 82% 50%, 100% 100%, 0 100%);
+  animation: ondear 2.4s var(--ola) calc(var(--i) * -0.4s) infinite;
+  transform-origin: left center;
+}
+
+@keyframes ondear {
+  50% {
+    transform: skewY(-6deg) scaleX(0.94);
+  }
+}
+
+.cronologia .puesto {
+  align-items: start;
+}
+
+.cronologia .tarjeta {
+  background: var(--hueso);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--crema),
+    inset 6px 0 0 0 var(--fresa),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
+  transform: rotate(calc((var(--i) - 1.5) * 0.4deg));
+}
+
+/* ===== flechas ===== */
 .flechas {
   display: flex;
   flex-direction: column;
-  border-left: 2px solid var(--crema);
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .flechas button {
+  position: relative;
   flex: 1;
-  width: 40px;
-  font-size: 14px;
-  color: var(--madera);
+  width: 36px;
+  min-height: 24px;
+  background: color-mix(in srgb, var(--noche) 55%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+  transition: transform var(--rapido) var(--rebote);
 }
 
-.flechas button:disabled {
-  color: var(--crema);
+.flechas button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  background: var(--tinta);
+}
+
+.subir::before {
+  box-shadow:
+    -4px 4px 0 var(--tinta),
+    4px 4px 0 var(--tinta),
+    -8px 8px 0 var(--tinta),
+    8px 8px 0 var(--tinta);
+  transform: translateY(-4px);
+}
+
+.bajar::before {
+  box-shadow:
+    -4px -4px 0 var(--tinta),
+    4px -4px 0 var(--tinta),
+    -8px -8px 0 var(--tinta),
+    8px -8px 0 var(--tinta);
+  transform: translateY(4px);
 }
 
 .flechas button:active:not(:disabled) {
-  background: var(--crema);
+  transform: scale(0.9);
 }
 
-/* Cronología: una línea de tiempo a la izquierda */
-.cronologia {
-  position: relative;
-  padding-left: var(--e6);
+.flechas button:disabled {
+  opacity: 0.35;
 }
 
-.cronologia::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: var(--e2);
-  bottom: var(--e2);
-  width: var(--p);
-  background: var(--caramelo);
+/* ===== resuelto: las tarjetas se encienden en cadena ===== */
+.resuelto .tarjeta {
+  animation: encenderTarjeta 600ms var(--rebote) calc(var(--i) * 110ms) both;
 }
 
-.cronologia .item {
-  position: relative;
+@keyframes encenderTarjeta {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-8px) scale(1.03);
+    background: var(--girasol);
+  }
+  100% {
+    transform: none;
+    background: var(--girasol);
+  }
 }
 
-.cronologia .item::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--e6) * -1 + 2px);
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  background: var(--girasol);
-  box-shadow: 0 0 0 2px var(--noche);
+.accion {
+  margin-top: var(--e5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .bandera,
+  .resuelto .tarjeta {
+    animation: none;
+  }
+  .item {
+    transition: none;
+  }
 }

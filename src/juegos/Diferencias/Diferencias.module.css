@@ -1,38 +1,178 @@
-.pares {
+.mesa {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--e4);
   max-width: 560px;
-  margin: 0 auto var(--e3);
+  margin: 0 auto;
+  padding: var(--e2) 0 var(--e3);
 }
 
-.cuadro {
+.polaroid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 4px;
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    6px 8px 0 3px color-mix(in srgb, var(--noche) 45%, transparent);
+  transform: rotate(-2deg);
+  animation: dejarFoto 600ms var(--rebote) backwards;
+}
+
+.derecha {
+  transform: rotate(2deg);
+  animation-delay: 150ms;
+}
+
+@keyframes dejarFoto {
+  0% {
+    transform: translateY(-40px) rotate(-14deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.polaroid figcaption {
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--madera);
+}
+
+.foto {
   position: relative;
-  background: var(--azul-claro);
-  box-shadow: 0 0 0 var(--p) var(--noche);
-  margin: var(--p);
-}
-
-.dibujo {
-  width: 100% !important;
-  height: auto !important;
   aspect-ratio: 1;
-}
-
-.tocable {
+  overflow: hidden;
   cursor: crosshair;
+  background: var(--crema);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.marca {
-  position: absolute;
-  box-shadow: 0 0 0 3px var(--fresa);
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
   pointer-events: none;
-  animation: aparecer 480ms var(--suave);
 }
 
-.fallo {
+/* aro de detective que se dibuja al encontrar */
+.aro {
   position: absolute;
+  width: max(var(--r), 18px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 -3px 0 0 var(--fresa),
+    0 3px 0 0 var(--fresa),
+    -3px 0 0 0 var(--fresa),
+    3px 0 0 0 var(--fresa),
+    0 0 0 6px color-mix(in srgb, var(--fresa) 25%, transparent);
+  animation: aro 520ms var(--elastico) both;
+}
+
+@keyframes aro {
+  0% {
+    transform: translate(-50%, -50%) scale(2.4) rotate(45deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(0);
+  }
+}
+
+/* X de "aquí no" */
+.equis {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  pointer-events: none;
+  background: var(--fresa);
+  box-shadow:
+    -4px -4px 0 var(--fresa),
+    4px -4px 0 var(--fresa),
+    -4px 4px 0 var(--fresa),
+    4px 4px 0 var(--fresa),
+    -8px -8px 0 var(--fresa),
+    8px -8px 0 var(--fresa),
+    -8px 8px 0 var(--fresa),
+    8px 8px 0 var(--fresa);
+  animation: equis 700ms var(--rebote) forwards;
+}
+
+@keyframes equis {
+  0% {
+    transform: scale(0);
+  }
+  25%,
+  75% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+/* lupa: agranda lo que hay debajo del cursor */
+.lupa {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  pointer-events: none;
+  background-size: 320% 320%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  box-shadow:
+    0 0 0 4px var(--madera),
+    0 0 0 6px var(--noche),
+    inset 4px 4px 0 0 color-mix(in srgb, var(--hueso) 35%, transparent);
+}
+
+.lupa::after {
+  content: '';
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 14px;
+  height: 14px;
+  background: var(--madera);
+  box-shadow: 0 0 0 2px var(--noche);
+  transform: rotate(45deg);
+}
+
+.ranuras {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ranuras span {
+  width: 12px;
+  height: 12px;
   background: var(--noche);
-  opacity: 0.6;
-  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--azul);
+}
+
+.ranuras .llena {
+  background: var(--fresa);
+  box-shadow: inset 0 0 0 2px var(--hueso);
+  animation: saltoValor 360ms var(--rebote);
+}
+
+@keyframes saltoValor {
+  0% {
+    transform: scale(1.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polaroid,
+  .aro {
+    animation: none;
+  }
 }

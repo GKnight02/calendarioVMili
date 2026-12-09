@@ -1,73 +1,222 @@
-.grilla {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--e2);
-  width: min(100%, 420px);
-  margin: 0 auto var(--e4);
-  padding: var(--e2);
+.zona {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+  padding-top: var(--e4);
+}
+
+.puesto {
+  --lado: min(300px, 74vw);
+  position: relative;
+  width: var(--lado);
+  height: var(--lado);
+}
+
+/* pata de madera de la rueda */
+.puesto::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 14px);
+  bottom: -26px;
+  width: 28px;
+  height: 60px;
   background: var(--madera);
   box-shadow:
-    inset 0 var(--p) 0 0 var(--caramelo),
-    0 0 0 var(--p) var(--noche);
+    inset 4px 0 0 0 var(--caramelo),
+    0 0 0 3px var(--noche),
+    -26px 26px 0 -6px var(--madera),
+    26px 26px 0 -6px var(--madera);
 }
 
-.casilla {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  padding: var(--e1);
-  text-align: center;
+.rueda {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(6px 8px 0 color-mix(in srgb, var(--noche) 60%, transparent));
+  will-change: transform;
+}
+
+.lienzo {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* texto de cada gajo, leído desde el centro hacia afuera */
+.etiqueta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  padding-left: 14%;
+  margin-top: -0.6em;
   font-family: var(--titulo);
   font-weight: 700;
-  font-size: clamp(14px, 4vw, 20px);
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-  color: var(--crema);
-  background: var(--azul-noche);
-  box-shadow: inset 0 calc(var(--p) * -1) 0 0 var(--noche);
-}
-
-.encendida {
-  color: var(--noche);
-  background: var(--girasol);
-  box-shadow: inset 0 calc(var(--p) * -1) 0 0 var(--girasol-oscuro);
+  line-height: 1.2;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+  pointer-events: none;
 }
 
 .ganadora {
-  animation: ganadora 700ms var(--ola) infinite;
+  animation: ganadora 500ms steps(1) infinite;
 }
 
 @keyframes ganadora {
   50% {
-    background: var(--hueso);
+    color: var(--girasol);
   }
 }
 
+/* focos fijos alrededor de la rueda */
+.focos {
+  position: absolute;
+  inset: -14px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.focos span {
+  position: absolute;
+  left: calc(50% - 4px);
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: var(--crema);
+  box-shadow: 0 0 0 2px var(--noche);
+  transform: rotate(var(--a)) translateY(calc(var(--lado) / -2 - 6px));
+}
+
+.focos span:nth-child(odd) {
+  animation: foco 900ms steps(1) infinite;
+}
+.focos span:nth-child(even) {
+  animation: foco 900ms steps(1) 450ms infinite;
+}
+
+@keyframes foco {
+  0% {
+    background: var(--girasol);
+    box-shadow:
+      0 0 0 2px var(--noche),
+      0 0 10px 2px var(--luz-girasol);
+  }
+  50% {
+    background: var(--crema);
+    box-shadow: 0 0 0 2px var(--noche);
+  }
+}
+
+.girando .focos span {
+  animation-duration: 240ms;
+}
+.girando .focos span:nth-child(even) {
+  animation-delay: 120ms;
+}
+
+.lista .focos span {
+  animation: focoFin 300ms steps(1) infinite;
+}
+
+@keyframes focoFin {
+  0% {
+    background: var(--fresa);
+  }
+  50% {
+    background: var(--girasol);
+  }
+}
+
+/* puntero arriba: golpea con cada gajo */
+.puntero {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% - 12px);
+  top: -22px;
+  width: 24px;
+  height: 30px;
+  background: var(--fresa);
+  box-shadow: inset -4px 0 0 0 var(--madera);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 50%);
+  transform-origin: 50% 0;
+}
+
+.golpe {
+  animation: golpe 140ms var(--suave);
+}
+
+@keyframes golpe {
+  40% {
+    transform: rotate(-22deg);
+  }
+}
+
+/* botón del centro */
 .centro {
-  aspect-ratio: 1;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  width: 23%;
+  height: 23%;
   font-family: var(--titulo);
   font-weight: 700;
   font-size: var(--t-m);
-  color: var(--hueso);
-  background: var(--fresa);
+  color: var(--noche);
+  background: var(--girasol);
   box-shadow:
-    inset 0 var(--p) 0 0 var(--crema),
-    inset 0 calc(var(--p) * -1) 0 0 var(--madera);
+    inset 0 4px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--girasol-oscuro),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    0 0 24px var(--luz-girasol);
+  transform: translate(-50%, -50%);
+  transition: transform var(--medio) var(--rebote);
+  animation: latirCentro 1.4s var(--ola) infinite;
 }
 
-.centro:active:not(:disabled) {
-  transform: translateY(2px);
+@keyframes latirCentro {
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
 }
 
 .centro:disabled {
-  background: var(--caramelo);
+  animation: none;
+  cursor: default;
+}
+
+.centro:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.92);
 }
 
 .resultado {
-  min-height: 1.3em;
-  text-align: center;
+  min-height: 1.6em;
+  margin-top: var(--e6);
   font-family: var(--titulo);
   font-weight: 700;
   font-size: var(--t-l);
-  color: var(--fresa);
+  text-align: center;
+  color: var(--hueso);
+  text-shadow: 0 3px 0 var(--noche);
+}
+
+.resultado b {
+  display: inline-block;
+  color: var(--girasol);
+  animation: brotar 600ms var(--rebote) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focos span,
+  .centro,
+  .golpe,
+  .ganadora {
+    animation: none;
+  }
 }

@@ -1,0 +1,75 @@
+.capa {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.efecto {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Las chispas salen disparadas y se encogen: nunca se funden en gris. */
+.chispa {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  animation: chispa 640ms var(--suave) forwards;
+}
+
+@keyframes chispa {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(1.2);
+  }
+  70% {
+    transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1);
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(calc(var(--d) * -1.15)) scale(0);
+  }
+}
+
+.texto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  white-space: nowrap;
+  text-shadow:
+    2px 0 0 var(--noche),
+    -2px 0 0 var(--noche),
+    0 2px 0 var(--noche),
+    0 -2px 0 var(--noche),
+    0 4px 0 var(--noche);
+  animation: subir 900ms var(--rebote) forwards;
+}
+
+@keyframes subir {
+  0% {
+    transform: translate(-50%, -20%) scale(0.4);
+  }
+  30% {
+    transform: translate(-50%, -110%) scale(1.25);
+  }
+  80% {
+    transform: translate(-50%, -150%) scale(1);
+  }
+  100% {
+    transform: translate(-50%, -170%) scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chispa {
+    display: none;
+  }
+  .texto {
+    animation: none;
+    transform: translate(-50%, -120%);
+  }
+}

@@ -26,20 +26,31 @@ async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   return datos as T;
 }
 
-/** 'ella' juega de verdad; 'prueba' es la previsualización del admin (no guarda nada). */
-export type Modo = 'ella' | 'prueba';
+/**
+ * 'ella' juega de verdad; 'prueba' es la previsualización del admin (no guarda nada);
+ * 'demo' es la sala de juegos (/sala): todo se resuelve en el navegador con contenido inventado.
+ */
+export type Modo = 'ella' | 'prueba' | 'demo';
+const demo = () => import('../juegos/demo');
 const base = (modo: Modo, n: number) => (modo === 'prueba' ? `/admin/dias/${n}` : `/dias/${n}`);
 
 export const api = {
   entrar: (frase: string) => pedir<{ ok: true }>('/entrar', { frase }),
   estado: () => pedir<Estado>('/estado'),
-  dia: (n: number, modo: Modo) => pedir<DiaDetalle>(base(modo, n)),
-  responder: (n: number, respuesta: string, modo: Modo, fallos: number) =>
-    pedir<Resultado>(`${base(modo, n)}/responder`, { respuesta, fallos }),
-  puntaje: (n: number, puntaje: number, modo: Modo, fallos: number) =>
-    pedir<Resultado>(`${base(modo, n)}/puntaje`, { puntaje, fallos }),
-  letra: (n: number, letra: string, modo: Modo) =>
-    pedir<{ letra: string; posiciones: number[] }>(`${base(modo, n)}/letra`, { letra }),
+  dia: async (n: number, modo: Modo) =>
+    modo === 'demo' ? (await demo()).diaDemo(n) : pedir<DiaDetalle>(base(modo, n)),
+  responder: async (n: number, respuesta: string, modo: Modo, fallos: number) =>
+    modo === 'demo'
+      ? (await demo()).responderDemo(n, respuesta)
+      : pedir<Resultado>(`${base(modo, n)}/responder`, { respuesta, fallos }),
+  puntaje: async (n: number, puntaje: number, modo: Modo, fallos: number) =>
+    modo === 'demo'
+      ? (await demo()).puntajeDemo(n, puntaje)
+      : pedir<Resultado>(`${base(modo, n)}/puntaje`, { puntaje, fallos }),
+  letra: async (n: number, letra: string, modo: Modo) =>
+    modo === 'demo'
+      ? (await demo()).letraDemo(n, letra)
+      : pedir<{ letra: string; posiciones: number[] }>(`${base(modo, n)}/letra`, { letra }),
   vales: () => pedir<{ vales: Vale[] }>('/vales'),
   pedirVale: (n: number) => pedir<{ vale: Vale; enlace: string }>(`/vales/${n}/pedir`, {}),
   adminEntrar: (frase: string, clave: string) => pedir<{ ok: true }>('/admin/entrar', { frase, clave }),

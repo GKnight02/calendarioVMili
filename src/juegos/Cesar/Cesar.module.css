@@ -1,52 +1,229 @@
-.rueda {
-  overflow-x: auto;
-  padding: var(--e2);
-  margin: 0 var(--p) var(--e4);
-  background: var(--azul-noche);
-  box-shadow: 0 0 0 var(--p) var(--noche);
-  scrollbar-width: none;
+/* tablero de fichas que voltean */
+.tablero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  margin-bottom: var(--e5);
+  padding: var(--e3);
+  background: color-mix(in srgb, var(--noche) 70%, var(--azul-noche));
+  box-shadow:
+    inset 0 4px 0 0 var(--noche),
+    0 0 0 3px var(--azul);
+  perspective: 300px;
 }
 
-.abc {
+.ficha {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(26, minmax(18px, 1fr));
+  place-items: center;
+  width: 26px;
+  height: 36px;
   font-family: var(--titulo);
-  font-size: var(--t-xs);
-  text-align: center;
-  color: var(--azul-claro);
-  min-width: 470px;
+  font-weight: 700;
+  font-size: var(--t-l);
+  color: var(--girasol);
+  background: var(--azul-noche);
+  box-shadow:
+    inset 0 -3px 0 0 var(--noche),
+    0 0 0 2px var(--noche);
+  text-shadow: 0 0 10px var(--luz-girasol);
+  animation: voltearFicha 280ms var(--suave) calc(var(--i) * 18ms) backwards;
 }
 
-.abajo {
-  color: var(--girasol);
-  border-top: 2px solid var(--azul);
+/* raya del medio de la ficha */
+.ficha::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--noche);
+}
+
+@keyframes voltearFicha {
+  0% {
+    transform: rotateX(-90deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.fichaBien {
+  color: var(--noche);
+  background: var(--girasol);
+  text-shadow: none;
+  animation: fichaBien 500ms var(--rebote) calc(var(--i) * 40ms) both;
+}
+
+@keyframes fichaBien {
+  40% {
+    transform: translateY(-8px);
+  }
+}
+
+.hueco {
+  width: 12px;
+}
+
+@media (max-width: 400px) {
+  .ficha {
+    width: 22px;
+    height: 32px;
+    font-size: var(--t-m);
+  }
+}
+
+/* ===== la máquina ===== */
+.maquina {
+  --lado: min(290px, 76vw);
+  position: relative;
+  width: var(--lado);
+  height: var(--lado);
+  margin: 0 auto var(--e5);
+}
+
+.aro {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, transparent 0 62%, var(--azul) 62% 63.5%, var(--azul-noche) 63.5% 98%, var(--noche) 98%);
+  clip-path: circle(50%);
+}
+
+.letraAro,
+.letraDisco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  margin: -0.6em 0 0 -10px;
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.letraAro {
+  font-size: 15px;
+  color: var(--azul-claro);
+  transform: rotate(var(--a)) translateY(calc(var(--lado) * -0.4));
+}
+
+.disco {
+  position: absolute;
+  inset: 19%;
+  cursor: grab;
+  touch-action: none;
+  background:
+    radial-gradient(circle, var(--azul-noche) 0 34%, var(--noche) 34% 36%, var(--girasol-oscuro) 36% 97%, var(--noche) 97%);
+  clip-path: circle(50%);
+  transition: transform 260ms var(--rebote);
+}
+
+.disco:focus-visible {
+  outline: none;
+  background:
+    radial-gradient(circle, var(--azul-noche) 0 34%, var(--noche) 34% 36%, var(--girasol) 36% 97%, var(--noche) 97%);
+}
+
+.girando {
+  cursor: grabbing;
+  transition-duration: 120ms;
+}
+
+.letraDisco {
+  font-size: 14px;
+  color: var(--noche);
+  transform: rotate(var(--a)) translateY(calc(var(--lado) * -0.25));
+}
+
+/* muesca para agarrar el disco */
+.agarradera {
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 3%;
+  width: 8px;
+  height: 8px;
+  background: var(--fresa);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+/* marca fija arriba que señala la pareja de letras */
+.marca {
+  position: absolute;
+  left: calc(50% - 15px);
+  top: calc(var(--lado) * 0.06);
+  width: 30px;
+  height: calc(var(--lado) * 0.31);
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 3px var(--girasol),
+    0 0 14px var(--luz-girasol);
+}
+
+.candado {
+  --escala: 3;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(3px 3px 0 var(--noche));
+}
+
+.abierto {
+  animation: abrirCandado 800ms var(--elastico) both;
+  filter: drop-shadow(0 0 16px var(--luz-fresa));
+}
+
+@keyframes abrirCandado {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(-40deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+.lampara {
+  width: 14px;
+  height: 14px;
+  background: var(--azul);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.roja {
+  background: var(--fresa);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 0 12px var(--luz-fresa);
+}
+
+.verde {
+  background: var(--hoja);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 0 12px color-mix(in srgb, var(--hoja) 70%, transparent);
 }
 
 .controles {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--e3);
   align-items: center;
-  justify-content: center;
-  gap: var(--e4);
-  margin-bottom: var(--e4);
 }
 
-.giro {
-  font-family: var(--titulo);
-  font-weight: 700;
-  min-width: 5ch;
-  text-align: center;
-}
-
-.mensaje {
-  padding: var(--e4);
-  margin: 0 var(--p) var(--e5);
-  font-family: var(--titulo);
-  font-weight: 700;
-  font-size: var(--t-xl);
-  letter-spacing: 3px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  color: var(--noche);
-  background: var(--hueso);
-  box-shadow: 0 0 0 var(--p) var(--noche);
+@media (prefers-reduced-motion: reduce) {
+  .ficha,
+  .fichaBien,
+  .abierto {
+    animation: none;
+  }
+  .disco {
+    transition: none;
+  }
 }

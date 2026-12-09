@@ -1,51 +1,201 @@
 .zona {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: var(--e5);
+  align-items: start;
+  justify-items: center;
+}
+
+@media (min-width: 560px) {
+  .zona {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+/* bandeja de madera oscura donde encajan las piezas */
+.bandeja {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 10px;
+  background: var(--madera);
+  box-shadow:
+    inset 0 4px 0 0 color-mix(in srgb, var(--noche) 50%, var(--madera)),
+    inset 0 -4px 0 0 var(--caramelo),
+    0 0 0 var(--p) var(--noche),
+    10px 12px 0 var(--p) color-mix(in srgb, var(--noche) 45%, transparent);
+  overflow: hidden;
 }
 
 .tablero {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--p);
-  width: min(100%, 360px);
-  padding: var(--p);
-  background: var(--noche);
-}
-
-.lista {
-  gap: 0;
-  animation: aparecer 480ms var(--suave);
+  gap: 4px;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--noche) 70%, var(--madera));
+  transition: gap 500ms var(--suave);
+  touch-action: none;
 }
 
 .pieza {
-  aspect-ratio: 1;
-  background-size: 300% 300%;
+  position: relative;
   background-repeat: no-repeat;
   image-rendering: pixelated;
+  box-shadow:
+    inset 3px 3px 0 0 color-mix(in srgb, var(--hueso) 45%, transparent),
+    inset -3px -3px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+  transition:
+    transform 260ms var(--rebote),
+    box-shadow 260ms var(--suave);
+  touch-action: none;
+  cursor: grab;
+  animation: soltarPieza 460ms var(--rebote) calc(var(--i) * 45ms) backwards;
+}
+
+@keyframes soltarPieza {
+  0% {
+    transform: translateY(-30px) rotate(12deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .pieza:hover:not(.arrastrando) {
+    transform: translateY(-3px);
+    z-index: 2;
+  }
 }
 
 .elegida {
-  outline: var(--p) solid var(--girasol);
-  outline-offset: calc(var(--p) * -1);
-  animation: flotar 1000ms var(--ola) infinite;
+  z-index: 3;
+  transform: translateY(-4px) scale(1.04);
+  box-shadow:
+    0 0 0 3px var(--girasol),
+    0 0 18px var(--luz-girasol);
+  animation: elegida 900ms var(--ola) infinite;
 }
 
+@keyframes elegida {
+  50% {
+    transform: translateY(-7px) scale(1.06);
+  }
+}
+
+.arrastrando {
+  z-index: 10;
+  cursor: grabbing;
+  transition: none;
+  animation: none;
+  box-shadow:
+    0 0 0 3px var(--hueso),
+    10px 14px 0 0 color-mix(in srgb, var(--noche) 50%, transparent);
+}
+
+/* clavito verde cuando la pieza está en su sitio */
+.bien::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  background: var(--hoja);
+  box-shadow: 0 0 0 2px var(--hueso);
+}
+
+/* armado: las juntas se cierran y pasa un destello */
+.lista .tablero {
+  gap: 0;
+}
+
+.lista .pieza {
+  box-shadow: none;
+  cursor: default;
+}
+
+.lista .pieza::after {
+  display: none;
+}
+
+.lista {
+  animation: armado 700ms var(--rebote) 300ms;
+}
+
+@keyframes armado {
+  40% {
+    transform: scale(1.05) rotate(-1deg);
+  }
+}
+
+.destello {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0 35%,
+    color-mix(in srgb, var(--hueso) 55%, transparent) 35% 45%,
+    transparent 45% 52%,
+    color-mix(in srgb, var(--hueso) 35%, transparent) 52% 56%,
+    transparent 56%
+  );
+  animation: barrerFoto 900ms var(--suave) 600ms both;
+}
+
+@keyframes barrerFoto {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* foto guía: polaroid con cinta */
 .guia {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--e1);
-  font-size: var(--t-xs);
-  color: var(--madera);
+  gap: 4px;
+  padding: 8px 8px 6px;
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    6px 6px 0 3px color-mix(in srgb, var(--noche) 40%, transparent);
+  transform: rotate(4deg);
 }
 
 .guia img {
   width: 96px;
   height: 96px;
   object-fit: cover;
-  box-shadow: 0 0 0 var(--p) var(--noche);
   image-rendering: pixelated;
+}
+
+.guia figcaption {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: var(--madera);
+}
+
+.cinta {
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 16px;
+  background: color-mix(in srgb, var(--girasol) 70%, transparent);
+  transform: rotate(-6deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pieza,
+  .elegida,
+  .lista,
+  .destello {
+    animation: none;
+  }
 }

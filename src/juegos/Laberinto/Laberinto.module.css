@@ -1,51 +1,196 @@
 .zona {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--e6);
-  margin-bottom: var(--e3);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e5);
+  justify-items: center;
+}
+
+@media (min-width: 620px) {
+  .zona {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+.marcoMapa {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 6px;
+  background: var(--madera);
+  box-shadow:
+    inset 0 3px 0 0 var(--caramelo),
+    0 0 0 var(--p) var(--noche),
+    0 0 40px -6px color-mix(in srgb, var(--hoja) 60%, transparent);
 }
 
 .mapa {
-  width: min(100%, 380px);
-  margin: var(--p);
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.llego {
+  animation: llego 700ms var(--rebote);
+}
+
+@keyframes llego {
+  40% {
+    transform: scale(1.04) rotate(-1deg);
+  }
+}
+
+.cartel {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  padding: var(--e2) var(--e4) var(--e3);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  white-space: nowrap;
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -5px 0 0 var(--girasol-oscuro),
+    0 0 0 var(--p) var(--noche),
+    0 0 30px var(--luz-girasol);
+  transform: translate(-50%, -50%) rotate(-4deg);
+  animation: cartelLlego 700ms var(--elastico) both;
+}
+
+@keyframes cartelLlego {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-30deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-4deg);
+  }
+}
+
+/* ===== Mando de consola ===== */
+.mando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
 }
 
 .cruceta {
   display: grid;
-  grid-template-columns: repeat(3, 56px);
-  grid-template-rows: repeat(3, 56px);
-  gap: 4px;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 46px);
+  padding: 10px;
+  background: var(--chasis-sombra);
+  box-shadow:
+    inset 0 4px 0 0 color-mix(in srgb, var(--noche) 50%, transparent),
+    0 0 0 3px var(--noche);
+  clip-path: polygon(30% 0, 70% 0, 70% 30%, 100% 30%, 100% 70%, 70% 70%, 70% 100%, 30% 100%, 30% 70%, 0 70%, 0 30%, 30% 30%);
 }
 
-.cruceta button {
-  font-size: 20px;
-  color: var(--hueso);
+.cruceta button,
+.eje {
+  position: relative;
   background: var(--azul-noche);
   box-shadow:
-    inset 0 var(--p) 0 0 var(--azul),
-    0 0 0 2px var(--noche);
+    inset 0 4px 0 0 var(--azul),
+    inset 0 -5px 0 0 var(--noche);
+  transition: transform 80ms var(--suave);
+  touch-action: manipulation;
 }
 
-.cruceta button:active {
-  background: var(--azul);
-  transform: translateY(2px);
+.eje {
+  box-shadow: inset 0 0 0 0 transparent;
+}
+
+.eje::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  background: var(--noche);
 }
 
 .arriba {
-  grid-column: 2;
-  grid-row: 1;
+  grid-area: 1 / 2;
 }
 .izq {
-  grid-column: 1;
-  grid-row: 2;
+  grid-area: 2 / 1;
+}
+.eje {
+  grid-area: 2 / 2;
 }
 .der {
-  grid-column: 3;
-  grid-row: 2;
+  grid-area: 2 / 3;
 }
 .abajo {
-  grid-column: 2;
-  grid-row: 3;
+  grid-area: 3 / 2;
+}
+
+/* flechita de píxeles en cada botón */
+.cruceta button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  background: var(--acento);
+}
+
+.arriba::before {
+  box-shadow:
+    -4px 4px 0 var(--acento),
+    4px 4px 0 var(--acento),
+    -8px 8px 0 var(--acento),
+    8px 8px 0 var(--acento);
+  transform: translateY(-5px);
+}
+.abajo::before {
+  box-shadow:
+    -4px -4px 0 var(--acento),
+    4px -4px 0 var(--acento),
+    -8px -8px 0 var(--acento),
+    8px -8px 0 var(--acento);
+  transform: translateY(5px);
+}
+.izq::before {
+  box-shadow:
+    4px -4px 0 var(--acento),
+    4px 4px 0 var(--acento),
+    8px -8px 0 var(--acento),
+    8px 8px 0 var(--acento);
+  transform: translateX(-5px);
+}
+.der::before {
+  box-shadow:
+    -4px -4px 0 var(--acento),
+    -4px 4px 0 var(--acento),
+    -8px -8px 0 var(--acento),
+    -8px 8px 0 var(--acento);
+  transform: translateX(5px);
+}
+
+.presionado,
+.cruceta button:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 3px 0 0 var(--noche);
+}
+
+.nota {
+  max-width: 18ch;
+  text-align: center;
+  font-size: var(--t-xs);
+  color: var(--azul-claro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .llego,
+  .cartel {
+    animation: none;
+  }
 }

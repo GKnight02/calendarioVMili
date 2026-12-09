@@ -1,23 +1,268 @@
+.cartelera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--e4);
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  line-height: 1.1;
+  color: var(--hueso);
+}
+
+.cartelera span {
+  padding: 2px var(--e3) 4px;
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow: 0 0 14px var(--luz-girasol);
+}
+
+/* ===== la sala ===== */
+.sala {
+  position: relative;
+  overflow: hidden;
+  margin: 0 calc(var(--e2) * -1) var(--e5);
+  padding: 34px 28px 46px;
+  background: var(--cielo-alto);
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+/* haz del proyector, en bandas */
+.haz {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 140%;
+  height: 120%;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 168deg at 50% 0,
+    transparent 0 2deg,
+    color-mix(in srgb, var(--hueso) 6%, transparent) 2deg 22deg,
+    transparent 22deg
+  );
+  pointer-events: none;
+}
+
+.pantalla {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 26px var(--e3);
+  background: var(--hueso);
+  box-shadow:
+    inset 0 0 0 4px var(--crema),
+    0 0 0 3px var(--noche),
+    0 0 40px color-mix(in srgb, var(--hueso) 25%, transparent);
+}
+
+/* tira de película arriba y abajo */
+.cinta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  background:
+    linear-gradient(90deg, var(--crema) 0 6px, transparent 6px) 4px 4px / 14px 8px repeat-x,
+    var(--noche);
+}
+
+.cintaAbajo {
+  top: auto;
+  bottom: 0;
+}
+
 .emojis {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--e3);
-  padding: var(--e5) var(--e3);
-  margin-bottom: var(--e5);
   font-size: 44px;
   line-height: 1;
-  background: var(--azul-noche);
-  box-shadow: 0 0 0 var(--p) var(--noche);
 }
 
-.emojis > span {
-  display: inline-block;
-  animation: flotar 2.4s var(--ola) infinite;
-}
-
-@media (min-width: 720px) {
+@media (min-width: 520px) {
   .emojis {
-    font-size: 64px;
+    font-size: 56px;
+  }
+}
+
+.emojis span {
+  display: inline-block;
+  filter: drop-shadow(3px 3px 0 color-mix(in srgb, var(--noche) 30%, transparent));
+  animation:
+    entraEmoji 700ms var(--elastico) calc(900ms + var(--i) * 260ms) backwards,
+    bailaEmoji 2.4s var(--ola) calc(1.8s + var(--i) * 0.3s) infinite;
+}
+
+@keyframes entraEmoji {
+  0% {
+    transform: scale(0) rotate(-30deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes bailaEmoji {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+}
+
+.todo {
+  font-size: var(--t-m);
+  color: var(--fresa);
+}
+
+/* interferencia: la pantalla parpadea y salta al fallar */
+.interferencia {
+  animation: interferencia 420ms steps(1);
+}
+
+@keyframes interferencia {
+  0% {
+    background: repeating-linear-gradient(0deg, var(--azul-claro) 0 2px, var(--hueso) 2px 5px);
+    transform: translateX(-4px);
+  }
+  33% {
+    background: repeating-linear-gradient(0deg, var(--hueso) 0 3px, var(--crema) 3px 4px);
+    transform: translateX(3px);
+  }
+  66% {
+    background: repeating-linear-gradient(0deg, var(--azul-claro) 0 1px, var(--hueso) 1px 4px);
+    transform: none;
+  }
+}
+
+.fin {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xxl);
+  font-style: italic;
+  color: var(--noche);
+  animation: brotar 900ms var(--rebote) both;
+}
+
+/* ===== telón ===== */
+.telon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--fresa) 0 10px,
+      color-mix(in srgb, var(--fresa) 75%, var(--madera)) 10px 16px,
+      var(--madera) 16px 18px,
+      color-mix(in srgb, var(--fresa) 85%, var(--hueso)) 18px 20px
+    );
+  box-shadow: inset 0 -8px 0 0 var(--girasol-oscuro);
+}
+
+.izq {
+  left: 0;
+  transform-origin: left;
+  animation: abrirIzq 1.1s var(--suave) 250ms forwards;
+}
+
+.der {
+  right: 0;
+  transform-origin: right;
+  animation: abrirDer 1.1s var(--suave) 250ms forwards;
+}
+
+@keyframes abrirIzq {
+  to {
+    transform: translateX(-82%) scaleX(0.9);
+  }
+}
+
+@keyframes abrirDer {
+  to {
+    transform: translateX(82%) scaleX(0.9);
+  }
+}
+
+/* al acertar, el telón se cierra un poco */
+.terminada .izq {
+  animation: cerrarIzq 1s var(--suave) forwards;
+}
+.terminada .der {
+  animation: cerrarDer 1s var(--suave) forwards;
+}
+
+@keyframes cerrarIzq {
+  from {
+    transform: translateX(-82%) scaleX(0.9);
+  }
+  to {
+    transform: translateX(-46%);
+  }
+}
+
+@keyframes cerrarDer {
+  from {
+    transform: translateX(82%) scaleX(0.9);
+  }
+  to {
+    transform: translateX(46%);
+  }
+}
+
+.cenefa {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  background:
+    radial-gradient(circle at 50% 0, var(--fresa) 0 10px, transparent 10px) 0 6px / 24px 16px repeat-x,
+    linear-gradient(var(--fresa) 0 8px, var(--girasol-oscuro) 8px 10px, transparent 10px);
+}
+
+/* butacas en silueta */
+.butacas {
+  position: absolute;
+  z-index: 4;
+  left: -8px;
+  right: -8px;
+  bottom: 0;
+  height: 34px;
+  background:
+    radial-gradient(ellipse at 50% 100%, var(--noche) 0 14px, transparent 14px) 0 4px / 36px 34px repeat-x,
+    linear-gradient(transparent 0 24px, var(--noche) 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emojis span,
+  .interferencia,
+  .fin {
+    animation: none;
+  }
+  .izq,
+  .der {
+    animation: none;
+    transform: translateX(-82%);
+  }
+  .der {
+    transform: translateX(82%);
   }
 }
