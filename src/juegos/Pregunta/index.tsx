@@ -1,13 +1,14 @@
-import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import type { PropsJuego, Resultado } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
+import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { ambienteDe, type Tarjeta } from '../ambientes';
 import { Cabina, Dato } from '../Cabina/Cabina';
-import { Aviso, EntradaRespuesta, Opciones, pendiente, useEnvio, useJuego, useSacudir } from '../comun';
+import { Aviso, EntradaRespuesta, Opciones, pendiente, rutaMedia, useEnvio, useJuego, useSacudir } from '../comun';
 import estilos from './Pregunta.module.css';
 
-type Parte = { enunciado: string; opciones?: string[]; placeholder?: string };
+type Parte = { enunciado: string; opciones?: string[]; placeholder?: string; audio?: string };
 /** preguntas: una o más partes. (enunciado/opciones sueltos: formato antiguo de una sola parte) */
 type Config = { preguntas?: Parte[]; enunciado?: string; placeholder?: string; opciones?: string[]; categoria?: string };
 
@@ -97,6 +98,56 @@ export default function Pregunta({ config, enviarRespuesta, dia }: PropsJuego<Co
         </>
       )}
     </Cabina>
+  );
+}
+
+/** Fragmento de audio de una parte (adivinar por el sonido). */
+function Fragmento({ ruta }: { ruta: string }) {
+  const ref = useRef<HTMLAudioElement>(null);
+  const [sonando, setSonando] = useState(false);
+  const [avance, setAvance] = useState(0);
+  const lista = !pendiente(ruta);
+
+  useEffect(() => {
+    const a = ref.current;
+    return () => a?.pause();
+  }, []);
+
+  function alternar() {
+    const a = ref.current;
+    if (!a) return;
+    tocar('click');
+    if (a.paused) void a.play().then(() => setSonando(true)).catch(() => setSonando(false));
+    else {
+      a.pause();
+      setSonando(false);
+    }
+  }
+
+  if (!lista) return <p className={`${estilos.fragmento} ${estilos.todo}`}>TODO: agrega el audio ({ruta})</p>;
+  return (
+    <div className={`${estilos.fragmento} ${sonando ? estilos.suena : ''}`}>
+      <audio
+        ref={ref}
+        src={rutaMedia(ruta)}
+        preload="auto"
+        onEnded={() => {
+          setSonando(false);
+          setAvance(0);
+        }}
+        onTimeUpdate={(e) => {
+          const a = e.currentTarget;
+          if (a.duration) setAvance(a.currentTime / a.duration);
+        }}
+      />
+      <button type="button" className={estilos.escuchar} onClick={alternar}>
+        <Sprite dibujo="nota" className={estilos.notaAudio} />
+        {sonando ? 'Pausa' : 'Escuchar'}
+      </button>
+      <span className={estilos.barra} aria-hidden="true">
+        <span style={{ width: `${avance * 100}%` }} />
+      </span>
+    </div>
   );
 }
 
@@ -223,6 +274,7 @@ function Cuestionario({
           <TarjetaPregunta tarjeta={tarjeta} rotulo={rotulo} reaccion={null} paso={`${paso + 1} de ${total}`}>
             {actual.enunciado || 'TODO: escribe la pregunta'}
           </TarjetaPregunta>
+          {actual.audio && <Fragmento key={`audio-${paso}`} ruta={actual.audio} />}
           {actual.opciones?.length ? (
             <div key={paso} className={`${estilos.eleccion} ${actual.opciones.every((o) => o.length <= 12) ? estilos.cortas : ''}`}>
               {actual.opciones.map((o, i) => (

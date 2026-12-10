@@ -121,10 +121,10 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | Día | Tipo | Título | Premio |
 |---|---|---|---|
 | 1 | pregunta | Donde empezó todo | Vale por un Bon o Bon |
-| 2 | acertijo | Un postre al revés | Vale por una crema volteada con coco |
+| 2 | acertijo | Del molde al plato | Vale por una crema volteada con coco |
 | 3 | ordenar | Tu ranking dulce | Vale por un chocolate a elegir (Sublime, Triángulo, Princesa o Vizio) |
 | 4 | memoria | Parejas en flor (16 parejas) | Vale por un ramo de girasoles |
-| 5 | cancion | Adivina quién canta (en espera) | Vale por una noche de karaoke de Carlos Rivera |
+| 5 | pregunta | Adivina quién canta (en espera) | Vale por una noche de karaoke de Carlos Rivera |
 | 6 | sopaletras | Todo lo que te gusta (12 palabras) | Vale por un jugo de fresa |
 | 7 | pregunta | Flores de cumpleaños | Vale por un abrazo de 1 minuto |
 | 8 | rompecabezas | Un gatito en 25 piezas | Vale por una salida a donde tú elijas |
@@ -178,15 +178,15 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
 ```json
 {
   "dia": 2,
-  "titulo": "Un postre al revés",
+  "titulo": "Del molde al plato",
   "tipo": "acertijo",
   "config": {
     "ambiente": "cocina",
-    "enunciado": "Me sirven al revés, llevo caramelo en la cabeza y coco encima. ¿Qué soy?",
+    "enunciado": "Nazco en un molde, pero para lucirme me ponen cabeza abajo. Tiemblo cuando me tocas y mi sombrero es oscuro y dulce. ¿Qué soy?",
     "placeholder": "un postre"
   },
   "respuestas": ["crema volteada"],
-  "pistas": ["Aquí no le decimos flan", "Es tu postre favorito"],
+  "pistas": ["Es un postre de cuchara y se come frío", "Tiene huevo y leche, y en tu casa lo preparan con mucho cariño"],
   "puntaje_min": null,
   "premio": "Vale por una crema volteada con coco",
   "premio_sprite": "crema_volteada",
@@ -258,24 +258,37 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
 }
 ```
 
-### Día 5 · cancion
+### Día 5 · pregunta (3 partes)
 
-Tú eliges la canción y recortas un fragmento de unos 5 segundos (sin la parte donde dice el título).
-Las 4 opciones son títulos de canciones de Carlos Rivera, solo una correcta.
+Parte 1: letra. Parte 2: cuál NO es de Carlos Rivera (`Cielo Rojo` es inventada: la real es "Cielo Azul").
+Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` y su ruta aquí.
 
 ```json
 {
   "dia": 5,
   "titulo": "Adivina quién canta",
-  "tipo": "cancion",
+  "tipo": "pregunta",
   "config": {
     "ambiente": "karaoke",
-    "enunciado": "¿Qué canción de Carlos Rivera es?",
-    "audio": "media/TODO.mp3",
-    "opciones": ["TODO", "TODO", "TODO", "TODO"]
+    "categoria": "Carlos Rivera",
+    "preguntas": [
+      {
+        "enunciado": "¿De qué canción es esta letra?\n\nRespira lento\nRegresa el tiempo\nQue yo de amarte\nNo me arrepiento",
+        "opciones": ["Te Esperaba", "Que Lo Nuestro Se Quede Nuestro", "Todavía No Te Olvido", "Si Te Vas"]
+      },
+      {
+        "enunciado": "¿Cuál de estas NO es una canción de Carlos Rivera?",
+        "opciones": ["Otras Vidas", "Cielo Rojo", "Te Esperaba", "Amo Mi Locura"]
+      },
+      {
+        "enunciado": "Escucha el fragmento. ¿Qué canción es?",
+        "audio": "media/TODO.mp3",
+        "opciones": ["Me Muero", "Regrésame Mi Corazón", "Voy a Amarte", "Recuérdame"]
+      }
+    ]
   },
-  "respuestas": ["TODO: título exacto de la correcta"],
-  "pistas": ["TODO: una pista sobre la canción"],
+  "respuestas": ["Que Lo Nuestro Se Quede Nuestro|Cielo Rojo|Me Muero"],
+  "pistas": ["Dos de las tres las has cantado en voz alta", "La inventada suena a otra que sí existe, pero con un color distinto"],
   "puntaje_min": null,
   "premio": "Vale por una noche de karaoke de Carlos Rivera",
   "premio_sprite": "microfono",

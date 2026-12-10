@@ -31,7 +31,7 @@ const COMUNES = ['ambiente', 'dificultad'];
 
 /** Contrato de cada juego: los campos de config que lee su componente (src/juegos/<Tipo>/index.tsx). */
 export const CAMPOS: Record<string, Campos> = {
-  pregunta: { obligatorios: ['preguntas'], opcionales: [], habilidad: false },
+  pregunta: { obligatorios: ['preguntas'], opcionales: ['categoria'], habilidad: false },
   acertijo: { obligatorios: ['enunciado'], opcionales: ['placeholder', 'pistas_visibles', 'personaje', 'nombre'], habilidad: false },
   ordenar: { obligatorios: ['enunciado', 'items'], opcionales: ['arriba', 'abajo'], habilidad: false },
   cronologia: { obligatorios: ['enunciado', 'fotos'], opcionales: ['arriba', 'abajo'], habilidad: false },
@@ -51,7 +51,7 @@ export const CAMPOS: Record<string, Campos> = {
   carta: { obligatorios: ['enunciado', 'lineas'], opcionales: ['firma'], habilidad: true },
 };
 
-const CAMPOS_PREGUNTA = ['enunciado', 'opciones', 'placeholder'];
+const CAMPOS_PREGUNTA = ['enunciado', 'opciones', 'placeholder', 'audio'];
 const DIFICULTADES = ['facil', 'medio', 'dificil'];
 
 /** Saca los bloques ```json con "dia" del Markdown. */
