@@ -43,6 +43,7 @@ export const CAMPOS: Record<string, Campos> = {
   hamburguesa: { obligatorios: ['enunciado'], opcionales: ['pisos'], habilidad: true },
   polluelo: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
   ramo: { obligatorios: ['enunciado'], opcionales: ['ramos'], habilidad: true },
+  cielo: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
   combo: { obligatorios: ['enunciado'], opcionales: ['movimientos', 'pedidos'], habilidad: true },
   heladero: { obligatorios: ['enunciado'], opcionales: ['rondas'], habilidad: true },
   colorear: { obligatorios: ['enunciado', 'dibujo'], opcionales: ['nombres'], habilidad: true },

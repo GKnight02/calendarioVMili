@@ -552,6 +552,68 @@ async function combo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resu
   return 'ganado';
 }
 
+async function cielo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resultado> {
+  const SALA = `document.querySelector('[data-parte]')`;
+  const parte = (n: number, que: string) => p.esperar(`${SALA}.dataset.parte === '${n}'`, 15000, que);
+  /** Espera (dentro de la página) a que se cumpla una condición, cuadro a cuadro. */
+  const cuando = (cond: string, ms: number) =>
+    p.js<boolean>(`new Promise((ok, no) => { const fin = performance.now() + ${ms}; const f = () => { if (${cond}) ok(true); else if (performance.now() > fin) no(new Error('cuando: ${cond.replace(/'/g, '')}')); else requestAnimationFrame(f); }; f(); })`);
+
+  // 1 · luces: una equivocación a propósito repite la secuencia, y luego se repite bien.
+  await parte(0, 'la primera parte');
+  const LUCES = `document.querySelector('[data-secuencia]')`;
+  await p.esperar(`${LUCES}.dataset.fase === 'turno'`, 15000, 'el turno de las luces');
+  const sec = await p.js<number[]>(`${LUCES}.dataset.secuencia.split(',').map(Number)`);
+  await p.js(`document.querySelector('[data-pad="${(sec[0] + 1) % 4}"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+  await p.esperar(`${LUCES}.dataset.fase === 'mostrando'`, 4000, 'que repita la secuencia tras el error');
+  await p.esperar(`${LUCES}.dataset.fase === 'turno'`, 15000, 'el segundo turno');
+  for (const n of sec) {
+    await p.clic(`document.querySelector('[data-pad="${n}"]')`);
+    await p.pausa(260);
+  }
+  // 2 · luna: se hace clic cuando la luna está en el centro de la zona dorada.
+  await parte(1, 'la luna');
+  for (let k = 0; k < 3; k++) {
+    await cuando(
+      `(() => { const e = document.querySelector('[data-centro]'); return e && Math.abs(Number(e.dataset.pos) - Number(e.dataset.centro)) < Number(e.dataset.ancho) * 0.2; })()`,
+      8000,
+    );
+    await p.js(`document.querySelector('[data-detener]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+    await p.esperar(`document.querySelector('[data-centro]')?.dataset.aciertos === '${k + 1}' || document.querySelector('[data-parte]').dataset.parte !== '1'`, 3000, `acierto ${k + 1} de la luna`);
+  }
+  // 3 · puntos: un número fuera de orden cuesta tiempo; luego se tocan en orden.
+  await parte(2, 'los puntos');
+  await p.esperar(`document.querySelectorAll('[data-orden]').length > 3`, 5000, 'las estrellas numeradas');
+  const cuantos = await p.js<number>(`document.querySelectorAll('[data-orden]').length`);
+  await p.clic(`document.querySelector('[data-orden="${cuantos - 1}"]')`);
+  await p.esperar(`document.body.innerText.includes('Primero el 1')`, 3000, 'el aviso de orden');
+  for (let i = 0; i < cuantos; i++) await p.clic(`document.querySelector('[data-orden="${i}"]')`);
+  // 4 · linterna: la luz se mueve a cada estrella (primer toque) y se agarra (segundo toque).
+  await parte(3, 'la linterna');
+  await p.esperar(`!!document.querySelector('[data-estrellas]')`, 5000, 'el cielo oscuro');
+  const total = await p.js<number>(`document.querySelectorAll('[data-escondida]').length`);
+  for (let k = 0; k < total; k++) {
+    const e = await p.centro(`document.querySelector('[data-escondida="${k}"]')`);
+    await p.clicEn(e);
+    await p.pausa(60);
+    await p.clicEn(e);
+    await p.pausa(60);
+  }
+  // 5 · brindis: se hace clic cuando el aro toca el corazón.
+  await parte(4, 'el brindis');
+  let ultimo = -1;
+  for (let k = 0; k < 5; k++) {
+    await cuando(
+      `(() => { const e = document.querySelector('[data-latido]'); return e && Number(e.dataset.error) < 25 && Number(e.dataset.latido) >= 2 && Number(e.dataset.latido) !== ${ultimo}; })()`,
+      8000,
+    );
+    ultimo = await p.js<number>(`Number(document.querySelector('[data-latido]').dataset.latido)`);
+    await p.js(`document.querySelector('[data-latir]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+  }
+  await p.esperar(`${SALA}.dataset.fin === 'si'`, 8000, 'el corazón del cielo');
+  return 'ganado';
+}
+
 async function textoLibre(p: Pagina, d: DiaContenido): Promise<Resultado> {
   await conFallo(p, () => escribirYProbar(p, 'zzz no es'), 'respuesta mala');
   await escribirYProbar(p, d.respuestas![0]);
@@ -719,6 +781,7 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   ramo,
   polluelo,
   combo,
+  cielo,
   cancion,
   cesar,
   rascagana,

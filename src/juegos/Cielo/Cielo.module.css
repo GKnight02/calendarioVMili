@@ -1,0 +1,504 @@
+/* Cielo de cinco estrellas: un cielo de noche con cinco retos cortos */
+.sala {
+  --z: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto var(--e3);
+}
+
+/* Las cinco estrellas del firmamento: apagadas, la actual late, las ganadas brillan */
+.firmamento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.astro {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  filter: brightness(0.32) saturate(0.2);
+  transition:
+    filter var(--medio) var(--suave),
+    transform var(--medio) var(--rebote);
+}
+
+/* Un guion entre estrella y estrella, como las líneas de una constelación */
+.astro + .astro::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 2px);
+  top: 50%;
+  width: calc(var(--e3) - 4px);
+  height: 2px;
+  background: var(--azul);
+}
+
+.encendida {
+  filter: drop-shadow(0 0 8px var(--luz-girasol));
+  animation: enciende 560ms var(--rebote);
+}
+
+.actual {
+  filter: brightness(0.7) saturate(0.6);
+  animation: late 1400ms var(--ola) infinite;
+}
+
+.astroSprite {
+  --escala: 2;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-m);
+  color: var(--girasol);
+  text-shadow: 0 2px 0 var(--noche);
+}
+
+/* La escena: marco de madera con noche adentro */
+.escena {
+  position: relative;
+  width: 100%;
+  min-height: 330px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: var(--e3);
+  background: var(--noche);
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--azul) 60%, var(--noche)),
+    0 0 0 3px var(--madera),
+    0 0 0 6px var(--noche),
+    0 12px 0 0 color-mix(in srgb, var(--noche) 55%, transparent);
+}
+
+.guia {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--crema);
+  text-align: center;
+}
+
+/* La estrella ganada sube y se enciende antes de pasar a la siguiente parte */
+.encendido {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--noche) 78%, transparent);
+}
+
+.encendidoEstrella {
+  --escala: 6;
+  filter: drop-shadow(0 0 16px var(--luz-girasol));
+  animation: sube 1100ms var(--rebote) both;
+}
+
+.corazon {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  background: color-mix(in srgb, var(--noche) 82%, transparent);
+  font-family: var(--titulo);
+  font-size: var(--t-l);
+  color: var(--girasol);
+}
+
+.corazon p {
+  margin: 0;
+}
+
+.corazonSprite {
+  --escala: 8;
+  filter: drop-shadow(0 0 18px var(--luz-fresa));
+  animation: late 1100ms var(--ola) infinite;
+}
+
+/* ─────────── 1 · luces ─────────── */
+.luces,
+.lunaEscena,
+.puntosEscena,
+.linternaEscena,
+.brindisEscena {
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  width: 100%;
+}
+
+.cuentaLuces {
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--azul-claro);
+}
+
+.pads {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--e3);
+  width: min(100%, 260px);
+}
+
+.pad {
+  --color: var(--girasol);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: color-mix(in srgb, var(--color) 24%, var(--noche));
+  box-shadow:
+    inset 0 -6px 0 0 color-mix(in srgb, var(--color) 30%, var(--noche)),
+    0 0 0 3px var(--noche);
+  transition:
+    transform var(--rapido) var(--rebote),
+    background var(--rapido);
+}
+
+.pad:disabled {
+  cursor: default;
+}
+
+.padSprite {
+  --escala: 4;
+  filter: brightness(0.45) saturate(0.4);
+  transition: filter var(--rapido);
+}
+
+.prendido {
+  background: var(--color);
+  box-shadow:
+    inset 0 -6px 0 0 color-mix(in srgb, var(--color) 60%, var(--noche)),
+    0 0 0 3px var(--noche),
+    0 0 22px var(--color);
+  transform: scale(1.05);
+}
+
+.prendido .padSprite {
+  filter: none;
+}
+
+/* ─────────── 2 · luna ─────────── */
+.pips {
+  display: flex;
+  gap: var(--e2);
+}
+
+.pips span {
+  width: 18px;
+  height: 18px;
+  background: color-mix(in srgb, var(--azul) 30%, var(--noche));
+  box-shadow: 0 0 0 2px var(--noche);
+  transition: background var(--rapido);
+}
+
+.pips .pipLleno {
+  background: var(--girasol);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 0 10px var(--luz-girasol);
+}
+
+.pista {
+  width: 100%;
+  padding: var(--e4) 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14px, color-mix(in srgb, var(--azul) 18%, transparent) 14px 16px),
+    var(--azul-noche);
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+.carril {
+  position: relative;
+  height: 48px;
+  margin: 0 20px;
+}
+
+.zona {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--girasol) 38%, transparent);
+  box-shadow:
+    inset 0 0 0 3px var(--girasol),
+    0 0 14px var(--luz-girasol);
+}
+
+.luna {
+  --p: 0;
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 8px var(--luz-hueso));
+}
+
+.lunaSprite {
+  --escala: 3;
+}
+
+.detener {
+  min-width: 180px;
+  padding: var(--e3) var(--e6);
+  font-family: var(--titulo);
+  font-size: var(--t-m);
+  color: var(--noche);
+  cursor: pointer;
+  touch-action: manipulation;
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -5px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 14px var(--luz-girasol);
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.detener:active {
+  transform: translateY(3px);
+}
+
+.detener:disabled {
+  cursor: default;
+  filter: grayscale(0.6);
+}
+
+/* ─────────── 3 · puntos ─────────── */
+/* El cielo (parte 3 y 4): un rectángulo 4:5 con el cielo en bandas */
+.cielo {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 4 / 5;
+  touch-action: none;
+  user-select: none;
+  background:
+    linear-gradient(180deg, var(--azul-noche) 0 34%, color-mix(in srgb, var(--azul-noche) 70%, var(--noche)) 34% 68%, color-mix(in srgb, var(--azul-noche) 40%, var(--noche)) 68%);
+  box-shadow: 0 0 0 3px var(--noche);
+  overflow: hidden;
+}
+
+.lineas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lineas polyline {
+  stroke: var(--girasol);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+  filter: drop-shadow(0 0 4px var(--luz-girasol));
+}
+
+.punto {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: transparent;
+  transition: transform var(--medio) var(--rebote);
+}
+
+.puntoSprite {
+  --escala: 2;
+}
+
+.punto b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 2px;
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: var(--noche);
+  pointer-events: none;
+}
+
+.punto .puntoSprite {
+  filter: brightness(0.8) saturate(0.7);
+}
+
+.siguiente .puntoSprite {
+  animation: late 900ms var(--ola) infinite;
+}
+
+.unido .puntoSprite {
+  filter: drop-shadow(0 0 6px var(--luz-girasol));
+}
+
+/* ─────────── 4 · linterna ─────────── */
+.oscuro {
+  cursor: none;
+}
+
+.escondida {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.visible {
+  visibility: visible;
+  animation: late 900ms var(--ola) infinite;
+}
+
+.hallada {
+  visibility: visible;
+  animation: enciende 560ms var(--rebote);
+  filter: drop-shadow(0 0 8px var(--luz-girasol));
+}
+
+/* La oscuridad con un hueco de luz que sigue al dedo: tres anillos con cortes duros */
+.penumbra {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--lx) var(--ly),
+    transparent 0 var(--r2),
+    color-mix(in srgb, var(--noche) 55%, transparent) var(--r2) var(--r),
+    color-mix(in srgb, var(--noche) 94%, transparent) var(--r)
+  );
+}
+
+/* Si hay una estrella cerca pero fuera de la luz, el borde del cielo late */
+.cerca {
+  animation: aviso-borde 700ms var(--ola) infinite;
+}
+
+/* ─────────── 5 · brindis ─────────── */
+.latidoZona {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+}
+
+.latido {
+  --late: 1;
+  transform: scale(var(--late));
+  transition: transform 90ms var(--rebote);
+  filter: drop-shadow(0 0 12px var(--luz-fresa));
+}
+
+.latidoSprite {
+  --escala: 5;
+}
+
+/* El aro se encoge hacia el corazón: cuando lo toca, es el momento de brindar */
+.aro {
+  --aro: 2.4;
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  transform: scale(var(--aro));
+  box-shadow:
+    0 0 0 4px var(--girasol),
+    0 0 14px var(--luz-girasol);
+  pointer-events: none;
+}
+
+/* ─────────── Animaciones ─────────── */
+@keyframes late {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-3px) scale(1.1);
+  }
+}
+
+@keyframes enciende {
+  0% {
+    transform: scale(0.5) rotate(-30deg);
+  }
+  60% {
+    transform: scale(1.35) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes sube {
+  0% {
+    transform: translateY(40px) scale(0.3) rotate(-40deg);
+  }
+  60% {
+    transform: translateY(-8px) scale(1.2) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes aviso-borde {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--noche);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--girasol-oscuro),
+      0 0 14px var(--luz-girasol);
+  }
+}
+
+@media (min-width: 560px) {
+  .escena {
+    min-height: 380px;
+  }
+  .cielo {
+    width: min(100%, 340px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astro,
+  .encendida,
+  .actual,
+  .encendidoEstrella,
+  .corazonSprite,
+  .pad,
+  .detener,
+  .punto,
+  .siguiente .puntoSprite,
+  .visible,
+  .hallada,
+  .cerca,
+  .latido {
+    animation: none;
+    transition: none;
+  }
+}

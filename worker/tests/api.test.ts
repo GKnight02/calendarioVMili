@@ -218,6 +218,18 @@ describe('respuestas', () => {
     expect(bien.vale.premio).toBe('Vale por una salida al cine');
   });
 
+  it('el cielo de cinco estrellas pide las cinco estrellas', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-24' });
+    const cookie = await entrar();
+    const dia = await (await pedir('/api/dias/24', cookie)).json<any>();
+    expect(dia.tipo).toBe('cielo');
+    const pocas = await (await pedir('/api/dias/24/puntaje', cookie, { puntaje: 4 })).json<any>();
+    expect(pocas.correcto).toBe(false);
+    const bien = await (await pedir('/api/dias/24/puntaje', cookie, { puntaje: 5 })).json<any>();
+    expect(bien.correcto).toBe(true);
+    expect(bien.vale.premio).toBe('Vale por una cena especial');
+  });
+
   it('la ruleta sortea en el servidor, guarda el premio y no vuelve a sortear', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-21' });
     const cookie = await entrar();

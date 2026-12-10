@@ -24,6 +24,7 @@ import Hamburguesa from './Hamburguesa';
 import Ramo from './Ramo';
 import Polluelo from './Polluelo';
 import Combo from './Combo';
+import Cielo from './Cielo';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Juego = ComponentType<PropsJuego<any>>;
@@ -54,6 +55,7 @@ export const JUEGOS: Record<string, Juego> = {
   ramo: Ramo,
   polluelo: Polluelo,
   combo: Combo,
+  cielo: Cielo,
 };
 
 export const NOMBRES_JUEGO: Record<string, string> = {
@@ -81,6 +83,7 @@ export const NOMBRES_JUEGO: Record<string, string> = {
   ramo: 'Florería',
   polluelo: 'Mamá gallina',
   combo: 'Combo de cine',
+  cielo: 'Cielo de cinco estrellas',
 };
 
 /** Sprite y color de cartucho de cada tipo (sala de juegos y panel). */
@@ -109,4 +112,5 @@ export const CARTUCHOS: Record<string, { icono: string; color: string }> = {
   ramo: { icono: 'tulipan', color: 'var(--hoja)' },
   polluelo: { icono: 'polluelo', color: 'var(--girasol-oscuro)' },
   combo: { icono: 'palomitas', color: 'var(--fresa)' },
+  cielo: { icono: 'estrella', color: 'var(--azul)' },
 };

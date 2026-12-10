@@ -259,6 +259,15 @@ export const DIAS_DEMO: DiaDemo[] = [
     premio_sprite: 'ferrero',
   },
   {
+    tipo: 'cielo',
+    titulo: 'Cielo de cinco estrellas',
+    config: { ambiente: 'estrellas', enunciado: 'Enciende las cinco estrellas' },
+    puntaje_min: 5,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'cena',
+  },
+  {
     tipo: 'combo',
     titulo: 'Combo de cine',
     config: { ambiente: 'cine', enunciado: 'Prepara el pedido de la función', movimientos: 14, pedidos: { palomitas: 5, refresco: 4, boleto: 3 } },

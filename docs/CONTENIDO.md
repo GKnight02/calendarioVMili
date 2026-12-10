@@ -76,7 +76,7 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
   (no se usa ningún personaje con derechos); día 9 pasa a `polluelo` (juego nuevo de plataformas); día 10 con `aviso`; día 11 pasa a `heladero` (juego nuevo, estilo Simón); día 12 pasa a `panqueques` y día 20 a `hamburguesa` (juegos nuevos); días 12 y 18
   con premios nuevos; día 13 pasa a `colorear` (juego nuevo); día 15 con 4 palabras; día 16 pasa a `combo` (juego nuevo, estilo tres en raya en la dulcería del cine);
   día 18 pasa a sopa de letras; día 21 sin el jugo de papaya; día 22 más largo y sin video; día 23 con 8
-  diferencias sobre un dibujo; día 24 pasa a memoria.
+  diferencias sobre un dibujo; día 24 pasa a `cielo` (juego nuevo de cinco partes: "Cielo de cinco estrellas").
 
 ## Ajustes técnicos que necesita este contenido
 
@@ -115,6 +115,7 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | ramo | ramos entregados | al entregar el último ramo |
 | polluelo | 1 | al llegar con mamá gallina |
 | combo | 1 | al cumplir el pedido dentro de los movimientos |
+| cielo | 5 (una por estrella) | al encender la quinta estrella; cada parte fallida solo se repite |
 | rascagana, ruleta, carta | 1 | al terminar de rascar, girar o leer |
 
 En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el navegador puede verlas. Es aceptable para un juego de habilidad.
@@ -146,7 +147,7 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 21 | ruleta | La ruleta de la suerte | Lo que salga en la ruleta |
 | 22 | laberinto | El camino del girasol (14×14) | Vale por una salida a donde tú elijas |
 | 23 | diferencias | Encuentra las 8 diferencias | Vale por un día de consentirte |
-| 24 | memoria | Todo lo que ganaste | Vale por una cena especial |
+| 24 | cielo | Cielo de cinco estrellas | Vale por una cena especial |
 | 25 | carta | Para ti | El regalo principal, entregado en persona |
 
 ## Días 1 a 10 · fácil
@@ -717,7 +718,7 @@ Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
 
 ## Días 21 a 25 · difícil
 
-La recta final sube la emoción: la ruleta, el laberinto más largo, las diferencias, la memoria sin vistazo y la carta del día 25.
+La recta final sube la emoción: la ruleta, el laberinto más largo, las diferencias, el cielo de cinco estrellas y la carta del día 25.
 
 ### Día 21 · ruleta
 
@@ -815,23 +816,27 @@ Dos versiones de un dibujo pixel art (`casita_jardin`, 32×32). Cada cambio pint
 }
 ```
 
-### Día 24 · memoria
+### Día 24 · cielo (juego nuevo)
 
-Memoria difícil (sin vistazo) con los premios del calendario.
+Cinco retos cortos y distintos; cada uno que se supera enciende una estrella del cielo, y con las cinco
+se arma un corazón. Un fallo solo repite esa parte. Las partes: 1) luces que cantan (repetir una
+secuencia), 2) luna en el punto (detenerla en la zona dorada, 3 veces), 3) une los puntos (estrellas
+numeradas contra reloj), 4) linterna (hallar 5 estrellas escondidas en la oscuridad) y 5) el brindis
+(tocar al ritmo del latido, 5 seguidos). Todo sale de la dificultad (aquí difícil). Es de habilidad:
+`puntaje_min` es 5, uno por estrella.
 
 ```json
 {
   "dia": 24,
-  "titulo": "Todo lo que ganaste",
-  "tipo": "memoria",
+  "titulo": "Cielo de cinco estrellas",
+  "tipo": "cielo",
   "config": {
-    "ambiente": "recuerdos",
-    "enunciado": "Encuentra las 10 parejas",
-    "cartas": ["microfono", "pollo", "hamburguesa", "pelicula", "mapa", "carta", "corazon", "ruleta", "helado", "taza"]
+    "ambiente": "estrellas",
+    "enunciado": "Enciende las cinco estrellas"
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 10,
+  "puntaje_min": 5,
   "premio": "Vale por una cena especial",
   "premio_sprite": "cena",
   "media_premio": null,
