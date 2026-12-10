@@ -23,9 +23,8 @@ Revisar lo que se puso de ejemplo:
 
 - [ ] Día 1: pistas "Es una sola palabra" y "Empieza con R"
 - [ ] Día 7: pista "Las amarillas fueron en otra ocasión"
-- [ ] Día 8: decidir si queda el gatito pixel art o se usa una imagen propia (`"imagen"` en su config)
+- [ ] Día 8: decidir si queda el perrito pixel art o se usa una imagen propia (`"imagen"` en su config)
 - [ ] Día 15: palabras GIRASOL, CREMA VOLTEADA y JUGO DE FRESA
-- [ ] Día 16: películas Titanic, Up y Coco
 - [ ] Día 17 (opcional): cambiar "te quiero mucho" por otra frase
 
 ### 2. Revisar que todo funcione

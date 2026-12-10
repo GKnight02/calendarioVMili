@@ -39,6 +39,12 @@ export const CAMPOS: Record<string, Campos> = {
   cancion: { obligatorios: ['enunciado', 'audio'], opcionales: ['opciones', 'placeholder', 'etiqueta'], habilidad: false },
   sopaletras: { obligatorios: ['enunciado', 'palabras'], opcionales: ['tamano', 'semilla', 'direcciones'], habilidad: true },
   rompecabezas: { obligatorios: ['enunciado'], opcionales: ['imagen', 'sprite', 'piezas'], habilidad: true },
+  panqueques: { obligatorios: ['enunciado'], opcionales: ['meta'], habilidad: true },
+  hamburguesa: { obligatorios: ['enunciado'], opcionales: ['pisos'], habilidad: true },
+  polluelo: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
+  ramo: { obligatorios: ['enunciado'], opcionales: ['ramos'], habilidad: true },
+  combo: { obligatorios: ['enunciado'], opcionales: ['movimientos', 'pedidos'], habilidad: true },
+  heladero: { obligatorios: ['enunciado'], opcionales: ['rondas'], habilidad: true },
   colorear: { obligatorios: ['enunciado', 'dibujo'], opcionales: ['nombres'], habilidad: true },
   atrapadulces: { obligatorios: ['enunciado', 'duracion_seg'], opcionales: ['dulces', 'velocidad', 'aviso'], habilidad: true },
   ahorcado: { obligatorios: ['enunciado'], opcionales: ['max_errores', 'pistas_palabras'], habilidad: false },
@@ -51,7 +57,7 @@ export const CAMPOS: Record<string, Campos> = {
   carta: { obligatorios: ['enunciado', 'lineas'], opcionales: ['firma'], habilidad: true },
 };
 
-const CAMPOS_PREGUNTA = ['enunciado', 'opciones', 'placeholder', 'audio'];
+const CAMPOS_PREGUNTA = ['enunciado', 'opciones', 'placeholder', 'audio', 'inicio_seg', 'duracion_seg'];
 const DIFICULTADES = ['facil', 'medio', 'dificil'];
 
 /** Saca los bloques ```json con "dia" del Markdown. */
@@ -219,6 +225,15 @@ export function revisar(dias: DiaContenido[], raiz?: string): { errores: string[
           if (!tieneTodo(r) && r.split('|').length !== pelis.length) e(`la respuesta "${r}" debe tener ${pelis.length} partes unidas por |`);
         }
       }
+    }
+    if (d.tipo === 'combo' && config.pedidos) {
+      const piezas = ['palomitas', 'refresco', 'boleto', 'gomitas', 'chocolate', 'claqueta'];
+      const pedidos = config.pedidos as Record<string, unknown>;
+      for (const [k, n] of Object.entries(pedidos)) {
+        if (!piezas.includes(k)) e(`el pedido pide "${k}", que no es una pieza (usa: ${piezas.join(', ')})`);
+        if (typeof n !== 'number' || n < 1) e(`el pedido de "${k}" debe ser un número mayor que 0`);
+      }
+      if (!Object.keys(pedidos).length) e('"pedidos" no puede estar vacío');
     }
     if (d.tipo === 'colorear' && typeof config.dibujo !== 'string') e('"dibujo" es el nombre de un sprite');
     if (d.tipo === 'sopaletras') {

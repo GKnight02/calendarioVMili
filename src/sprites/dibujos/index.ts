@@ -1,6 +1,8 @@
 import type { Dibujo } from '../paleta';
 import { cajaAbierta, cajaCerrada, candado } from './caja';
 import { iconoGirasol } from './girasol';
+import { carne, lechuga, mantequilla, panBase, panTope, pizza, plato, queso, sarten, tomate, tortaCruda, tortaDorada, tortaLado, tortaQuemada } from './cocina';
+import { bolaChocolate, bolaFresa, bolaMaracuya, bolaVainilla, cono, gorro } from './heladeria';
 import { buho, gota, luna, sonidoNo, sonidoSi } from './iconos';
 import {
   bombon,
@@ -37,7 +39,9 @@ import {
   taza,
   osito,
 } from './premios';
-import { casitaJardin, gatitoLunar } from './escenas';
+import { gallina, polluelo, polluelo_paso, polluelo_salto } from './granja';
+import { boleto, claqueta, palomitas, refresco } from './cine';
+import { casitaJardin, perroLunar } from './escenas';
 
 /** Sprites por nombre: así premio_sprite y las configs los piden como texto. */
 export const SPRITES: Record<string, Dibujo> = {
@@ -86,7 +90,39 @@ export const SPRITES: Record<string, Dibujo> = {
   taza,
   osito,
   // escenas 32x32 (rompecabezas y diferencias)
-  gatito_lunar: gatitoLunar,
+  // heladería (día 11)
+  cono,
+  gorro,
+  bola_fresa: bolaFresa,
+  bola_vainilla: bolaVainilla,
+  bola_chocolate: bolaChocolate,
+  bola_maracuya: bolaMaracuya,
+  // cocina (días 12 y 20)
+  sarten,
+  torta_cruda: tortaCruda,
+  torta_dorada: tortaDorada,
+  torta_quemada: tortaQuemada,
+  torta_lado: tortaLado,
+  plato,
+  pizza,
+  mantequilla,
+  capa_pan_base: panBase,
+  capa_pan_tope: panTope,
+  capa_carne: carne,
+  capa_queso: queso,
+  capa_tomate: tomate,
+  capa_lechuga: lechuga,
+  // dulcería del cine (día 16)
+  palomitas,
+  refresco,
+  boleto,
+  claqueta,
+  // granja (día 9)
+  polluelo,
+  polluelo_paso,
+  polluelo_salto,
+  gallina,
+  perro_lunar: perroLunar,
   casita_jardin: casitaJardin,
 };
 

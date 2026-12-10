@@ -1,0 +1,374 @@
+/* Hamburguesería: pedido arriba, grúa que balancea el ingrediente y la pila sobre el plato */
+.pedido {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--e1) 2px;
+  max-width: 460px;
+  margin: 0 auto var(--e3);
+  padding: var(--e2);
+  background:
+    repeating-linear-gradient(transparent 0 11px, color-mix(in srgb, var(--azul) 25%, transparent) 11px 12px),
+    var(--hueso);
+  box-shadow: 0 0 0 3px var(--noche);
+  transform: rotate(-0.6deg);
+}
+
+.mini {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: calc(var(--filas) * 2px);
+}
+
+.miniSprite {
+  --escala: 2;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  filter: brightness(0);
+}
+
+.puesta .miniSprite {
+  filter: none;
+}
+
+.toca {
+  animation: bota 700ms var(--ola) infinite alternate;
+}
+
+.toca .miniSprite {
+  filter: drop-shadow(0 0 4px var(--luz-girasol));
+}
+
+.escenario {
+  --z: 4;
+  position: relative;
+  max-width: 460px;
+  height: clamp(340px, 52vh, 420px);
+  margin: 0 auto var(--e3);
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 39px, color-mix(in srgb, var(--hueso) 10%, transparent) 39px 40px),
+    repeating-linear-gradient(0deg, transparent 0 39px, color-mix(in srgb, var(--hueso) 10%, transparent) 39px 40px),
+    color-mix(in srgb, var(--azul) 35%, var(--azul-noche));
+  box-shadow: 0 0 0 var(--p) var(--noche);
+  cursor: pointer;
+}
+
+/* Ventana a la noche con luna */
+.ventana {
+  position: absolute;
+  right: var(--e4);
+  top: 54px;
+  width: 64px;
+  height: 56px;
+  background:
+    linear-gradient(var(--hueso) 0 0) 14px 10px / 6px 6px no-repeat,
+    linear-gradient(var(--hueso) 0 0) 40px 28px / 4px 4px no-repeat,
+    var(--noche);
+  box-shadow:
+    0 0 0 4px var(--madera),
+    inset 0 0 0 2px var(--azul-noche);
+}
+
+/* Pizarra del menú */
+.menu {
+  position: absolute;
+  left: var(--e4);
+  top: 54px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 64px;
+  padding: var(--e2) 0;
+  background: var(--noche);
+  box-shadow:
+    0 0 0 4px var(--madera),
+    inset 0 0 0 2px var(--azul-noche);
+}
+
+.menu span {
+  width: 36px;
+  height: 4px;
+  background: color-mix(in srgb, var(--hueso) 70%, var(--azul-noche));
+}
+
+.menu span:last-child {
+  width: 24px;
+}
+
+.menuSprite {
+  --escala: 2;
+}
+
+/* Riel de la grúa */
+.riel {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--azul-claro) 0 12px, var(--azul) 12px 24px);
+  box-shadow:
+    inset 0 -4px 0 0 var(--azul),
+    0 4px 0 0 var(--noche);
+}
+
+.carro {
+  position: absolute;
+  inset: 0;
+}
+
+.cuerda {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  display: none;
+  width: 4px;
+  background: repeating-linear-gradient(var(--hueso) 0 4px, var(--crema) 4px 8px);
+  box-shadow: 0 0 0 2px var(--noche);
+  pointer-events: none;
+}
+
+.movil {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--z) * 16px);
+  height: calc(var(--z) * 16px);
+  visibility: hidden;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--noche) 55%, transparent));
+}
+
+.pieza,
+.capa,
+.plato {
+  --escala: var(--z);
+}
+
+.mundo {
+  position: absolute;
+  inset: 0;
+  transition: transform 520ms var(--suave);
+  pointer-events: none;
+}
+
+.mesa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(90deg, var(--madera) 0 28px, color-mix(in srgb, var(--madera) 80%, var(--noche)) 28px 30px);
+  box-shadow:
+    inset 0 6px 0 0 var(--caramelo),
+    0 -3px 0 0 var(--noche);
+}
+
+.plato {
+  position: absolute;
+  left: 50%;
+  margin-left: calc(var(--z) * -8px);
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--noche) 55%, transparent));
+}
+
+.capa {
+  position: absolute;
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--noche) 45%, transparent));
+  animation: asienta 360ms var(--rebote);
+}
+
+.perfecta {
+  animation:
+    asienta 360ms var(--rebote),
+    brilla 700ms var(--ola);
+}
+
+.tambalea {
+  animation:
+    asienta 360ms var(--rebote),
+    tambalea 600ms var(--ola) 1;
+}
+
+.cartel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--girasol);
+  text-shadow:
+    0 3px 0 var(--noche),
+    0 0 14px var(--luz-girasol);
+  pointer-events: none;
+  animation: aviso 1300ms var(--suave) forwards;
+}
+
+.perdida {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--hueso);
+  background: color-mix(in srgb, var(--noche) 82%, transparent);
+  backdrop-filter: blur(3px);
+  cursor: default;
+}
+
+.otra {
+  min-height: 48px;
+  padding: 0 var(--e5);
+  font-family: var(--titulo);
+  font-weight: 700;
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 16px var(--luz-girasol);
+  transition: transform 160ms var(--rebote);
+}
+
+.otra:hover {
+  transform: translateY(-3px);
+}
+
+.cuadro {
+  --escala: 6;
+}
+
+.guia {
+  max-width: 460px;
+  margin: 0 auto var(--e3);
+  min-height: 24px;
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--hueso);
+}
+
+.racha {
+  color: var(--girasol);
+}
+
+.soltar {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  min-height: 56px;
+  margin: 0 auto var(--e3);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -8px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 18px var(--luz-girasol);
+  transition: transform 160ms var(--rebote);
+}
+
+.soltar:not(:disabled):hover {
+  transform: translateY(-3px);
+}
+
+.soltar:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -3px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche);
+}
+
+.soltar:disabled {
+  background: color-mix(in srgb, var(--girasol) 45%, var(--azul-noche));
+  box-shadow: 0 0 0 3px var(--noche);
+  cursor: default;
+}
+
+@keyframes bota {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes asienta {
+  0% {
+    transform: scale(1.1, 0.8);
+    transform-origin: 50% 100%;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes brilla {
+  0%,
+  100% {
+    filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--noche) 45%, transparent));
+  }
+  40% {
+    filter: drop-shadow(0 0 10px var(--girasol));
+  }
+}
+
+@keyframes tambalea {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(2deg);
+  }
+}
+
+@keyframes aviso {
+  0% {
+    transform: translateY(12px) scale(0.6);
+  }
+  20% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(-24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toca,
+  .capa,
+  .perfecta,
+  .tambalea,
+  .cartel {
+    animation: none;
+  }
+  .mundo {
+    transition: none;
+  }
+}

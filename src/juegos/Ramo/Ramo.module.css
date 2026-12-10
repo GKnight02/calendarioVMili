@@ -1,0 +1,490 @@
+/* Florería: toldo, florista, pedido con jarrón y una huerta de nueve macetas */
+.floreria {
+  position: relative;
+  display: grid;
+  gap: var(--e3);
+  max-width: 460px;
+  margin: 0 auto var(--e3);
+  padding: 0 0 var(--e3);
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31px, color-mix(in srgb, var(--hueso) 10%, transparent) 31px 32px),
+    linear-gradient(var(--azul-claro) 0 30%, color-mix(in srgb, var(--azul-claro) 70%, var(--hueso)) 30% 60%, var(--hueso) 60%);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+}
+
+/* Toldo a rayas con flequillo en escalones */
+.toldo {
+  height: 30px;
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 24px, var(--hueso) 24px 48px);
+  box-shadow:
+    inset 0 -6px 0 0 color-mix(in srgb, var(--noche) 25%, transparent),
+    0 6px 0 -2px var(--noche);
+}
+
+.atencion {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e3);
+  padding: 0 var(--e3);
+}
+
+.florista {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  animation: flota 2.4s var(--ola) infinite;
+}
+
+.buho {
+  --escala: 4;
+}
+
+.globo {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  display: grid;
+  align-items: center;
+  padding: var(--e2) var(--e3);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    inset 0 -4px 0 0 var(--crema),
+    0 0 0 3px var(--noche);
+}
+
+.globo::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 12px;
+  width: 6px;
+  height: 6px;
+  background: var(--hueso);
+  box-shadow:
+    -6px 6px 0 0 var(--hueso),
+    -3px 0 0 0 var(--noche),
+    -9px 6px 0 0 var(--noche),
+    -3px 3px 0 0 var(--noche);
+}
+
+/* Mostrador: la nota del pedido y el jarrón donde se arma el ramo */
+.mostrador {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--e3);
+  margin: 0 var(--e3);
+  padding: var(--e3) var(--e3) 0;
+  background: repeating-linear-gradient(90deg, var(--madera) 0 28px, color-mix(in srgb, var(--madera) 80%, var(--noche)) 28px 30px);
+  box-shadow:
+    inset 0 6px 0 0 var(--caramelo),
+    0 0 0 3px var(--noche);
+}
+
+.pedido {
+  display: grid;
+  gap: var(--e1);
+  align-self: center;
+  margin-bottom: var(--e3);
+  padding: var(--e2) var(--e3);
+  font-family: var(--titulo);
+  font-size: 15px;
+  color: var(--noche);
+  background:
+    repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--azul) 22%, transparent) 27px 28px),
+    var(--hueso);
+  box-shadow: 0 0 0 3px var(--noche);
+  transform: rotate(-1.5deg);
+}
+
+.titularPedido {
+  font-size: var(--t-s);
+}
+
+.linea {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-weight: 700;
+  transition: transform var(--medio) var(--rebote);
+}
+
+.icono {
+  --escala: 2;
+}
+
+.completa {
+  color: var(--hoja);
+  text-decoration: line-through;
+  transform: translateX(4px);
+}
+
+.jarron {
+  position: relative;
+  width: 96px;
+  height: 104px;
+}
+
+.jarron[data-lleno='true'] {
+  animation: entrega 700ms var(--rebote);
+}
+
+.vasija {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 0;
+  height: 38px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--hueso) 55%, transparent) 0 0) 6px 6px / 6px 18px no-repeat,
+    var(--azul-claro);
+  box-shadow:
+    inset -6px 0 0 0 var(--azul),
+    0 0 0 3px var(--noche),
+    0 4px 0 3px color-mix(in srgb, var(--noche) 40%, transparent);
+}
+
+.flores {
+  position: absolute;
+  inset: 0 0 30px;
+}
+
+.enRamo {
+  --escala: 2;
+  position: absolute;
+  left: 32px;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: rotate(calc((var(--k) - (var(--n) - 1) / 2) * 24deg / (var(--n) - 1) * 2));
+  animation: entraRamo 420ms var(--rebote) backwards;
+}
+
+/* La huerta: tres por tres */
+.huerta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+  margin: 0 var(--e3);
+  padding: var(--e2);
+  background:
+    linear-gradient(var(--hoja) 0 0) 0 0 / 100% 8px no-repeat,
+    color-mix(in srgb, var(--hoja) 55%, var(--azul-noche));
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--hueso) 14%, transparent),
+    0 0 0 4px var(--noche);
+}
+
+.maceta {
+  --z: 3;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: var(--e1);
+  min-width: 0;
+  min-height: 92px;
+  padding: var(--e2) 0 var(--e1);
+  background: color-mix(in srgb, var(--noche) 35%, var(--hoja));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--noche) 70%, transparent);
+  transition: transform var(--medio) var(--rebote);
+  animation: entrada 480ms var(--rebote) calc(var(--i) * 60ms) backwards;
+}
+
+.maceta:disabled {
+  cursor: default;
+}
+
+.maceta.abierta:not(:disabled):hover {
+  transform: translateY(-3px);
+}
+
+.maceta.abierta:not(:disabled):active {
+  transform: translateY(3px);
+}
+
+.util {
+  background: color-mix(in srgb, var(--girasol) 28%, var(--hoja));
+  box-shadow:
+    0 0 0 3px var(--girasol),
+    0 0 18px var(--luz-girasol);
+}
+
+.planta {
+  position: relative;
+  width: calc(16px * var(--z));
+  height: calc(16px * var(--z));
+}
+
+.flor {
+  --escala: var(--z);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--noche) 55%, transparent));
+  animation:
+    abre 520ms var(--rebote) backwards,
+    mece 1800ms var(--ola) 520ms infinite alternate;
+}
+
+.apuro .flor {
+  animation:
+    abre 1ms linear backwards,
+    tiembla 220ms linear infinite alternate;
+}
+
+.mustia {
+  animation: marchita 700ms var(--suave) forwards !important;
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--noche) 55%, transparent)) saturate(0.2);
+}
+
+/* Brote: un tallito verde que crece */
+.brote {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 6px;
+  height: calc(34px * var(--b));
+  margin-left: -3px;
+  background: var(--hoja);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.brote::before,
+.brote::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  width: 10px;
+  height: 6px;
+  background: var(--hoja);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.brote::before {
+  right: 6px;
+  transform: translateY(-2px);
+}
+
+.brote::after {
+  left: 6px;
+  top: 16px;
+}
+
+/* La abeja: cuerpo a rayas, alas que aletean y un zumbido en círculo */
+.abeja {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: zumba 1300ms var(--ola) infinite alternate;
+}
+
+.abeja i {
+  position: absolute;
+  left: -9px;
+  top: -6px;
+  width: 18px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--girasol) 0 4px, var(--noche) 4px 6px);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.abeja::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: -16px;
+  width: 12px;
+  height: 8px;
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px var(--noche);
+  animation: aletea 120ms steps(2) infinite alternate;
+}
+
+.tierra {
+  width: calc(16px * var(--z));
+  height: 14px;
+  background: linear-gradient(var(--caramelo) 0 4px, var(--madera) 4px);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 4px 0 0 var(--noche);
+}
+
+/* Barrita de vida de la flor */
+.tiempo {
+  width: 82%;
+  height: 6px;
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+}
+
+.tiempo span {
+  display: block;
+  height: 100%;
+  background: var(--girasol);
+}
+
+.apuro .tiempo span {
+  background: var(--fresa);
+}
+
+.marchito {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--hueso);
+  background: color-mix(in srgb, var(--noche) 82%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.otra {
+  min-height: 48px;
+  padding: 0 var(--e5);
+  font-family: var(--titulo);
+  font-weight: 700;
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 16px var(--luz-girasol);
+  transition: transform 160ms var(--rebote);
+}
+
+.otra:hover {
+  transform: translateY(-3px);
+}
+
+.cuadro {
+  --escala: 6;
+}
+
+@keyframes flota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes entrada {
+  0% {
+    transform: translateY(24px) scale(0.6);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes abre {
+  0% {
+    transform: scale(0.2, 0.1);
+  }
+  60% {
+    transform: scale(1.12, 1.18);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes mece {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes tiembla {
+  0% {
+    transform: translateX(-2px) rotate(-4deg);
+  }
+  100% {
+    transform: translateX(2px) rotate(4deg);
+  }
+}
+
+@keyframes marchita {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  100% {
+    transform: rotate(38deg) translateY(10px) scale(0.7, 0.55);
+  }
+}
+
+@keyframes zumba {
+  0% {
+    transform: translate(-22px, -4px);
+  }
+  50% {
+    transform: translate(10px, 8px);
+  }
+  100% {
+    transform: translate(24px, -6px);
+  }
+}
+
+@keyframes aletea {
+  0% {
+    transform: translateY(0) scaleY(1);
+  }
+  100% {
+    transform: translateY(2px) scaleY(0.5);
+  }
+}
+
+@keyframes entraRamo {
+  0% {
+    transform: translateY(-40px) scale(0.4);
+  }
+  100% {
+  }
+}
+
+@keyframes entrega {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-12px) scale(1.06, 1.1);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .florista,
+  .maceta,
+  .flor,
+  .apuro .flor,
+  .mustia,
+  .abeja,
+  .abeja::before,
+  .enRamo,
+  .jarron {
+    animation: none !important;
+  }
+}

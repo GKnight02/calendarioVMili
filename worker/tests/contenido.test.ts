@@ -48,7 +48,7 @@ describe('docs/CONTENIDO.md', () => {
   it('el revisor detecta días que no se pueden ganar', () => {
     const malos = structuredClone(dias);
     // pregunta con opciones donde la respuesta no es ninguna
-    malos[6].respuestas = ['Orquídeas'];
+    malos[4].respuestas = ['Orquídeas'];
     // ítems y palabras repetidos
     (malos[2].config.items as string[])[1] = 'Sublime';
     (malos[5].config.palabras as string[])[1] = 'fresa';
@@ -60,7 +60,7 @@ describe('docs/CONTENIDO.md', () => {
       zonas: Array.from({ length: malos[22].puntaje_min! }, () => ({ x: 50, y: 50, r: 6 })),
     };
     const { errores } = revisar(malos);
-    expect(errores.some((e) => e.startsWith('Día 7') && e.includes('ninguna respuesta coincide'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 5') && e.includes('ninguna respuesta coincide'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 3') && e.includes('repetidos'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 6') && e.includes('repetidas'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 23') && e.includes('encimadas'))).toBe(true);
@@ -69,7 +69,14 @@ describe('docs/CONTENIDO.md', () => {
   it('el revisor detecta ahorcados y películas mal armados', () => {
     const malos = structuredClone(dias);
     (malos[14].config.pistas_palabras as string[]).pop();
-    malos[15].respuestas = ['Titanic|Up'];
+    // el revisor de películas sigue ahí aunque ningún día lo use hoy
+    malos[15] = {
+      ...malos[15],
+      tipo: 'emojis',
+      config: { enunciado: 'x', peliculas: [{ emojis: 'a' }, { emojis: 'b' }, { emojis: 'c' }] },
+      respuestas: ['Titanic|Up'],
+      puntaje_min: null,
+    };
     malos[22].config.cambios = [...(malos[22].config.cambios as object[]), { x: 18, y: 7, c: 'R' }];
     const { errores } = revisar(malos);
     expect(errores.some((e) => e.startsWith('Día 15') && e.includes('pistas_palabras'))).toBe(true);
@@ -78,9 +85,17 @@ describe('docs/CONTENIDO.md', () => {
     expect(errores.some((e) => e.startsWith('Día 23') && e.includes('demasiado juntos'))).toBe(true);
   });
 
+  it('el revisor detecta pedidos del combo con piezas que no existen', () => {
+    const malos = structuredClone(dias);
+    malos[15].config.pedidos = { palomitas: 5, pizza: 3, boleto: 0 };
+    const { errores } = revisar(malos);
+    expect(errores.some((e) => e.startsWith('Día 16') && e.includes('"pizza"'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 16') && e.includes('"boleto"'))).toBe(true);
+  });
+
   it('acepta la respuesta aunque cambien tildes y mayúsculas respecto a la opción', () => {
     const otros = structuredClone(dias);
-    otros[6].respuestas = ['ROSAS Y TULIPÁNES'];
+    otros[4].respuestas = ['QUÉ LO NUESTRO SE QUEDE NUESTRO|CIELO ROJO|ME MUERO'];
     expect(revisar(otros).errores).toEqual([]);
   });
 });

@@ -12,6 +12,10 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { leerContenido, type DiaContenido } from '../scripts/contenido';
 import { avanzar, generar as generarLaberinto, libre, type Punto } from '../src/juegos/Laberinto/mapa';
+import { mejorJugada } from '../src/juegos/Combo/bot';
+import { esJugada, LADO, PIEZAS, type Celda } from '../src/juegos/Combo/tablero';
+import { decidir } from '../src/juegos/Polluelo/bot';
+import { construirNivel, parametrosDe, type Pollo } from '../src/juegos/Polluelo/nivel';
 import { PALETA } from '../src/sprites/paleta';
 import { spritePorNombre } from '../src/sprites/dibujos';
 import { botonCon, Navegador, type Pagina } from './navegador';
@@ -383,6 +387,171 @@ async function colorear(p: Pagina, _d: DiaContenido, config: Config): Promise<Re
   return 'ganado';
 }
 
+async function heladero(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const MOSTRADOR = `document.querySelector('[data-fase]')`;
+  const fase = () => p.js<string>(`${MOSTRADOR}.dataset.fase`);
+  const turno = (que: string) => p.esperar(`${MOSTRADOR}.dataset.fase === 'turno'`, 15000, que);
+  const sabor = (i: number) => p.clic(`document.querySelectorAll('[role=group] button')[${i}]`);
+  const secuencia = () => p.js<number[]>(`${MOSTRADOR}.dataset.secuencia.split(',').map(Number)`);
+  const rondas = config.rondas ?? 8;
+  // Primero un error a propósito: pierde una vida y el pedido se repite igual.
+  await turno('el primer turno');
+  const primera = await secuencia();
+  await sabor((primera[0] + 1) % 4);
+  await p.esperar(`document.body.innerText.includes('Ese no era')`, 3000, 'el aviso del error');
+  await turno('que se repita el pedido');
+  expect(await secuencia(), 'el pedido se repite igual').toEqual(primera);
+  for (let ronda = 1; ronda <= rondas; ronda++) {
+    await turno(`el turno de la ronda ${ronda}`);
+    const seq = await secuencia();
+    expect(seq).toHaveLength(ronda + 1);
+    for (const s of seq) await sabor(s);
+    if (ronda < rondas) await p.esperar(`${MOSTRADOR}.dataset.fase === 'mostrando'`, 5000, 'el siguiente pedido');
+  }
+  await p.esperar(`${MOSTRADOR}.dataset.fase === 'fin'`, 3000, 'el final');
+  expect(await fase()).toBe('fin');
+  return 'ganado';
+}
+
+async function panqueques(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const meta = config.meta ?? 8;
+  const COCINA = `document.querySelector('[data-partida]')`;
+  // Primero un error a propósito: tocar un panqueque crudo cuesta una vida.
+  await p.esperar(`document.querySelector('[data-pan][data-fase=lado1][data-lista=no]')`, 8000, 'un panqueque cocinándose');
+  await p.clic(`document.querySelector('[data-pan][data-fase=lado1][data-lista=no]')`);
+  await p.esperar(`document.body.innerText.includes('Aún está cruda')`, 3000, 'el aviso de panqueque crudo');
+  // Luego sirve todos en su punto: voltea cuando está listo y sirve cuando la otra cara también lo está.
+  const limite = Date.now() + 120000;
+  while (Date.now() < limite) {
+    if ((await p.js<string>(`${COCINA}.dataset.partida`)) === 'fin') break;
+    const lista = await p.js<number>(`(() => { const e = document.querySelector('[data-pan][data-lista=si]'); return e ? Number(e.dataset.pan) : -1; })()`);
+    if (lista >= 0) await p.clic(`document.querySelector('[data-pan="${lista}"]')`);
+    await p.pausa(80);
+  }
+  await p.esperar(`${COCINA}.dataset.partida === 'fin'`, 3000, `servir los ${meta} panqueques`);
+  return 'ganado';
+}
+
+async function hamburguesa(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const pisos = config.pisos ?? 8;
+  const ESCENA = `document.querySelector('[data-partida]')`;
+  const limite = Date.now() + 150000;
+  while (Date.now() < limite) {
+    const estado = await p.js<{ partida: string; fase: string; dx: number }>(
+      `({ partida: ${ESCENA}.dataset.partida, fase: ${ESCENA}.dataset.fase, dx: Number(${ESCENA}.dataset.dx) })`,
+    );
+    if (estado.partida === 'fin') break;
+    if (estado.partida === 'perdido') await p.clic(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Otra vez')`);
+    else if (estado.fase === 'mueve' && Math.abs(estado.dx) < 12) await p.clic(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Soltar')`);
+    await p.pausa(8);
+  }
+  await p.esperar(`${ESCENA}.dataset.partida === 'fin'`, 3000, `apilar las ${pisos} capas`);
+  return 'ganado';
+}
+
+async function ramo(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const ESCENA = `document.querySelector('[data-partida]')`;
+  const UTIL = `document.querySelector('[data-maceta][data-util=si]')`;
+  // Primero un error a propósito: una flor que no es del pedido cuesta una vida.
+  await p.esperar(`document.querySelector('[data-maceta][data-util=no]')`, 12000, 'una flor que no es del pedido');
+  await p.clic(`document.querySelector('[data-maceta][data-util=no]')`);
+  await p.esperar(`/no lleva|abeja/.test(document.body.innerText)`, 3000, 'el aviso de flor equivocada');
+  const limite = Date.now() + 150000;
+  while (Date.now() < limite) {
+    if ((await p.js<string>(`${ESCENA}.dataset.partida`)) === 'fin') break;
+    if (await p.js(`!!${UTIL}`)) await p.clic(UTIL);
+    await p.pausa(60);
+  }
+  await p.esperar(`${ESCENA}.dataset.partida === 'fin'`, 3000, `entregar los ${config.ramos ?? 4} ramos`);
+  return 'ganado';
+}
+
+async function polluelo(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const ESCENA = `document.querySelector('[data-partida]')`;
+  const par = parametrosDe(config.dificultad);
+  const nivel = construirNivel(par.ritmo);
+  const tecla = (tipo: 'keydown' | 'keyup', code: string) => `window.dispatchEvent(new KeyboardEvent('${tipo}', { code: '${code}' }));`;
+  const estado = () => p.js<(Pollo & { t: number }) | null>(`(() => { const e = ${ESCENA}.dataset.estado; return e ? JSON.parse(e) : null; })()`);
+  await p.esperar(`!!${ESCENA}.dataset.estado`, 5000, 'que arranque el juego');
+  // Primero se tira a la primera zanja a propósito: pierde una vida y vuelve a la salida.
+  await p.js(tecla('keydown', 'ArrowRight'));
+  await p.esperar(`document.body.innerText.includes('la zanja')`, 20000, 'caer en la primera zanja');
+  await p.js(tecla('keyup', 'ArrowRight'));
+  await p.pausa(300);
+  const salida = await estado();
+  expect(salida!.x, 'vuelve a la salida').toBeLessThan(60);
+  // Ahora lo juega el bot: mira el estado del juego, decide con la misma física y aprieta teclas de verdad.
+  const memoria = { saltando: false };
+  let der = false;
+  let salto = false;
+  const limite = Date.now() + 150000;
+  while (Date.now() < limite) {
+    const fase = await p.js<string>(`${ESCENA}.dataset.partida`);
+    if (fase === 'fin') break;
+    if (fase === 'perdido') await p.clic(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Otra vez')`);
+    const s = await estado();
+    if (!s) continue;
+    const e = decidir(s, nivel, s.t, par, memoria);
+    let js = '';
+    if (e.der !== der) js += tecla(e.der ? 'keydown' : 'keyup', 'ArrowRight');
+    if (e.salto !== salto) js += tecla(e.salto ? 'keydown' : 'keyup', 'Space');
+    if (js) await p.js(js);
+    der = e.der;
+    salto = e.salto;
+    await p.pausa(8);
+  }
+  await p.js(tecla('keyup', 'ArrowRight') + tecla('keyup', 'Space'));
+  await p.esperar(`${ESCENA}.dataset.partida === 'fin'`, 3000, 'llegar con mamá');
+  return 'ganado';
+}
+
+async function combo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resultado> {
+  const TABLERO = `document.querySelector('[data-tablero]')`;
+  const estado = () =>
+    p.js<{ partida: string; celdas: Celda[]; faltan: number[]; movs: number }>(
+      `(() => { const t = ${TABLERO}; return { partida: t.dataset.partida, faltan: t.dataset.faltan.split(',').map(Number), movs: Number(t.dataset.movs), celdas: t.dataset.tablero.split(',').map(Number).map((v, i) => ({ id: i, t: v % 10, s: v >= 10, caida: 0 })) }; })()`,
+    );
+  const pieza = (i: number) => `document.querySelector('[data-i="${i}"]')`;
+  const quieto = (que: string) => p.esperar(`['jugando', 'fin', 'perdido'].includes(${TABLERO}.dataset.partida)`, 20000, que);
+  await quieto('que aparezca el tablero');
+  // Primero un cambio que no arma nada: las piezas vuelven y no cuesta movimiento.
+  const inicio = await estado();
+  let mala = -1;
+  for (let i = 0; i < LADO * LADO - 1 && mala < 0; i++) if (i % LADO < LADO - 1 && !esJugada(inicio.celdas, i, i + 1)) mala = i;
+  expect(mala, 'hay un cambio que no sirve').toBeGreaterThanOrEqual(0);
+  await p.clic(pieza(mala));
+  await p.clic(pieza(mala + 1));
+  await p.esperar(`document.body.innerText.includes('no arma nada')`, 3000, 'el aviso de cambio inútil');
+  await quieto('que vuelvan las piezas');
+  expect((await estado()).movs, 'un cambio inútil no cuesta movimiento').toBe(inicio.movs);
+  // Ahora juega la jugadora automática: la primera con un deslizamiento del dedo, las demás tocando.
+  const limite = Date.now() + 150000;
+  let jugada = 0;
+  while (Date.now() < limite) {
+    await quieto('el siguiente turno');
+    const e = await estado();
+    if (e.partida === 'fin') break;
+    if (e.partida === 'perdido') {
+      await p.clic(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Otra vez')`);
+      continue;
+    }
+    const j = mejorJugada(e.celdas, e.faltan, PIEZAS.length);
+    expect(j, 'siempre queda una jugada').not.toBeNull();
+    const [a, b] = j!;
+    if (jugada++ === 0) {
+      const desde = await p.centro(pieza(a));
+      const hasta = await p.centro(pieza(b));
+      await p.arrastrar([desde, { x: (desde.x + hasta.x) / 2, y: (desde.y + hasta.y) / 2 }, hasta], 4, 10);
+    } else {
+      await p.clic(pieza(a));
+      await p.clic(pieza(b));
+    }
+    await p.esperar(`${TABLERO}.dataset.partida !== 'jugando'`, 3000, 'que arranque la jugada');
+  }
+  await p.esperar(`${TABLERO}.dataset.partida === 'fin'`, 3000, 'cumplir el pedido');
+  return 'ganado';
+}
+
 async function textoLibre(p: Pagina, d: DiaContenido): Promise<Resultado> {
   await conFallo(p, () => escribirYProbar(p, 'zzz no es'), 'respuesta mala');
   await escribirYProbar(p, d.respuestas![0]);
@@ -544,6 +713,12 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   ahorcado,
   emojis,
   colorear,
+  heladero,
+  panqueques,
+  hamburguesa,
+  ramo,
+  polluelo,
+  combo,
   cancion,
   cesar,
   rascagana,

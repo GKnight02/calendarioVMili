@@ -47,7 +47,7 @@ en `pregunta`, la forma de la tarjeta). Si lo quitas, el juego usa el suyo por d
 Los disponibles están en `src/juegos/ambientes.ts` y se ven en `/sala`:
 `calendario`, `cocina`, `chocolateria`, `floreria`, `karaoke`, `mercado`, `cumpleanos`,
 `album`, `polleria`, `dulceria`, `viaje`, `carta`, `pintura`, `pizarra`, `jardin`, `cine`,
-`boveda`, `recuerdos`, `raspadita`, `perfil`, `feria`, `girasol`, `detective`, `estrellas`.
+`heladeria`, `desayuno`, `hamburgueseria`, `boveda`, `recuerdos`, `raspadita`, `perfil`, `feria`, `granja`, `girasol`, `detective`, `estrellas`.
 
 ## Convenciones del contenido
 
@@ -72,9 +72,9 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
   "Vale por un día de consentirte" y el video va en `media_premio`.
 - **Todos**: se agregó `ambiente` a cada `config`.
 - **Ronda de cambios del 9 de diciembre**: día 1 pregunta nueva; día 2 solo "crema volteada"; día 3 premio a
-  elegir; día 4 con 16 parejas; día 6 con 12 palabras; día 8 rompecabezas 5×5 de un gatito pixel art original
-  (no se usa ningún personaje con derechos); día 9 pasa a acertijo; día 10 con `aviso`; días 11, 12 y 18
-  con premios nuevos; día 13 pasa a `colorear` (juego nuevo); día 15 con 4 palabras; día 16 con 3 películas;
+  elegir; día 4 con 16 parejas; día 6 con 12 palabras; día 7 pasa a `ramo` (juego nuevo de flores); día 8 rompecabezas 5×5 de un perrito pixel art original
+  (no se usa ningún personaje con derechos); día 9 pasa a `polluelo` (juego nuevo de plataformas); día 10 con `aviso`; día 11 pasa a `heladero` (juego nuevo, estilo Simón); día 12 pasa a `panqueques` y día 20 a `hamburguesa` (juegos nuevos); días 12 y 18
+  con premios nuevos; día 13 pasa a `colorear` (juego nuevo); día 15 con 4 palabras; día 16 pasa a `combo` (juego nuevo, estilo tres en raya en la dulcería del cine);
   día 18 pasa a sopa de letras; día 21 sin el jugo de papaya; día 22 más largo y sin video; día 23 con 8
   diferencias sobre un dibujo; día 24 pasa a memoria.
 
@@ -112,6 +112,9 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | atrapadulces | dulces atrapados | al acabar `duracion_seg`; si no llega al mínimo, puede reintentar |
 | diferencias | diferencias encontradas | al encontrar la última |
 | rompecabezas, laberinto, colorear | 1 | al completarlo |
+| ramo | ramos entregados | al entregar el último ramo |
+| polluelo | 1 | al llegar con mamá gallina |
+| combo | 1 | al cumplir el pedido dentro de los movimientos |
 | rascagana, ruleta, carta | 1 | al terminar de rascar, girar o leer |
 
 En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el navegador puede verlas. Es aceptable para un juego de habilidad.
@@ -123,26 +126,26 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 1 | pregunta | Donde empezó todo | Vale por un Bon o Bon |
 | 2 | acertijo | Del molde al plato | Vale por una crema volteada con coco |
 | 3 | ordenar | Tu ranking dulce | Vale por un chocolate a elegir (Sublime, Triángulo, Princesa o Vizio) |
-| 4 | memoria | Parejas en flor (16 parejas) | Vale por un ramo de girasoles |
-| 5 | pregunta | Adivina quién canta (en espera) | Vale por una noche de karaoke de Carlos Rivera |
-| 6 | sopaletras | Todo lo que te gusta (12 palabras) | Vale por un jugo de fresa |
-| 7 | pregunta | Flores de cumpleaños | Vale por un abrazo de 1 minuto |
-| 8 | rompecabezas | Un gatito en 25 piezas | Vale por una salida a donde tú elijas |
-| 9 | acertijo | Dorado y a la brasa | Vale por un pollo a la brasa |
-| 10 | atrapadulces | Lluvia de dulces (con aviso) | Vale por una bolsa de gomitas |
-| 11 | acertijo | ¿Dónde estamos? (en espera) | Vale por una tarde de helados |
-| 12 | pregunta | Termina la frase (en espera) | Vale por un desayuno sorpresa |
-| 13 | colorear | Tus colores | Vale por un peluche |
-| 14 | pregunta | Verdadero o falso (en espera) | Vale por un crepe |
-| 15 | ahorcado | Letra por letra (4 palabras) | Vale por una cajita de Ferrero Rocher |
-| 16 | emojis | Triple función | Vale por una salida al cine |
+| 4 | memoria | Parejas en flor (16 parejas) | Vale por un abrazo de 1 minuto |
+| 5 | pregunta | Adivina quién canta (en espera) | Vale por un masaje de manos de 10 minutos |
+| 6 | sopaletras | Todo lo que te gusta (12 palabras) | Vale por un desayuno |
+| 7 | ramo | Ramos a pedido (4 ramos) | Vale por una bolsa de gomitas |
+| 8 | rompecabezas | Un perrito en 25 piezas | Vale por un crepe |
+| 9 | polluelo | Mamá gallina | Vale por una cajita de Ferrero Rocher |
+| 10 | atrapadulces | Lluvia de dulces (con aviso) | Vale por un postre a elección |
+| 11 | heladero | Pedido de helados (8 rondas) | Vale por una tarde de helados |
+| 12 | panqueques | Panqueques al punto (8 panqueques) | Vale por un favor |
+| 13 | colorear | Tus colores | Vale por una pizza |
+| 14 | pregunta | Verdadero o falso (en espera) | Vale por un peluche |
+| 15 | ahorcado | Letra por letra (4 palabras) | Vale por un ramo |
+| 16 | combo | Combo de cine (20 movimientos) | Vale por una salida al cine |
 | 17 | cesar | Mensaje secreto | Vale por un "sí" a lo que pidas |
 | 18 | sopaletras | Antojos de medianoche | Vale por un antojo a medianoche |
-| 19 | rascagana | Rasca y gana | Vale por un favor |
-| 20 | pregunta | ¿Cuánto me conoces? (en espera) | Vale por una hamburguesa |
+| 19 | rascagana | Rasca y gana | Vale por ir a comer pollo a la brasa |
+| 20 | hamburguesa | Arma tu hamburguesa (8 pisos) | Vale por una hamburguesa |
 | 21 | ruleta | La ruleta de la suerte | Lo que salga en la ruleta |
-| 22 | laberinto | El camino del girasol (14×14) | Vale por un día de consentirte |
-| 23 | diferencias | Encuentra las 8 diferencias | Vale por un postre a elección |
+| 22 | laberinto | El camino del girasol (14×14) | Vale por una salida a donde tú elijas |
+| 23 | diferencias | Encuentra las 8 diferencias | Vale por un día de consentirte |
 | 24 | memoria | Todo lo que ganaste | Vale por una cena especial |
 | 25 | carta | Para ti | El regalo principal, entregado en persona |
 
@@ -251,8 +254,8 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 16,
-  "premio": "Vale por un ramo de girasoles",
-  "premio_sprite": "girasoles",
+  "premio": "Vale por un abrazo de 1 minuto",
+  "premio_sprite": "corazon",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -282,7 +285,9 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
       },
       {
         "enunciado": "Escucha el fragmento. ¿Qué canción es?",
-        "audio": "media/TODO.mp3",
+        "audio": "media/q7m2x.mp3",
+        "inicio_seg": 60,
+        "duracion_seg": 10,
         "opciones": ["Me Muero", "Regrésame Mi Corazón", "Voy a Amarte", "Recuérdame"]
       }
     ]
@@ -290,8 +295,8 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
   "respuestas": ["Que Lo Nuestro Se Quede Nuestro|Cielo Rojo|Me Muero"],
   "pistas": ["Dos de las tres las has cantado en voz alta", "La inventada suena a otra que sí existe, pero con un color distinto"],
   "puntaje_min": null,
-  "premio": "Vale por una noche de karaoke de Carlos Rivera",
-  "premio_sprite": "microfono",
+  "premio": "Vale por un masaje de manos de 10 minutos",
+  "premio_sprite": "corazon",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -317,34 +322,35 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 12,
-  "premio": "Vale por un jugo de fresa",
-  "premio_sprite": "jugo_fresa",
+  "premio": "Vale por un desayuno",
+  "premio_sprite": "taza",
   "media_premio": null,
   "mensaje": "TODO"
 }
 ```
 
-### Día 7 · pregunta
+### Día 7 · ramo (juego nuevo)
+
+Florería: llegan pedidos de ramos ("2 rosas, 1 girasol...") y en una huerta de 9 macetas brotan flores (brote, flor abierta,
+marchita). Hay que cortar solo las del pedido mientras están abiertas. Una flor que no es del pedido o una abeja cuesta una
+vida (4 en fácil). Cada ramo lleva una flor más que el anterior (3, 4, 5, 6...). Con `ramos: 4` dura poco más de un minuto.
+Es de habilidad: `puntaje_min` debe ser igual a `ramos`.
 
 ```json
 {
   "dia": 7,
-  "titulo": "Flores de cumpleaños",
-  "tipo": "pregunta",
+  "titulo": "Ramos a pedido",
+  "tipo": "ramo",
   "config": {
-    "ambiente": "cumpleanos",
-    "preguntas": [
-      {
-        "enunciado": "¿Qué flores te regalé en tu cumpleaños?",
-        "opciones": ["Girasoles", "Rosas y tulipanes", "Lirios", "Margaritas"]
-      }
-    ]
+    "ambiente": "floreria",
+    "enunciado": "Corta las flores que pide cada ramo",
+    "ramos": 4
   },
-  "respuestas": ["Rosas y tulipanes"],
-  "pistas": ["Las amarillas fueron en otra ocasión", "Fueron dos tipos de flores"],
-  "puntaje_min": null,
-  "premio": "Vale por un abrazo de 1 minuto",
-  "premio_sprite": "corazon",
+  "respuestas": null,
+  "pistas": [],
+  "puntaje_min": 4,
+  "premio": "Vale por una bolsa de gomitas",
+  "premio_sprite": "gomitas",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -352,47 +358,57 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
 
 ### Día 8 · rompecabezas
 
-Rompecabezas de 5×5 con un dibujo pixel art original (`gatito_lunar`, en `src/sprites/dibujos/escenas.ts`).
+Rompecabezas de 5×5 con un dibujo pixel art original (`perro_lunar`, en `src/sprites/dibujos/escenas.ts`).
 Si prefieres otra imagen, ponla en `public/media` y agrega `"imagen": "media/archivo.webp"` (cuadrada): gana al sprite.
 
 ```json
 {
   "dia": 8,
-  "titulo": "Un gatito en 25 piezas",
+  "titulo": "Un perrito en 25 piezas",
   "tipo": "rompecabezas",
   "config": {
     "ambiente": "album",
-    "enunciado": "Arma el dibujo del gatito",
-    "sprite": "gatito_lunar",
+    "enunciado": "Arma el dibujo del perrito",
+    "sprite": "perro_lunar",
     "piezas": 25
   },
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 1,
-  "premio": "Vale por una salida a donde tú elijas",
-  "premio_sprite": "mapa",
+  "premio": "Vale por un crepe",
+  "premio_sprite": "crepe",
   "media_premio": null,
   "mensaje": "TODO"
 }
 ```
 
-### Día 9 · acertijo
+### Día 9 · polluelo (juego nuevo)
+
+Un polluelo quiere llegar con su mamá gallina. Es un juego de plataformas por una granja: el polluelo se mueve a los
+lados y salta (mantener apretado salta más alto; hay un instante de gracia al dejar un borde y se recuerda un salto
+pulsado justo antes de aterrizar). Hay zanjas de 2 a 4 baldosas, un tablón de apoyo en las anchas, fardos y cajones
+para saltar, una escalera de cajas, tablones colgados hasta un muro, dos carretas que van y vienen sobre zanjas largas,
+semillas para recoger y banderitas de puesto. Si cae a una zanja pierde una vida y vuelve al último puesto; sin vidas
+empieza de nuevo (fácil 5, media 4, difícil 3; en difícil las carretas van más rápido y hay menos instante de gracia).
+Dura unos 30 segundos corriendo sin parar y 1 a 2 minutos jugando con cuidado.
+El nivel está en `src/juegos/Polluelo/nivel.ts`; hay un jugador automático (`bot.ts`) que lo termina en los tests,
+así que cualquier cambio del nivel que lo vuelva imposible rompe `npm test`.
+Es de habilidad: `puntaje_min` es 1 (llegar con mamá).
 
 ```json
 {
   "dia": 9,
-  "titulo": "Dorado y a la brasa",
-  "tipo": "acertijo",
+  "titulo": "Mamá gallina",
+  "tipo": "polluelo",
   "config": {
-    "ambiente": "polleria",
-    "enunciado": "Doy vueltas y vueltas sobre el carbón, llego dorado con papas fritas y ensalada, y nunca me falta el ají. ¿Qué soy?",
-    "placeholder": "una comida"
+    "ambiente": "granja",
+    "enunciado": "Lleva al polluelo con su mamá sin caer en las zanjas"
   },
-  "respuestas": ["pollo a la brasa", "un pollo a la brasa", "el pollo a la brasa", "pollo a la braza", "pollito a la brasa", "pollo"],
-  "pistas": ["Se come con la mano, sin vergüenza", "Lo pides en cuarto, medio o entero"],
-  "puntaje_min": null,
-  "premio": "Vale por un pollo a la brasa",
-  "premio_sprite": "pollo",
+  "respuestas": null,
+  "pistas": [],
+  "puntaje_min": 1,
+  "premio": "Vale por una cajita de Ferrero Rocher",
+  "premio_sprite": "ferrero",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -417,8 +433,8 @@ Si prefieres otra imagen, ponla en `public/media` y agrega `"imagen": "media/arc
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 15,
-  "premio": "Vale por una bolsa de gomitas",
-  "premio_sprite": "gomitas",
+  "premio": "Vale por un postre a elección",
+  "premio_sprite": "postre",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -426,28 +442,29 @@ Si prefieres otra imagen, ponla en `public/media` y agrega `"imagen": "media/arc
 
 ## Días 11 a 20 · media
 
-La segunda semana mezcla recuerdos de ustedes (días 11 y 12) con juegos de habilidad.
-Aquí está la mayoría de los TODO, porque son datos que solo tú sabes.
+La segunda semana es sobre todo de habilidad: helados, panqueques y la torre de hamburguesa.
+Los TODO que quedan aquí son sobre todo los mensajes, que solo tú sabes escribir.
 
-### Día 11 · acertijo
+### Día 11 · heladero (juego nuevo)
 
-Un lugar importante para ustedes (la primera cita, donde se dieron el primer beso...).
-Las 3 pistas se ven desde el inicio; las de `pistas` aparecen si falla.
+El heladero dicta un pedido de sabores (Fresa, Vainilla, Chocolate, Maracuyá) y hay que repetirlo en el mismo
+orden, como un Simón. Cada ronda suma un sabor. Con `rondas: 8` el pedido llega a 9 sabores y la partida dura
+unos 2 minutos. En media tiene 3 vidas; si se acaban "se derrite el pedido" y empieza de cero.
+Es de habilidad: `puntaje_min` debe ser igual a `rondas`. Pasa por el servidor como cualquier puntaje.
 
 ```json
 {
   "dia": 11,
-  "titulo": "¿Dónde estamos?",
-  "tipo": "acertijo",
+  "titulo": "Pedido de helados",
+  "tipo": "heladero",
   "config": {
-    "ambiente": "viaje",
-    "enunciado": "Adivina el lugar con estas 3 pistas",
-    "pistas_visibles": ["TODO: pista 1", "TODO: pista 2", "TODO: pista 3"],
-    "placeholder": "nombre del lugar"
+    "ambiente": "heladeria",
+    "enunciado": "Repite el pedido del heladero",
+    "rondas": 8
   },
-  "respuestas": ["TODO: nombre del lugar", "TODO: otra forma de decirlo"],
-  "pistas": ["TODO: pista extra"],
-  "puntaje_min": null,
+  "respuestas": null,
+  "pistas": [],
+  "puntaje_min": 8,
   "premio": "Vale por una tarde de helados",
   "premio_sprite": "helado",
   "media_premio": null,
@@ -455,29 +472,27 @@ Las 3 pistas se ven desde el inicio; las de `pistas` aparecen si falla.
 }
 ```
 
-### Día 12 · pregunta
+### Día 12 · panqueques (juego nuevo)
 
-Una frase bonita que le hayas dicho alguna vez. Ella escribe el final.
+Tres sartenes al fuego. Cada panqueque se cocina por un lado, hay que tocarlo cuando está dorado para voltearlo
+y otra vez cuando la segunda cara también lo está para servirlo en el plato. Crudo o quemado cuesta una vida
+(3 en media). Con `meta: 8` la partida dura menos de un minuto. Es de habilidad: `puntaje_min` debe ser igual a `meta`.
 
 ```json
 {
   "dia": 12,
-  "titulo": "Termina la frase",
-  "tipo": "pregunta",
+  "titulo": "Panqueques al punto",
+  "tipo": "panqueques",
   "config": {
-    "ambiente": "carta",
-    "preguntas": [
-      {
-        "enunciado": "Completa lo que te dije: «TODO: inicio de la frase...»",
-        "placeholder": "el final de la frase"
-      }
-    ]
+    "ambiente": "desayuno",
+    "enunciado": "Sirve los panqueques en su punto",
+    "meta": 8
   },
-  "respuestas": ["TODO: final de la frase"],
-  "pistas": ["TODO: cuándo te lo dije"],
-  "puntaje_min": null,
-  "premio": "Vale por un desayuno sorpresa",
-  "premio_sprite": "taza",
+  "respuestas": null,
+  "pistas": [],
+  "puntaje_min": 8,
+  "premio": "Vale por un favor",
+  "premio_sprite": "vale",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -503,8 +518,8 @@ En media, si pinta con el color equivocado se ve y lo corrige pintando encima.
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 1,
-  "premio": "Vale por un peluche",
-  "premio_sprite": "osito",
+  "premio": "Vale por una pizza",
+  "premio_sprite": "pizza",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -530,8 +545,8 @@ En media, si pinta con el color equivocado se ve y lo corrige pintando encima.
   "respuestas": ["Falso|Verdadero|Verdadero|Falso|Verdadero"],
   "pistas": ["Hay 3 verdaderas y 2 falsas"],
   "puntaje_min": null,
-  "premio": "Vale por un crepe",
-  "premio_sprite": "crepe",
+  "premio": "Vale por un peluche",
+  "premio_sprite": "osito",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -558,37 +573,40 @@ una pasa a la siguiente con los que le queden, y si se caen todos vuelve a empez
   "respuestas": ["FERRERO ROCHER|GIRASOL|CREMA VOLTEADA|JUGO DE FRESA"],
   "pistas": null,
   "puntaje_min": null,
-  "premio": "Vale por una cajita de Ferrero Rocher",
-  "premio_sprite": "ferrero",
+  "premio": "Vale por un ramo",
+  "premio_sprite": "girasoles",
   "media_premio": null,
   "mensaje": "TODO"
 }
 ```
 
-### Día 16 · emojis
+### Día 16 · combo (juego nuevo)
 
-Tres películas, una por función. Escribe cada una y al final se revisan juntas; si falla,
-se le dice cuáles están bien. En `respuestas`, cada fila son las tres unidas por `|`: para cada
-película vale cualquiera de las formas que aparezcan en esa posición.
+Combo de cine: tablero de 7×7 con seis piezas de la dulcería (palomitas, refrescos, boletos, gomitas,
+chocolates y claquetas). Se cambian dos piezas vecinas para juntar 3 o más iguales; las que
+estallan caen y las de arriba rellenan, así que hay cascadas. Una línea de 4 deja una estrella que limpia
+su fila y su columna (y las estrellas que encuentre en el camino). El pedido de la función pide cierta
+cantidad de palomitas, refrescos y boletos, y hay un número fijo de movimientos: si se acaban antes de
+cumplir el pedido, puede jugar otra vez. Si no queda ninguna jugada, el tablero se baraja solo. Si se
+queda quieta unos segundos, se ilumina una jugada. Con la dificultad media son 20 movimientos y un
+pedido de 14 palomitas, 12 refrescos y 10 boletos.
+
+`pedidos` y `movimientos` son opcionales y mandan sobre la dificultad. Las claves de `pedidos` son
+`palomitas`, `refresco`, `boleto`, `gomitas`, `chocolate` y `claqueta`. Es de habilidad: `puntaje_min` es 1
+(el navegador envía 1 al cumplir el pedido). Ver `src/juegos/Combo/`.
 
 ```json
 {
   "dia": 16,
-  "titulo": "Triple función",
-  "tipo": "emojis",
+  "titulo": "Combo de cine",
+  "tipo": "combo",
   "config": {
     "ambiente": "cine",
-    "enunciado": "¿Qué películas son?",
-    "peliculas": [
-      { "emojis": "🚢🧊💑💔" },
-      { "emojis": "👴🎈🏠🐕" },
-      { "emojis": "💀🎸👦🌼" }
-    ],
-    "placeholder": "nombre de la película"
+    "enunciado": "Prepara el pedido de la función antes de que empiece la peli"
   },
-  "respuestas": ["Titanic|Up|Coco", "El Titanic|Up una aventura de altura|Coco"],
-  "pistas": ["Un barco, una casa que vuela y una guitarra"],
-  "puntaje_min": null,
+  "respuestas": null,
+  "pistas": [],
+  "puntaje_min": 1,
   "premio": "Vale por una salida al cine",
   "premio_sprite": "pelicula",
   "media_premio": null,
@@ -663,35 +681,33 @@ Dificultad media: también hay palabras en diagonal.
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 1,
-  "premio": "Vale por un favor",
-  "premio_sprite": "vale",
+  "premio": "Vale por ir a comer pollo a la brasa",
+  "premio_sprite": "pollo",
   "media_premio": null,
   "mensaje": "TODO"
 }
 ```
 
-### Día 20 · pregunta (5 partes, sobre ti)
+### Día 20 · hamburguesa (juego nuevo)
 
-Cinco preguntas sobre ti, con 3 o 4 opciones cada una. Que sean cosas que ella sabe, no trampas.
+Una grúa balancea cada ingrediente (pan, carne, queso, tomate, lechuga...) y hay que soltarlo justo sobre la pila.
+Centrado es "perfecto"; algo desviado se acomoda y la pila tambalea; muy de lado se cae de la mesa y cuesta una
+vida (3 en media). Con `pisos: 8` la partida dura poco más de un minuto. El pan de arriba cierra la hamburguesa.
+Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
 
 ```json
 {
   "dia": 20,
-  "titulo": "¿Cuánto me conoces?",
-  "tipo": "pregunta",
+  "titulo": "Arma tu hamburguesa",
+  "tipo": "hamburguesa",
   "config": {
-    "ambiente": "perfil",
-    "preguntas": [
-      { "enunciado": "TODO: pregunta 1", "opciones": ["TODO", "TODO", "TODO"] },
-      { "enunciado": "TODO: pregunta 2", "opciones": ["TODO", "TODO", "TODO"] },
-      { "enunciado": "TODO: pregunta 3", "opciones": ["TODO", "TODO", "TODO"] },
-      { "enunciado": "TODO: pregunta 4", "opciones": ["TODO", "TODO", "TODO"] },
-      { "enunciado": "TODO: pregunta 5", "opciones": ["TODO", "TODO", "TODO"] }
-    ]
+    "ambiente": "hamburgueseria",
+    "enunciado": "Apila los ingredientes sin que se caiga",
+    "pisos": 8
   },
-  "respuestas": ["TODO: r1|r2|r3|r4|r5"],
-  "pistas": ["TODO"],
-  "puntaje_min": null,
+  "respuestas": null,
+  "pistas": [],
+  "puntaje_min": 8,
   "premio": "Vale por una hamburguesa",
   "premio_sprite": "hamburguesa",
   "media_premio": null,
@@ -754,8 +770,8 @@ el de antes, 11×11, tenía 160).
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 1,
-  "premio": "Vale por un día de consentirte",
-  "premio_sprite": "girasol",
+  "premio": "Vale por una salida a donde tú elijas",
+  "premio_sprite": "mapa",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -792,8 +808,8 @@ Dos versiones de un dibujo pixel art (`casita_jardin`, 32×32). Cada cambio pint
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 8,
-  "premio": "Vale por un postre a elección",
-  "premio_sprite": "postre",
+  "premio": "Vale por un día de consentirte",
+  "premio_sprite": "girasol",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -855,13 +871,11 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
 - [ ] Los 25 `mensaje`: la nota que ella ve con cada vale (1 a 3 frases, con tus palabras)
 - [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
 - [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
-- [ ] Día 12 (en espera): la frase bonita (inicio y final) y cuándo se la dijiste
 - [ ] Día 14 (en espera): revisar las 5 afirmaciones
 - [ ] Día 17 (opcional): cambiar "te quiero mucho" por otra frase
-- [ ] Día 20 (en espera): 5 preguntas sobre ti con sus opciones y respuestas
 - [ ] Día 25: la carta completa (8 a 15 líneas)
 - [ ] Revisar las pistas del día 1 ("Es una sola palabra", "Empieza con R") y del 7 ("Las amarillas fueron en otra ocasión")
-- [ ] Revisar las palabras del día 15 y las películas del día 16 (las puse yo: Titanic, Up y Coco)
+- [ ] Revisar las palabras del día 15
 
 ### Archivos para `public/media`
 
@@ -879,7 +893,7 @@ Los días 8 y 23 ya no necesitan fotos (usan dibujos), el 18 ya no usa fotos y e
   bombon, chocolate, ferrero, gomitas, crepe, crema_volteada, postre, helado.
 - **Cartas del día 24**: microfono, pollo, hamburguesa, pelicula, mapa, carta, corazon, ruleta, helado, taza.
 - **Dulces del día 10**: gomitas, bombon, chocolate, ferrero.
-- **Escenas de 32×32**: gatito_lunar (día 8) y casita_jardin (día 23), dibujos originales.
+- **Escenas de 32×32**: perro_lunar (día 8) y casita_jardin (día 23), dibujos originales.
 - **Para pintar (día 13)**: osito.
 
 Todos genéricos, sin logos ni empaques de marcas reales.

@@ -1,0 +1,408 @@
+/* Combo de cine: marquesina con el pedido y un tablero de butacas con las piezas de la dulcería */
+.sala {
+  --celda: 44px;
+  --z: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  max-width: 460px;
+  margin: 0 auto var(--e3);
+}
+
+@media (min-width: 560px) {
+  .sala {
+    --celda: 56px;
+    --z: 3;
+  }
+}
+
+/* Marquesina: el pedido con focos a los lados */
+.marquesina {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2) var(--e3);
+  width: calc(var(--celda) * 7);
+  max-width: 100%;
+  padding: var(--e3) var(--e4);
+  color: var(--hueso);
+  background:
+    repeating-linear-gradient(90deg, var(--girasol) 0 6px, transparent 6px 18px) 0 4px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, var(--girasol) 0 6px, transparent 6px 18px) 9px calc(100% - 4px) / 100% 6px no-repeat,
+    color-mix(in srgb, var(--fresa) 35%, var(--noche));
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--fresa) 70%, var(--noche)),
+    0 0 0 3px var(--noche);
+}
+
+.titular {
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--girasol);
+  text-shadow: 0 2px 0 var(--noche);
+}
+
+.ficha {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  padding: var(--e1) var(--e2);
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+  transition: transform var(--medio) var(--rebote);
+}
+
+.fichaSprite {
+  --escala: 2;
+}
+
+.cuenta {
+  min-width: 3ch;
+  animation: pop 320ms var(--rebote);
+}
+
+.lista {
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -4px 0 0 var(--girasol-oscuro),
+    0 0 0 2px var(--noche),
+    0 0 14px var(--luz-girasol);
+  transform: translateY(-2px);
+}
+
+.visto {
+  --escala: 1;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  animation: pop 420ms var(--rebote);
+}
+
+/* El tablero: butacas en damero, con borde de madera */
+.tablero {
+  position: relative;
+  width: calc(var(--celda) * 7);
+  height: calc(var(--celda) * 7);
+  max-width: 100%;
+  touch-action: none;
+  user-select: none;
+  background:
+    conic-gradient(
+      color-mix(in srgb, var(--azul-noche) 80%, var(--noche)) 25%,
+      var(--azul-noche) 0 50%,
+      color-mix(in srgb, var(--azul-noche) 80%, var(--noche)) 0 75%,
+      var(--azul-noche) 0
+    )
+    0 0 / calc(var(--celda) * 2) calc(var(--celda) * 2);
+  box-shadow:
+    0 0 0 var(--p) var(--madera),
+    0 0 0 calc(var(--p) * 2) var(--noche),
+    0 12px 0 0 color-mix(in srgb, var(--noche) 55%, transparent);
+}
+
+.celda {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--celda);
+  height: var(--celda);
+  transform: translate(calc(var(--x) * var(--celda)), calc(var(--y) * var(--celda)));
+  transition: transform 280ms var(--rebote);
+}
+
+.pieza {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  transition: transform 180ms var(--rebote);
+}
+
+.pieza:disabled {
+  cursor: default;
+}
+
+.pieza:not(:disabled):hover {
+  transform: translateY(-3px);
+}
+
+.sprite {
+  --escala: var(--z);
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--noche) 60%, transparent));
+  pointer-events: none;
+}
+
+.entra {
+  animation: entra 320ms var(--rebote) backwards;
+}
+
+.elegida {
+  transform: translateY(-4px) scale(1.08);
+  background: color-mix(in srgb, var(--hueso) 22%, transparent);
+  box-shadow:
+    inset 0 0 0 3px var(--hueso),
+    0 0 18px var(--luz-hueso);
+}
+
+.pista:not(.elegida) {
+  animation: late 900ms var(--ola) infinite;
+  box-shadow: inset 0 0 0 3px var(--girasol);
+}
+
+/* Estrella: la pieza brilla y lleva una estrellita girando */
+.especial {
+  background: color-mix(in srgb, var(--girasol) 30%, transparent);
+  box-shadow:
+    inset 0 0 0 3px var(--girasol),
+    0 0 16px var(--luz-girasol);
+  animation: brilla 1100ms var(--ola) infinite;
+}
+
+.insignia {
+  --escala: 1;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  animation: gira 2400ms var(--ola) infinite;
+  pointer-events: none;
+}
+
+.nace {
+  animation: nace 420ms var(--rebote);
+}
+
+/* Estallido: la pieza crece, se vuelve luz y desaparece de golpe; chispas cuadradas salen volando */
+.estalla {
+  animation: estalla 200ms var(--suave) forwards;
+}
+
+.estalla::before,
+.estalla::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--girasol);
+  box-shadow:
+    -18px -14px 0 0 var(--hueso),
+    16px -16px 0 0 var(--fresa),
+    -16px 16px 0 0 var(--girasol),
+    18px 14px 0 0 var(--hueso),
+    0 -22px 0 -1px var(--girasol),
+    0 22px 0 -1px var(--fresa);
+  animation: chispas 200ms var(--suave) forwards;
+  pointer-events: none;
+}
+
+.estalla::after {
+  transform: rotate(45deg);
+  animation-delay: 20ms;
+}
+
+.cartel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  z-index: 3;
+  margin: 0;
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--girasol);
+  text-shadow:
+    0 3px 0 var(--noche),
+    0 0 14px var(--luz-girasol);
+  pointer-events: none;
+  animation: aviso 1300ms var(--suave) forwards;
+}
+
+.perdida {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--hueso);
+  background: color-mix(in srgb, var(--noche) 82%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.perdida small {
+  font-size: var(--t-s);
+  font-weight: 400;
+}
+
+.cuadro {
+  --escala: 5;
+}
+
+.otra {
+  min-height: 48px;
+  padding: 0 var(--e5);
+  font-family: var(--titulo);
+  font-weight: 700;
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -6px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 16px var(--luz-girasol);
+  transition: transform 160ms var(--rebote);
+}
+
+.otra:hover {
+  transform: translateY(-3px);
+}
+
+.guia {
+  min-height: 24px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--hueso);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* La pieza nueva baja desde arriba del tablero */
+@keyframes entra {
+  from {
+    translate: 0 calc(var(--caida) * var(--celda) * -1);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes late {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4px) scale(1.06);
+  }
+}
+
+@keyframes brilla {
+  0%,
+  100% {
+    background: color-mix(in srgb, var(--girasol) 24%, transparent);
+  }
+  50% {
+    background: color-mix(in srgb, var(--girasol) 44%, transparent);
+  }
+}
+
+@keyframes gira {
+  0%,
+  100% {
+    transform: rotate(-18deg) scale(1);
+  }
+  50% {
+    transform: rotate(18deg) scale(1.25);
+  }
+}
+
+@keyframes nace {
+  0% {
+    transform: scale(0.5) rotate(-20deg);
+  }
+  60% {
+    transform: scale(1.3) rotate(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes estalla {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes chispas {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.8);
+  }
+}
+
+@keyframes aviso {
+  0% {
+    transform: translateY(14px) scale(0.7);
+  }
+  18% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(-16px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celda,
+  .pieza,
+  .ficha,
+  .otra {
+    transition: none;
+  }
+  .entra,
+  .pista,
+  .especial,
+  .insignia,
+  .nace,
+  .estalla,
+  .estalla::before,
+  .estalla::after,
+  .cuenta,
+  .visto,
+  .cartel {
+    animation: none;
+  }
+  .estalla {
+    transform: scale(0);
+  }
+}

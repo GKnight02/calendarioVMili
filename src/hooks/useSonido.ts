@@ -6,7 +6,8 @@ import { useSyncExternalStore } from 'react';
  */
 export type NombreSonido =
   | 'click' | 'abrir' | 'exito' | 'error' | 'paso' | 'moneda' | 'letra' | 'voltear' | 'premio'
-  | 'tic' | 'cuenta' | 'arranque' | 'combo' | 'raspar' | 'petalo' | 'nivel' | 'salto' | 'bonus' | 'golpe';
+  | 'tic' | 'cuenta' | 'arranque' | 'combo' | 'raspar' | 'petalo' | 'nivel' | 'salto' | 'bonus' | 'golpe'
+  | 'sabor0' | 'sabor1' | 'sabor2' | 'sabor3';
 
 type Nota = [frecuencia: number, duracion: number, tipo?: OscillatorType, volumen?: number];
 
@@ -28,6 +29,10 @@ const SONIDOS: Record<NombreSonido, Nota[]> = {
   petalo: [[784, 0.05, 'triangle', 0.08], [587, 0.06, 'triangle', 0.08], [440, 0.1, 'triangle', 0.08]],
   combo: [[659, 0.05, 'square', 0.04], [880, 0.05, 'square', 0.04], [1319, 0.12, 'square', 0.04]],
   bonus: [[784, 0.05, 'square', 0.05], [988, 0.05, 'square', 0.05], [1175, 0.05, 'square', 0.05], [1568, 0.16, 'square', 0.05]],
+  sabor0: [[392, 0.28, 'triangle', 0.1]],
+  sabor1: [[523, 0.28, 'triangle', 0.1]],
+  sabor2: [[659, 0.28, 'triangle', 0.1]],
+  sabor3: [[784, 0.28, 'triangle', 0.1]],
   nivel: [
     [523, 0.09, 'square', 0.05], [523, 0.09, 'square', 0.05], [784, 0.09, 'square', 0.05],
     [1047, 0.18, 'square', 0.05], [988, 0.09, 'square', 0.05], [1047, 0.3, 'square', 0.05],

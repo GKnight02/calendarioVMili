@@ -8,7 +8,7 @@ import { Cabina, Dato } from '../Cabina/Cabina';
 import { Aviso, EntradaRespuesta, Opciones, pendiente, rutaMedia, useEnvio, useJuego, useSacudir } from '../comun';
 import estilos from './Pregunta.module.css';
 
-type Parte = { enunciado: string; opciones?: string[]; placeholder?: string; audio?: string };
+type Parte = { enunciado: string; opciones?: string[]; placeholder?: string; audio?: string; inicio_seg?: number; duracion_seg?: number };
 /** preguntas: una o más partes. (enunciado/opciones sueltos: formato antiguo de una sola parte) */
 type Config = { preguntas?: Parte[]; enunciado?: string; placeholder?: string; opciones?: string[]; categoria?: string };
 
@@ -102,7 +102,7 @@ export default function Pregunta({ config, enviarRespuesta, dia }: PropsJuego<Co
 }
 
 /** Fragmento de audio de una parte (adivinar por el sonido). */
-function Fragmento({ ruta }: { ruta: string }) {
+function Fragmento({ ruta, inicio = 0, duracion }: { ruta: string; inicio?: number; duracion?: number }) {
   const ref = useRef<HTMLAudioElement>(null);
   const [sonando, setSonando] = useState(false);
   const [avance, setAvance] = useState(0);
@@ -117,8 +117,11 @@ function Fragmento({ ruta }: { ruta: string }) {
     const a = ref.current;
     if (!a) return;
     tocar('click');
-    if (a.paused) void a.play().then(() => setSonando(true)).catch(() => setSonando(false));
-    else {
+    if (a.paused) {
+      // Recorte: arranca en `inicio` y, al terminar la ventana, vuelve a empezar.
+      if (a.currentTime < inicio || (duracion && a.currentTime >= inicio + duracion)) a.currentTime = inicio;
+      void a.play().then(() => setSonando(true)).catch(() => setSonando(false));
+    } else {
       a.pause();
       setSonando(false);
     }
@@ -131,13 +134,26 @@ function Fragmento({ ruta }: { ruta: string }) {
         ref={ref}
         src={rutaMedia(ruta)}
         preload="auto"
+        onLoadedMetadata={(e) => {
+          e.currentTarget.currentTime = inicio;
+        }}
         onEnded={() => {
           setSonando(false);
           setAvance(0);
         }}
         onTimeUpdate={(e) => {
           const a = e.currentTarget;
-          if (a.duration) setAvance(a.currentTime / a.duration);
+          if (!duracion) {
+            if (a.duration) setAvance(a.currentTime / a.duration);
+            return;
+          }
+          const t = a.currentTime - inicio;
+          if (t >= duracion) {
+            a.pause();
+            a.currentTime = inicio;
+            setSonando(false);
+            setAvance(0);
+          } else setAvance(Math.max(0, t) / duracion);
         }}
       />
       <button type="button" className={estilos.escuchar} onClick={alternar}>
@@ -274,7 +290,7 @@ function Cuestionario({
           <TarjetaPregunta tarjeta={tarjeta} rotulo={rotulo} reaccion={null} paso={`${paso + 1} de ${total}`}>
             {actual.enunciado || 'TODO: escribe la pregunta'}
           </TarjetaPregunta>
-          {actual.audio && <Fragmento key={`audio-${paso}`} ruta={actual.audio} />}
+          {actual.audio && <Fragmento key={`audio-${paso}`} ruta={actual.audio} inicio={actual.inicio_seg} duracion={actual.duracion_seg} />}
           {actual.opciones?.length ? (
             <div key={paso} className={`${estilos.eleccion} ${actual.opciones.every((o) => o.length <= 12) ? estilos.cortas : ''}`}>
               {actual.opciones.map((o, i) => (

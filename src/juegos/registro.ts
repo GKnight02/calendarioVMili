@@ -18,6 +18,12 @@ import Cronologia from './Cronologia';
 import Cancion from './Cancion';
 import Carta from './Carta';
 import Colorear from './Colorear';
+import Heladero from './Heladero';
+import Panqueques from './Panqueques';
+import Hamburguesa from './Hamburguesa';
+import Ramo from './Ramo';
+import Polluelo from './Polluelo';
+import Combo from './Combo';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Juego = ComponentType<PropsJuego<any>>;
@@ -42,6 +48,12 @@ export const JUEGOS: Record<string, Juego> = {
   cancion: Cancion,
   carta: Carta,
   colorear: Colorear,
+  heladero: Heladero,
+  panqueques: Panqueques,
+  hamburguesa: Hamburguesa,
+  ramo: Ramo,
+  polluelo: Polluelo,
+  combo: Combo,
 };
 
 export const NOMBRES_JUEGO: Record<string, string> = {
@@ -63,6 +75,12 @@ export const NOMBRES_JUEGO: Record<string, string> = {
   cancion: 'Canción',
   carta: 'Carta',
   colorear: 'Pinta por números',
+  heladero: 'Helados',
+  panqueques: 'Panqueques',
+  hamburguesa: 'Hamburguesa',
+  ramo: 'Florería',
+  polluelo: 'Mamá gallina',
+  combo: 'Combo de cine',
 };
 
 /** Sprite y color de cartucho de cada tipo (sala de juegos y panel). */
@@ -85,4 +103,10 @@ export const CARTUCHOS: Record<string, { icono: string; color: string }> = {
   cancion: { icono: 'nota', color: 'var(--caramelo)' },
   carta: { icono: 'sobre', color: 'var(--fresa)' },
   colorear: { icono: 'osito', color: 'var(--azul)' },
+  heladero: { icono: 'helado', color: 'var(--azul-claro)' },
+  panqueques: { icono: 'crepe', color: 'var(--girasol)' },
+  hamburguesa: { icono: 'hamburguesa', color: 'var(--fresa)' },
+  ramo: { icono: 'tulipan', color: 'var(--hoja)' },
+  polluelo: { icono: 'polluelo', color: 'var(--girasol-oscuro)' },
+  combo: { icono: 'palomitas', color: 'var(--fresa)' },
 };

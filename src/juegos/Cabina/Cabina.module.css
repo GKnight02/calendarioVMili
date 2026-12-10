@@ -576,6 +576,40 @@
   --pantalla: var(--azul-noche);
 }
 
+/* Heladería: mostrador celeste con franja de fresa */
+[data-tema='heladeria'] {
+  --chasis: var(--azul-claro);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--azul);
+  background: repeating-linear-gradient(90deg, var(--azul-claro) 0 16px, var(--hueso) 16px 32px);
+  --pantalla:
+    radial-gradient(circle, color-mix(in srgb, var(--hueso) 16%, transparent) 0 3px, transparent 3px) 0 0 / 36px 36px,
+    var(--azul-noche);
+}
+
+/* Cocina de desayunos: azulejos celestes y chasis amarillo mantequilla */
+[data-tema='cocina'] {
+  --chasis: var(--girasol);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: var(--girasol-oscuro);
+  background: repeating-linear-gradient(0deg, var(--girasol) 0 16px, var(--hueso) 16px 32px);
+  --pantalla:
+    repeating-linear-gradient(90deg, transparent 0 31px, color-mix(in srgb, var(--hueso) 12%, transparent) 31px 32px),
+    repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb, var(--hueso) 12%, transparent) 31px 32px),
+    color-mix(in srgb, var(--azul) 40%, var(--azul-noche));
+}
+
+/* Hamburguesería: chasis rojo con pantalla de cocina de noche */
+[data-tema='hamburgueseria'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--girasol);
+  --chasis-sombra: color-mix(in srgb, var(--fresa) 60%, var(--noche));
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 20px, var(--girasol) 20px 40px);
+  --pantalla:
+    radial-gradient(circle, color-mix(in srgb, var(--girasol) 14%, transparent) 0 2px, transparent 2px) 0 0 / 28px 28px,
+    var(--azul-noche);
+}
+
 /* Taller: mesa de madera */
 [data-tema='taller'] {
   --chasis: var(--madera);
@@ -895,6 +929,16 @@
     linear-gradient(90deg, color-mix(in srgb, var(--fresa) 55%, transparent) 0 50%, transparent 50%) 0 0 / 32px 32px,
     linear-gradient(color-mix(in srgb, var(--fresa) 55%, transparent) 0 50%, transparent 50%) 0 0 / 32px 32px,
     var(--madera);
+}
+
+/* Día 9 · granja: paja y cielo de la mañana */
+[data-ambiente='granja'] {
+  --chasis: var(--girasol-oscuro);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --pantalla:
+    repeating-linear-gradient(0deg, transparent 0 11px, color-mix(in srgb, var(--girasol) 22%, transparent) 11px 12px),
+    linear-gradient(var(--azul-claro) 0 58%, var(--hoja) 58%);
 }
 
 /* Día 10 · dulcería: chasis a rayas (el tema ya lo trae) y lluvia de confites */

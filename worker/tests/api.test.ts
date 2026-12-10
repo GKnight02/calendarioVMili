@@ -107,8 +107,6 @@ describe('respuestas', () => {
     expect(ahorcado.config.mascara).toBe('_______ ______');
     expect(ahorcado.config.mascaras).toEqual(['_______ ______', '_______', '_____ ________', '____ __ _____']);
     expect(JSON.stringify(ahorcado)).not.toMatch(/rocher|girasol|volteada|fresa/i);
-    const peliculas = await (await pedir('/api/dias/16', cookie)).text();
-    expect(peliculas).not.toMatch(/titanic|coco/i);
     const ruleta = await (await pedir('/api/dias/21', cookie)).json<any>();
     expect(ruleta.config.segmentos).toHaveLength(6);
     expect(ruleta.config).not.toHaveProperty('gana');
@@ -184,7 +182,7 @@ describe('respuestas', () => {
     const alto = await (await pedir('/api/dias/4/puntaje', cookie, { puntaje: 16 })).json<any>();
     expect(alto.correcto).toBe(true);
     expect(alto.vale.dia).toBe(4);
-    expect(alto.vale.premio).toBe('Vale por un ramo de girasoles');
+    expect(alto.vale.premio).toBe('Vale por un abrazo de 1 minuto');
   });
 
   it('limita a 20 intentos por minuto por día', async () => {
@@ -207,15 +205,15 @@ describe('respuestas', () => {
     expect(fin.correcto).toBe(true);
   });
 
-  it('las películas en emojis se revisan por partes y dicen cuáles están bien', async () => {
+  it('el combo de cine es de habilidad: pide el puntaje mínimo y no manda el tablero', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-16' });
     const cookie = await entrar();
-    const mal = await (await pedir('/api/dias/16/responder', cookie, { respuesta: 'titanic|nemo|coco' })).json<any>();
-    expect(mal.correcto).toBe(false);
-    expect(mal.partes).toEqual([true, false, true]);
-    expect(JSON.stringify(mal)).not.toMatch(/"Up/);
-    // cada parte acepta cualquiera de sus formas
-    const bien = await (await pedir('/api/dias/16/responder', cookie, { respuesta: 'El Titanic|UP|coco' })).json<any>();
+    const dia = await (await pedir('/api/dias/16', cookie)).json<any>();
+    expect(dia.tipo).toBe('combo');
+    expect(dia.config.pedidos).toBeUndefined();
+    const bajo = await (await pedir('/api/dias/16/puntaje', cookie, { puntaje: 0 })).json<any>();
+    expect(bajo.correcto).toBe(false);
+    const bien = await (await pedir('/api/dias/16/puntaje', cookie, { puntaje: 1 })).json<any>();
     expect(bien.correcto).toBe(true);
     expect(bien.vale.premio).toBe('Vale por una salida al cine');
   });
@@ -252,7 +250,7 @@ describe('respuestas', () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-19' });
     const cookie = await entrar();
     const dia = await (await pedir('/api/dias/19', cookie)).json<any>();
-    expect(dia.config.texto).toBe('Vale por un favor');
+    expect(dia.config.texto).toBe('Vale por ir a comer pollo a la brasa');
   });
 });
 
