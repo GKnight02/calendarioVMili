@@ -9,16 +9,18 @@ import {
   demasiadosIntentos,
   esDeHabilidad,
   indiceDeSegmento,
-  leerJson,
   marcarAbierto,
   parseDia,
+  indicePalabra,
+  palabrasAhorcado,
   pistasVisibles,
   puntajeDeEntrada,
   registrarIntento,
+  revisarRespuesta,
   sortearSegmento,
   textoDeEntrada,
 } from '../juego';
-import { esCorrecta, letraNormalizada, posicionesDeLetra } from '../respuestas';
+import { letraNormalizada, posicionesDeLetra } from '../respuestas';
 
 export const dias = new Hono<Ctx>();
 
@@ -63,7 +65,7 @@ dias.get('/dias/:n', async (c) => {
 });
 
 /** Respuesta común para responder y puntaje. */
-async function evaluar(c: Context<Ctx>, fila: FilaDia, correcto: boolean, detalle: string) {
+async function evaluar(c: Context<Ctx>, fila: FilaDia, correcto: boolean, detalle: string, partes?: boolean[]) {
   const db = c.env.DB;
   const ruleta = fila.tipo === 'ruleta';
   const previo = await progresoDe(db, fila.dia);
@@ -100,6 +102,7 @@ async function evaluar(c: Context<Ctx>, fila: FilaDia, correcto: boolean, detall
     pistas: pistasVisibles(fila, intentos),
     ayuda: ayuda(c.env, fila, intentos),
     vale: null,
+    partes,
   });
 }
 
@@ -110,8 +113,8 @@ dias.post('/dias/:n/responder', async (c) => {
   const cuerpo = await c.req.json<{ respuesta?: unknown }>().catch(() => ({}) as { respuesta?: unknown });
   const respuesta = textoDeEntrada(cuerpo.respuesta);
   if (respuesta === null) return c.json({ error: 'respuesta_vacia' }, 400);
-  const correcto = esCorrecta(respuesta, leerJson<string[]>(fila.respuestas, []));
-  return evaluar(c, fila, correcto, respuesta);
+  const { correcto, partes } = revisarRespuesta(fila, respuesta);
+  return evaluar(c, fila, correcto, respuesta, partes);
 });
 
 dias.post('/dias/:n/puntaje', async (c) => {
@@ -130,9 +133,11 @@ dias.post('/dias/:n/letra', async (c) => {
   const fila = await diaAbierto(c);
   if (fila instanceof Response) return fila;
   if (fila.tipo !== 'ahorcado') return c.json({ error: 'no_aplica' }, 400);
-  const cuerpo = await c.req.json<{ letra?: unknown }>().catch(() => ({}) as { letra?: unknown });
+  const cuerpo = await c.req.json<{ letra?: unknown; palabra?: unknown }>().catch(() => ({}) as { letra?: unknown; palabra?: unknown });
   const letra = typeof cuerpo.letra === 'string' ? letraNormalizada(cuerpo.letra) : null;
   if (!letra) return c.json({ error: 'letra_invalida' }, 400);
-  const palabra = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
-  return c.json({ letra, posiciones: posicionesDeLetra(palabra, letra) });
+  const palabras = palabrasAhorcado(fila);
+  const indice = indicePalabra(cuerpo.palabra, palabras.length);
+  if (indice === null) return c.json({ error: 'palabra_invalida' }, 400);
+  return c.json({ letra, posiciones: posicionesDeLetra(palabras[indice] ?? '', letra) });
 });

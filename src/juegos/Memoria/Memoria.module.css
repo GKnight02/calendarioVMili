@@ -224,3 +224,25 @@
     transition: none;
   }
 }
+
+/* Muchas parejas (día 4: 16): 6 columnas en el celular, 8 en pantallas anchas. */
+.muchas {
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--e2);
+  max-width: 720px;
+}
+
+.muchas .carta {
+  aspect-ratio: 4 / 5;
+}
+
+.muchas .dibujo {
+  --escala: 2;
+}
+
+@media (min-width: 560px) {
+  .muchas {
+    grid-template-columns: repeat(8, 1fr);
+    gap: var(--e3);
+  }
+}

@@ -5,15 +5,17 @@ import {
   cargarDia,
   configPublica,
   esDeHabilidad,
-  leerJson,
+  indicePalabra,
+  palabrasAhorcado,
   parseDia,
   pistasVisibles,
   puntajeDeEntrada,
+  revisarRespuesta,
   sortearSegmento,
   textoDeEntrada,
   valeDePrueba,
 } from '../juego';
-import { esCorrecta, igualSeguro, letraNormalizada, normalizar, posicionesDeLetra } from '../respuestas';
+import { igualSeguro, letraNormalizada, normalizar, posicionesDeLetra } from '../respuestas';
 import { crearSesion, crearSesionAdmin, requiereAdmin } from '../sesion';
 
 export const admin = new Hono<Ctx>();
@@ -112,13 +114,14 @@ admin.post('/admin/dias/:n/responder', async (c) => {
   const cuerpo = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
   const respuesta = textoDeEntrada(cuerpo.respuesta);
   if (respuesta === null) return c.json({ error: 'respuesta_vacia' }, 400);
-  const correcto = esCorrecta(respuesta, leerJson<string[]>(fila.respuestas, []));
+  const { correcto, partes } = revisarRespuesta(fila, respuesta);
   const intentos = fallosDe(cuerpo.fallos) + 1;
   return c.json({
     correcto,
     intentos,
     pistas: correcto ? [] : pistasVisibles(fila, intentos),
     vale: correcto ? valeDePrueba(fila) : null,
+    partes: correcto ? undefined : partes,
     prueba: true,
   });
 });
@@ -146,9 +149,11 @@ admin.post('/admin/dias/:n/puntaje', async (c) => {
 admin.post('/admin/dias/:n/letra', async (c) => {
   const fila = await diaCualquiera(c);
   if (fila instanceof Response) return fila;
-  const cuerpo = await c.req.json<{ letra?: unknown }>().catch(() => ({}) as { letra?: unknown });
+  const cuerpo = await c.req.json<{ letra?: unknown; palabra?: unknown }>().catch(() => ({}) as { letra?: unknown; palabra?: unknown });
   const letra = typeof cuerpo.letra === 'string' ? letraNormalizada(cuerpo.letra) : null;
   if (!letra || fila.tipo !== 'ahorcado') return c.json({ error: 'letra_invalida' }, 400);
-  const palabra = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
-  return c.json({ letra, posiciones: posicionesDeLetra(palabra, letra) });
+  const palabras = palabrasAhorcado(fila);
+  const indice = indicePalabra(cuerpo.palabra, palabras.length);
+  if (indice === null) return c.json({ error: 'palabra_invalida' }, 400);
+  return c.json({ letra, posiciones: posicionesDeLetra(palabras[indice] ?? '', letra) });
 });

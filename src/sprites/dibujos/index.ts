@@ -29,7 +29,15 @@ import {
   sobre,
   tulipan,
   vale,
+  margarita,
+  lirio,
+  clavel,
+  nomeolvides,
+  helado,
+  taza,
+  osito,
 } from './premios';
+import { casitaJardin, gatitoLunar } from './escenas';
 
 /** Sprites por nombre: así premio_sprite y las configs los piden como texto. */
 export const SPRITES: Record<string, Dibujo> = {
@@ -70,6 +78,16 @@ export const SPRITES: Record<string, Dibujo> = {
   postre,
   cena,
   papaya,
+  margarita,
+  lirio,
+  clavel,
+  nomeolvides,
+  helado,
+  taza,
+  osito,
+  // escenas 32x32 (rompecabezas y diferencias)
+  gatito_lunar: gatitoLunar,
+  casita_jardin: casitaJardin,
 };
 
 export function spritePorNombre(nombre: string): Dibujo {

@@ -1,0 +1,171 @@
+/* Atril de madera con el lienzo cuadriculado. */
+.atril {
+  position: relative;
+  max-width: 360px;
+  margin: 0 auto var(--e4);
+  padding: 10px;
+  background: var(--madera);
+  box-shadow:
+    inset 0 4px 0 0 color-mix(in srgb, var(--noche) 50%, var(--madera)),
+    inset 0 -4px 0 0 var(--caramelo),
+    0 0 0 var(--p) var(--noche),
+    10px 12px 0 var(--p) color-mix(in srgb, var(--noche) 45%, transparent);
+  transition: transform 500ms var(--rebote);
+}
+
+.lienzo {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 1px;
+  background: color-mix(in srgb, var(--caramelo) 40%, var(--crema));
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.vacia {
+  background: var(--hueso);
+}
+
+.celda {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-family: var(--titulo);
+  font-size: 11px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--noche) 70%, var(--crema));
+  background: var(--crema);
+  transition: transform 220ms var(--rebote);
+}
+
+/* los cuadritos del color elegido se iluminan para encontrarlos rápido */
+.resaltada {
+  color: var(--noche);
+  background: var(--girasol);
+}
+
+.pintada {
+  background: var(--color);
+  color: var(--hueso);
+  animation: gota 260ms var(--rebote);
+}
+
+/* color equivocado: se ve, pero con su número encima para corregirlo */
+.mal {
+  box-shadow: inset 0 0 0 2px var(--fresa);
+}
+
+@keyframes gota {
+  0% {
+    transform: scale(0.4);
+  }
+}
+
+.listo {
+  transform: rotate(-1.5deg) translateY(-4px);
+}
+
+.listo .lienzo {
+  gap: 0;
+  padding: 0;
+  background: var(--hueso);
+  transition: gap 500ms var(--suave);
+}
+
+/* Paleta de pintura: un botón por color con su número. */
+.paleta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--e3);
+  max-width: 420px;
+  margin: 0 auto var(--e3);
+}
+
+.color {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--e2);
+  align-items: center;
+  padding: var(--e2);
+  text-align: left;
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: var(--noche);
+  background: var(--crema);
+  border: 0;
+  cursor: pointer;
+  box-shadow:
+    inset 0 -4px 0 0 color-mix(in srgb, var(--caramelo) 45%, var(--crema)),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche);
+  transition: transform var(--medio) var(--rebote);
+  animation: colorEntra 460ms var(--rebote) calc(var(--i) * 60ms) backwards;
+}
+
+.color small {
+  grid-column: 2;
+  color: var(--madera);
+}
+
+.muestra {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--hueso);
+  text-shadow: 0 2px 0 var(--noche);
+  background: var(--color);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.nombreColor {
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .color:hover {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+}
+
+.elegido {
+  background: var(--girasol);
+  transform: translateY(-5px);
+  box-shadow:
+    inset 0 -4px 0 0 var(--girasol-oscuro),
+    0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 var(--p) 0 0 var(--noche),
+    calc(var(--p) * -1) 0 0 0 var(--noche),
+    var(--p) 0 0 0 var(--noche),
+    0 0 16px var(--luz-girasol);
+}
+
+.completo small {
+  color: var(--hoja);
+}
+
+@keyframes colorEntra {
+  0% {
+    transform: translateY(12px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atril,
+  .celda,
+  .pintada,
+  .color {
+    animation: none;
+    transition: none;
+  }
+}

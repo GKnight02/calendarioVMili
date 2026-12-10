@@ -33,14 +33,23 @@ describe('los 25 días se pueden ganar desde /api/admin/dias/:n', async () => {
 
       if (d.respuestas) {
         if (d.tipo === 'ahorcado') {
-          // pide cada letra y arma la palabra con las posiciones, como el teclado del juego
-          const letras = [...publico.config.mascara];
-          for (const l of new Set(d.respuestas[0].toLowerCase().replace(/\s/g, ''))) {
-            const { posiciones } = await post(`/api/admin/dias/${d.dia}/letra`, { letra: l });
-            for (const p of posiciones) letras[p] = l;
+          // pide cada letra de cada palabra y las arma con las posiciones, como el teclado del juego
+          const palabras = d.respuestas[0].split('|');
+          const mascaras: string[] = publico.config.mascaras ?? [publico.config.mascara];
+          expect(mascaras).toHaveLength(palabras.length);
+          expect(JSON.stringify(publico.config)).not.toMatch(new RegExp(palabras[0], 'i'));
+          const armadas: string[] = [];
+          for (const [i, palabra] of palabras.entries()) {
+            const letras = [...mascaras[i]];
+            for (const l of new Set(palabra.toLowerCase().replace(/\s/g, ''))) {
+              const { posiciones } = await post(`/api/admin/dias/${d.dia}/letra`, { letra: l, palabra: i });
+              for (const p of posiciones) letras[p] = l;
+            }
+            expect(letras.join('')).not.toMatch(/_/);
+            armadas.push(letras.join(''));
           }
-          expect(letras.join('')).not.toMatch(/_/);
-          expect((await post(`/api/admin/dias/${d.dia}/responder`, { respuesta: letras.join('') })).correcto).toBe(true);
+          expect((await post(`/api/admin/dias/${d.dia}/responder`, { respuesta: armadas.slice(0, -1).join('|') })).correcto).toBe(false);
+          expect((await post(`/api/admin/dias/${d.dia}/responder`, { respuesta: armadas.join('|') })).correcto).toBe(true);
         } else {
           expect((await post(`/api/admin/dias/${d.dia}/responder`, { respuesta: 'respuesta equivocada' })).correcto).toBe(false);
           expect((await post(`/api/admin/dias/${d.dia}/responder`, { respuesta: d.respuestas[0] })).correcto).toBe(true);

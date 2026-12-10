@@ -368,6 +368,11 @@
   color: var(--tinta-suave, var(--madera));
 }
 
+/* contenedor de chispas al acertar o fallar */
+.conEfectos {
+  position: relative;
+}
+
 /* botón de acción principal que vive abajo del juego */
 .accion {
   margin-top: var(--e5);

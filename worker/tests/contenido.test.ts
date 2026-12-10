@@ -53,13 +53,29 @@ describe('docs/CONTENIDO.md', () => {
     (malos[2].config.items as string[])[1] = 'Sublime';
     (malos[5].config.palabras as string[])[1] = 'fresa';
     // zonas encimadas con fotos ya puestas
-    malos[22].config.imagen_a = 'media/a.webp';
-    malos[22].config.imagen_b = 'media/b.webp';
+    malos[22].config = {
+      enunciado: 'x',
+      imagen_a: 'media/a.webp',
+      imagen_b: 'media/b.webp',
+      zonas: Array.from({ length: malos[22].puntaje_min! }, () => ({ x: 50, y: 50, r: 6 })),
+    };
     const { errores } = revisar(malos);
     expect(errores.some((e) => e.startsWith('Día 7') && e.includes('ninguna respuesta coincide'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 3') && e.includes('repetidos'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 6') && e.includes('repetidas'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 23') && e.includes('encimadas'))).toBe(true);
+  });
+
+  it('el revisor detecta ahorcados y películas mal armados', () => {
+    const malos = structuredClone(dias);
+    (malos[14].config.pistas_palabras as string[]).pop();
+    malos[15].respuestas = ['Titanic|Up'];
+    malos[22].config.cambios = [...(malos[22].config.cambios as object[]), { x: 18, y: 7, c: 'R' }];
+    const { errores } = revisar(malos);
+    expect(errores.some((e) => e.startsWith('Día 15') && e.includes('pistas_palabras'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 16') && e.includes('3 partes'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 23') && e.includes('puntaje_min'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 23') && e.includes('demasiado juntos'))).toBe(true);
   });
 
   it('acepta la respuesta aunque cambien tildes y mayúsculas respecto a la opción', () => {

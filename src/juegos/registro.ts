@@ -17,6 +17,7 @@ import Emojis from './Emojis';
 import Cronologia from './Cronologia';
 import Cancion from './Cancion';
 import Carta from './Carta';
+import Colorear from './Colorear';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Juego = ComponentType<PropsJuego<any>>;
@@ -40,6 +41,7 @@ export const JUEGOS: Record<string, Juego> = {
   cronologia: Cronologia,
   cancion: Cancion,
   carta: Carta,
+  colorear: Colorear,
 };
 
 export const NOMBRES_JUEGO: Record<string, string> = {
@@ -60,6 +62,7 @@ export const NOMBRES_JUEGO: Record<string, string> = {
   cronologia: 'Cronología',
   cancion: 'Canción',
   carta: 'Carta',
+  colorear: 'Pinta por números',
 };
 
 /** Sprite y color de cartucho de cada tipo (sala de juegos y panel). */
@@ -81,4 +84,5 @@ export const CARTUCHOS: Record<string, { icono: string; color: string }> = {
   cronologia: { icono: 'sobre', color: 'var(--hoja)' },
   cancion: { icono: 'nota', color: 'var(--caramelo)' },
   carta: { icono: 'sobre', color: 'var(--fresa)' },
+  colorear: { icono: 'osito', color: 'var(--azul)' },
 };

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
+import { Sprite } from '../../sprites/Sprite';
 import { PALETA, type Dibujo } from '../../sprites/paleta';
 import { spritePorNombre } from '../../sprites/dibujos';
 import { canasta, luna } from '../../sprites/dibujos/iconos';
@@ -11,8 +12,19 @@ import { por } from '../ambientes';
 import { Aviso, useEnvio, useJuego } from '../comun';
 import estilos from './AtrapaDulces.module.css';
 
-/** meta la agrega el servidor (es puntaje_min). duracion: nombre antiguo de duracion_seg. */
-type Config = { enunciado: string; duracion_seg?: number; duracion?: number; meta?: number; velocidad?: number; dulces?: string[] };
+/**
+ * meta la agrega el servidor (es puntaje_min). duracion: nombre antiguo de duracion_seg.
+ * aviso: advertencia que se ve antes de jugar y sobre el lienzo (qué no debe atrapar).
+ */
+type Config = {
+  enunciado: string;
+  duracion_seg?: number;
+  duracion?: number;
+  meta?: number;
+  velocidad?: number;
+  dulces?: string[];
+  aviso?: string;
+};
 
 const ANCHO = 160;
 const ALTO = 220;
@@ -347,7 +359,7 @@ export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<
       nombre="Lluvia de dulces"
       icono="gomitas"
       dia={dia}
-      como="Desliza el dedo para mover la canasta. Los dulces suman, las gotas restan y la estrella vale 3."
+      como={`Desliza el dedo para mover la canasta. Los dulces suman, las gotas restan y la estrella vale 3.${config.aviso ? ` ${config.aviso}` : ''}`}
       onEmpezar={() => setEmpezo(true)}
       enunciado={config.enunciado}
       hud={
@@ -359,6 +371,12 @@ export default function AtrapaDulces({ config, enviarPuntaje, dia }: PropsJuego<
         </>
       }
     >
+      {config.aviso && (
+        <p className={estilos.advertencia} role="note">
+          <Sprite dibujo="gota" className={estilos.iconoAviso} />
+          <span>{config.aviso}</span>
+        </p>
+      )}
       <div className={estilos.marco}>
         <canvas
           ref={lienzo}

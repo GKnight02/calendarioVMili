@@ -96,3 +96,50 @@
     animation: none;
   }
 }
+
+/* Advertencia del día: un cartelito de papel con la gota que hay que esquivar. */
+.advertencia {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  max-width: 360px;
+  margin: 0 auto var(--e3);
+  padding: var(--e2) var(--e3);
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow:
+    inset 0 -4px 0 0 color-mix(in srgb, var(--caramelo) 45%, var(--crema)),
+    0 calc(var(--p) * -1) 0 0 var(--fresa),
+    0 var(--p) 0 0 var(--fresa),
+    calc(var(--p) * -1) 0 0 0 var(--fresa),
+    var(--p) 0 0 0 var(--fresa);
+  animation: avisoEntra 520ms var(--rebote) backwards;
+}
+
+.iconoAviso {
+  --escala: 2;
+  flex: none;
+  animation: avisoGota 1600ms var(--ola) infinite;
+}
+
+@keyframes avisoEntra {
+  0% {
+    transform: translateY(-10px) rotate(-2deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes avisoGota {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advertencia,
+  .iconoAviso {
+    animation: none;
+  }
+}

@@ -8,6 +8,9 @@ import { descifrar } from '../../src/juegos/Cesar/clave';
 import { avanzar, generar as generarLaberinto, libre, type Punto } from '../../src/juegos/Laberinto/mapa';
 import { anguloFinal, gajoBajo } from '../../src/juegos/Ruleta/giro';
 import { direccionesDe, generar as generarSopa, limpiar, linea, type Direccion } from '../../src/juegos/SopaLetras/tablero';
+import { prepararDibujo } from '../../src/juegos/Colorear/dibujo';
+import { SPRITES } from '../../src/sprites/dibujos';
+import { PALETA } from '../../src/sprites/paleta';
 
 /**
  * Lógica de cada juego con el contenido real (docs/CONTENIDO.md):
@@ -251,8 +254,8 @@ describe('mensaje en clave', () => {
 describe('diferencias', () => {
   it('día con fotos: zonas dentro de la foto y sin encimarse', () => {
     for (const d of delTipo('diferencias')) {
-      // Mientras las fotos sean TODO, las zonas también lo son (el juego usa un dibujo de prueba).
-      if (`${d.config.imagen_a}${d.config.imagen_b}`.includes('TODO')) continue;
+      // Sin fotos (o con fotos TODO) el juego usa un dibujo: eso se prueba abajo.
+      if (!d.config.imagen_a || `${d.config.imagen_a}${d.config.imagen_b}`.includes('TODO')) continue;
       const zonas = (d.config.zonas as { x: number; y: number; r?: number }[]) ?? [];
       expect(zonas.length).toBe(d.puntaje_min);
       for (const z of zonas) {
@@ -266,6 +269,52 @@ describe('diferencias', () => {
           const r = (zonas[i].r ?? 8) + (zonas[j].r ?? 8);
           expect(Math.hypot(zonas[i].x - zonas[j].x, zonas[i].y - zonas[j].y), `zonas ${i} y ${j}`).toBeGreaterThan(r * 0.8);
         }
+    }
+  });
+
+  it('día con dibujo: cada cambio cae dentro del sprite y cambia de verdad su color', () => {
+    for (const d of delTipo('diferencias')) {
+      if (d.config.imagen_a) continue;
+      const base = SPRITES[d.config.sprite as string];
+      expect(base, `sprite ${d.config.sprite}`).toBeDefined();
+      const cambios = d.config.cambios as { x: number; y: number; c: string; w?: number; h?: number }[];
+      expect(cambios.length).toBe(d.puntaje_min);
+      for (const c of cambios) {
+        expect(c.c in PALETA, `color ${c.c}`).toBe(true);
+        let distintos = 0;
+        for (let dy = 0; dy < (c.h ?? 1); dy++)
+          for (let dx = 0; dx < (c.w ?? 1); dx++) {
+            const original = base[c.y + dy]?.[c.x + dx];
+            expect(original, `(${c.x + dx}, ${c.y + dy}) fuera del dibujo`).toBeDefined();
+            if (original !== c.c) distintos++;
+          }
+        expect(distintos, `el cambio en (${c.x}, ${c.y}) no cambia nada`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('colorear', () => {
+  it('el dibujo existe, usa sus colores y cada color tiene nombre', () => {
+    for (const d of delTipo('colorear')) {
+      const filas = SPRITES[d.config.dibujo as string];
+      expect(filas, `dibujo ${d.config.dibujo}`).toBeDefined();
+      const nombres = (d.config.nombres as Record<string, string>) ?? {};
+      const { colores, celdas } = prepararDibujo(filas, nombres);
+      expect(celdas.length).toBeGreaterThan(20);
+      expect(colores.slice(0, Object.keys(nombres).length)).toEqual(Object.keys(nombres));
+      for (const c of colores) expect(nombres[c], `nombre del color ${c}`).toBeTruthy();
+    }
+  });
+});
+
+describe('ahorcado', () => {
+  it('cada palabra tiene su pista y la respuesta une las palabras con |', () => {
+    for (const d of delTipo('ahorcado')) {
+      const palabras = d.respuestas![0].split('|');
+      const pistas = d.config.pistas_palabras as string[] | undefined;
+      if (pistas) expect(pistas).toHaveLength(palabras.length);
+      for (const p of palabras) expect(p.trim()).toMatch(/^[A-ZÁÉÍÓÚÑ ]+$/i);
     }
   });
 });

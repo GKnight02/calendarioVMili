@@ -112,7 +112,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
     (p: number, opciones?: OpcionesPuntaje) => intentar(() => api.puntaje(n, p, modo, fallos.current), opciones?.esperar),
     [intentar, n, modo],
   );
-  const probarLetra = useCallback(async (l: string) => (await api.letra(n, l, modo)).posiciones, [n, modo]);
+  const probarLetra = useCallback(async (l: string, palabra?: number) => (await api.letra(n, l, modo, palabra)).posiciones, [n, modo]);
 
   const prueba = modo !== 'ella';
   const demo = modo === 'demo';

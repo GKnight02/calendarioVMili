@@ -505,3 +505,143 @@ export const papaya = [
   '.....NNNNNN.....',
   '................',
 ];
+
+/** Margarita: pétalos blancos y centro amarillo. */
+export const margarita = [
+  '................',
+  '......NNNN......',
+  '...NN.NWWN.NN...',
+  '..NWWNNWWNNWWN..',
+  '..NWWWNWWNWWWN..',
+  '...NNWWOOWWNN...',
+  '.NNWWWOYYOWWWNN.',
+  '.NWWWWOYYOWWWWN.',
+  '..NNNWWOOWWNNN..',
+  '...NWWNWWNWWN...',
+  '...NWNNWWNNWN...',
+  '....N.NHHN.N....',
+  '.......HH..HH...',
+  '..HHH..HH.HH....',
+  '....HHHHHH......',
+  '.......HH.......',
+];
+
+/** Lirio blanco con estambres. */
+export const lirio = [
+  '................',
+  '.......NN.......',
+  '......NWWN......',
+  '..NN..NWWN..NN..',
+  '..NWNNWEEWNNWN..',
+  '..NWWNWEEWNWWN..',
+  '...NWWWOOWWWN...',
+  '....NWOYYOWN....',
+  '..NNWWWOOWWWNN..',
+  '.NWWWNNYYNNWWWN.',
+  '..NNN..HH..NNN..',
+  '.......HH.......',
+  '...HH..HH.......',
+  '....HHHHH..HH...',
+  '.......HHHHH....',
+  '.......HH.......',
+];
+
+/** Clavel de pétalos rizados. */
+export const clavel = [
+  '................',
+  '....N.NN.NN.....',
+  '...NRNRRNRRN.N..',
+  '..NRRRWRRRRNRN..',
+  '..NRWRRRRWRRRN..',
+  '.NRRRRRWRRRRRRN.',
+  '..NRRWRRRRRWRN..',
+  '...NRRRRRRRRN...',
+  '....NNHHHHNN....',
+  '.....NHHHHN.....',
+  '......NHHN......',
+  '.......HH..HH...',
+  '..HH...HH.HH....',
+  '...HHH.HHHH.....',
+  '.......HH.......',
+  '................',
+];
+
+/** Nomeolvides: florcitas azules. */
+export const nomeolvides = [
+  '................',
+  '...NNN....NNN...',
+  '..NCCCN..NCCCN..',
+  '.NCCYCCNNCCYCCN.',
+  '..NCCCNCCNCCCN..',
+  '...NNNCYCCNNN...',
+  '.....NCCCCN.....',
+  '..NNN.NNNN.NNN..',
+  '.NBBBN.HH.NBBBN.',
+  '.NBYBN.HH.NBYBN.',
+  '..NNN.HHH..NNN..',
+  '....HH.HH.HH....',
+  '.....HHHHHH.....',
+  '.......HH.......',
+  '.......HH.......',
+  '................',
+];
+
+/** Cono con dos bolas: fresa y crema. */
+export const helado = [
+  '................',
+  '......NNNN......',
+  '.....NRRWRN.....',
+  '....NRRRRRRN....',
+  '....NRRRRRRN....',
+  '...NNNRRRRNNN...',
+  '..NEEWNNNNEEEN..',
+  '..NEWEEEEEEEEN..',
+  '..NEEEEEEEEEEN..',
+  '...NNNNNNNNNN...',
+  '....NKOKOKOKN...',
+  '....NOKOKOKN....',
+  '.....NKOKOKN....',
+  '......NOKON.....',
+  '.......NKN......',
+  '........N.......',
+];
+
+/** Taza humeante con corazón: el desayuno. */
+export const taza = [
+  '................',
+  '.....C...C......',
+  '......C...C.....',
+  '.....C...C......',
+  '................',
+  '..NNNNNNNNNN....',
+  '..NWWWWWWWWNNN..',
+  '..NWRRWWRRWN.N..',
+  '..NWRRRRRRWN.N..',
+  '..NWWRRRRWWNNN..',
+  '..NWWWRRWWWN....',
+  '...NWWWWWWN.....',
+  '.NNNNNNNNNNNNN..',
+  '.NEEEEEEEEEEEN..',
+  '..NNNNNNNNNNN...',
+  '................',
+];
+
+/** Osito de peluche con moño azul (también es el dibujo para pintar del día 13). */
+export const osito = [
+  '................',
+  '..NNN......NNN..',
+  '.NMKMN....NMKMN.',
+  '.NKMMNNNNNNMMKN.',
+  '..NMMMMMMMMMMN..',
+  '..NMNMMMMMMNMN..',
+  '..NMMMKKKKMMMN..',
+  '..NMMKKNNKKMMN..',
+  '...NMKKKKKKMN...',
+  '....NBBBBBBN....',
+  '..NNMMBBBBMMNN..',
+  '.NMMNMMMMMMNMMN.',
+  '.NMMNMKKKKMNMMN.',
+  '..NNMMKKKKMMNN..',
+  '...NMMNNNNMMN...',
+  '...NNN....NNN...',
+];

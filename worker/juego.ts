@@ -1,5 +1,5 @@
 import { ahoraSql } from './fecha';
-import { mascara, normalizar } from './respuestas';
+import { esCorrecta, mascara, normalizar } from './respuestas';
 import { TOTAL_DIAS, type Env, type FilaDia } from './entorno';
 
 export const MAX_INTENTOS_POR_MINUTO = 20;
@@ -55,8 +55,10 @@ export function configPublica(fila: FilaDia): Record<string, unknown> {
   config.dificultad = dificultadDe(fila);
   switch (fila.tipo) {
     case 'ahorcado': {
-      const palabra = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
-      config.mascara = mascara(palabra);
+      // Solo las máscaras ("___ ___"), una por palabra: las palabras nunca salen del servidor.
+      const mascaras = palabrasAhorcado(fila).map(mascara);
+      config.mascara = mascaras[0] ?? '';
+      if (mascaras.length > 1) config.mascaras = mascaras;
       break;
     }
     case 'atrapadulces':
@@ -73,6 +75,40 @@ export function configPublica(fila: FilaDia): Record<string, unknown> {
       break;
   }
   return config;
+}
+
+/**
+ * Ahorcado: la respuesta es una o varias palabras unidas por "|" (se juegan en orden).
+ * Al ganar, el navegador manda todas unidas por "|", igual que las preguntas de varias partes.
+ */
+export function palabrasAhorcado(fila: Pick<FilaDia, 'respuestas'>): string[] {
+  const respuesta = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
+  return respuesta.split('|').map((p) => p.trim()).filter(Boolean);
+}
+
+/** Índice de palabra que pide el navegador (0 si no manda uno válido). */
+export function indicePalabra(valor: unknown, total: number): number | null {
+  if (valor === undefined || valor === null) return 0;
+  const n = Number(valor);
+  return Number.isInteger(n) && n >= 0 && n < total ? n : null;
+}
+
+/**
+ * Revisa una respuesta escrita. En "emojis" con varias películas cada parte se revisa sola:
+ * vale cualquiera de las formas listadas para esa película (de cualquier fila de respuestas),
+ * y si falla se dice qué partes están bien (nunca cuáles son las respuestas).
+ */
+export function revisarRespuesta(fila: FilaDia, respuesta: string): { correcto: boolean; partes?: boolean[] } {
+  const validas = leerJson<string[]>(fila.respuestas, []);
+  const peliculas = leerJson<{ peliculas?: unknown[] }>(fila.config, {}).peliculas;
+  if (fila.tipo !== 'emojis' || !Array.isArray(peliculas) || peliculas.length < 2) {
+    return { correcto: esCorrecta(respuesta, validas) };
+  }
+  const dadas = respuesta.split('|');
+  const partes = peliculas.map((_, i) =>
+    dadas.length === peliculas.length && esCorrecta(dadas[i], validas.map((v) => v.split('|')[i] ?? '')),
+  );
+  return { correcto: partes.every(Boolean), partes };
 }
 
 /** Fallos para ver la primera pista: antes en los días fáciles, después en los difíciles. */

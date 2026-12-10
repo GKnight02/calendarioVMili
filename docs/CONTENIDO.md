@@ -29,6 +29,7 @@ en la `config`. Lo que cambia con la dificultad:
 | sopaletras | horizontal y vertical | + diagonal | + al revés |
 | atrapadulces | más lento, pocas gotas | normal | rápido, más gotas |
 | rompecabezas | 3×3 con guía | 4×4 con guía | 4×4 sin guía |
+| colorear | el color equivocado no pinta | se pinta y hay que corregirlo | igual que media |
 | ahorcado | 8 errores | 6 errores | 4 errores |
 | laberinto | 7×7 sin niebla | 9×9 con niebla | 11×11 con niebla |
 | cesar | marca el giro correcto | giro libre | hay que escribir el mensaje |
@@ -37,6 +38,7 @@ en la `config`. Lo que cambia con la dificultad:
 | acertijo (pistas visibles) | todas a la vista | todas a la vista | se destapan de a una |
 
 Los valores explícitos de la `config` (`direcciones`, `piezas`, `max_errores`, `tamano`...) ganan a la dificultad.
+`piezas` acepta 9, 16, 25 o 36; `tamano` del laberinto llega hasta 14.
 
 ### Ambiente
 
@@ -69,6 +71,12 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
 - **Día 22**: el premio del documento decía "+ un video mío" en la tabla pero no en el JSON; quedó
   "Vale por un día de consentirte" y el video va en `media_premio`.
 - **Todos**: se agregó `ambiente` a cada `config`.
+- **Ronda de cambios del 9 de diciembre**: día 1 pregunta nueva; día 2 solo "crema volteada"; día 3 premio a
+  elegir; día 4 con 16 parejas; día 6 con 12 palabras; día 8 rompecabezas 5×5 de un gatito pixel art original
+  (no se usa ningún personaje con derechos); día 9 pasa a acertijo; día 10 con `aviso`; días 11, 12 y 18
+  con premios nuevos; día 13 pasa a `colorear` (juego nuevo); día 15 con 4 palabras; día 16 con 3 películas;
+  día 18 pasa a sopa de letras; día 21 sin el jugo de papaya; día 22 más largo y sin video; día 23 con 8
+  diferencias sobre un dibujo; día 24 pasa a memoria.
 
 ## Ajustes técnicos que necesita este contenido
 
@@ -103,10 +111,10 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | sopaletras | palabras encontradas | al encontrar la última palabra |
 | atrapadulces | dulces atrapados | al acabar `duracion_seg`; si no llega al mínimo, puede reintentar |
 | diferencias | diferencias encontradas | al encontrar la última |
-| rompecabezas, laberinto | 1 | al completarlo |
+| rompecabezas, laberinto, colorear | 1 | al completarlo |
 | rascagana, ruleta, carta | 1 | al terminar de rascar, girar o leer |
 
-En `diferencias`, las zonas van en `config` y el navegador puede verlas. Es aceptable para un juego de habilidad.
+En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el navegador puede verlas. Es aceptable para un juego de habilidad.
 
 ## Los 25 días de un vistazo
 
@@ -114,28 +122,28 @@ En `diferencias`, las zonas van en `config` y el navegador puede verlas. Es acep
 |---|---|---|---|
 | 1 | pregunta | Donde empezó todo | Vale por un Bon o Bon |
 | 2 | acertijo | Un postre al revés | Vale por una crema volteada con coco |
-| 3 | ordenar | Tu ranking dulce | Vale por un Princesa |
-| 4 | memoria | Parejas en flor | Vale por un ramo de girasoles |
-| 5 | cancion | Adivina quién canta | Vale por una noche de karaoke de Carlos Rivera |
-| 6 | sopaletras | Todo lo que te gusta | Vale por un jugo de fresa |
+| 3 | ordenar | Tu ranking dulce | Vale por un chocolate a elegir (Sublime, Triángulo, Princesa o Vizio) |
+| 4 | memoria | Parejas en flor (16 parejas) | Vale por un ramo de girasoles |
+| 5 | cancion | Adivina quién canta (en espera) | Vale por una noche de karaoke de Carlos Rivera |
+| 6 | sopaletras | Todo lo que te gusta (12 palabras) | Vale por un jugo de fresa |
 | 7 | pregunta | Flores de cumpleaños | Vale por un abrazo de 1 minuto |
-| 8 | rompecabezas | Nosotros en 9 piezas | Vale por una salida a donde tú elijas |
-| 9 | pregunta | Decisión importante | Vale por un pollo a la brasa |
-| 10 | atrapadulces | Lluvia de dulces | Vale por una bolsa de gomitas |
-| 11 | acertijo | ¿Dónde estamos? | Vale por volver a ese lugar |
-| 12 | pregunta | Termina la frase | Vale por una carta escrita a mano |
-| 13 | pregunta | Tus colores | Vale por un detalle en tus colores |
-| 14 | pregunta | Verdadero o falso | Vale por un crepe |
-| 15 | ahorcado | Letra por letra | Vale por una cajita de Ferrero Rocher |
-| 16 | emojis | Película en emojis | Vale por una noche de película |
+| 8 | rompecabezas | Un gatito en 25 piezas | Vale por una salida a donde tú elijas |
+| 9 | acertijo | Dorado y a la brasa | Vale por un pollo a la brasa |
+| 10 | atrapadulces | Lluvia de dulces (con aviso) | Vale por una bolsa de gomitas |
+| 11 | acertijo | ¿Dónde estamos? (en espera) | Vale por una tarde de helados |
+| 12 | pregunta | Termina la frase (en espera) | Vale por un desayuno sorpresa |
+| 13 | colorear | Tus colores | Vale por un peluche |
+| 14 | pregunta | Verdadero o falso (en espera) | Vale por un crepe |
+| 15 | ahorcado | Letra por letra (4 palabras) | Vale por una cajita de Ferrero Rocher |
+| 16 | emojis | Triple función | Vale por una salida al cine |
 | 17 | cesar | Mensaje secreto | Vale por un "sí" a lo que pidas |
-| 18 | cronologia | Nuestra historia en fotos | Vale por una sesión de fotos juntos |
+| 18 | sopaletras | Antojos de medianoche | Vale por un antojo a medianoche |
 | 19 | rascagana | Rasca y gana | Vale por un favor |
-| 20 | pregunta | ¿Cuánto me conoces? | Vale por una hamburguesa |
+| 20 | pregunta | ¿Cuánto me conoces? (en espera) | Vale por una hamburguesa |
 | 21 | ruleta | La ruleta de la suerte | Lo que salga en la ruleta |
-| 22 | laberinto | El camino del girasol | Vale por un día de consentirte + un video mío |
-| 23 | diferencias | Encuentra las 5 diferencias | Vale por un postre a elección |
-| 24 | acertijo | El último acertijo | Vale por una cena especial |
+| 22 | laberinto | El camino del girasol (14×14) | Vale por un día de consentirte |
+| 23 | diferencias | Encuentra las 8 diferencias | Vale por un postre a elección |
+| 24 | memoria | Todo lo que ganaste | Vale por una cena especial |
 | 25 | carta | Para ti | El regalo principal, entregado en persona |
 
 ## Días 1 a 10 · fácil
@@ -152,11 +160,11 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "config": {
     "ambiente": "calendario",
     "preguntas": [
-      { "enunciado": "¿Qué día empezó todo?", "placeholder": "día y mes" }
+      { "enunciado": "¿Cómo te describí la primera vez que te conocí?", "placeholder": "una palabra" }
     ]
   },
-  "respuestas": ["2 de agosto", "02/08", "2/8", "dos de agosto", "2 agosto"],
-  "pistas": ["Fue en invierno", "Hubo un Bon o Bon de por medio"],
+  "respuestas": ["rara", "muy rara", "una rara", "eras rara", "que eras rara"],
+  "pistas": ["Es una sola palabra", "Empieza con R"],
   "puntaje_min": null,
   "premio": "Vale por un Bon o Bon",
   "premio_sprite": "bombon",
@@ -177,7 +185,7 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
     "enunciado": "Me sirven al revés, llevo caramelo en la cabeza y coco encima. ¿Qué soy?",
     "placeholder": "un postre"
   },
-  "respuestas": ["crema volteada", "crema volteada con coco", "volteada", "volteada de coco", "flan", "flan de coco"],
+  "respuestas": ["crema volteada"],
   "pistas": ["Aquí no le decimos flan", "Es tu postre favorito"],
   "puntaje_min": null,
   "premio": "Vale por una crema volteada con coco",
@@ -202,7 +210,7 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "respuestas": ["Princesa|Sublime|Vizio|Triángulo"],
   "pistas": ["El primero tiene nombre de realeza", "El último tiene forma geométrica"],
   "puntaje_min": null,
-  "premio": "Vale por un Princesa",
+  "premio": "Vale por un chocolate a elegir: Sublime, Triángulo, Princesa o Vizio",
   "premio_sprite": "chocolate",
   "media_premio": null,
   "mensaje": "TODO"
@@ -211,6 +219,8 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
 
 ### Día 4 · memoria
 
+16 parejas: 8 flores y 8 dulces. En el celular se acomodan en 6 columnas y en pantallas anchas en 8.
+
 ```json
 {
   "dia": 4,
@@ -218,12 +228,29 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "tipo": "memoria",
   "config": {
     "ambiente": "floreria",
-    "enunciado": "Encuentra las 8 parejas",
-    "cartas": ["girasol", "tulipan", "rosa", "ferrero", "jugo_fresa", "papaya", "crepe", "bombon"]
+    "enunciado": "Encuentra las 16 parejas",
+    "cartas": [
+      "girasol",
+      "tulipan",
+      "rosa",
+      "girasoles",
+      "margarita",
+      "lirio",
+      "clavel",
+      "nomeolvides",
+      "bombon",
+      "chocolate",
+      "ferrero",
+      "gomitas",
+      "crepe",
+      "crema_volteada",
+      "postre",
+      "helado"
+    ]
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 8,
+  "puntaje_min": 16,
   "premio": "Vale por un ramo de girasoles",
   "premio_sprite": "girasoles",
   "media_premio": null,
@@ -268,15 +295,15 @@ Las 4 opciones son títulos de canciones de Carlos Rivera, solo una correcta.
   "tipo": "sopaletras",
   "config": {
     "ambiente": "mercado",
-    "enunciado": "Encuentra las 8 palabras",
-    "tamano": 10,
+    "enunciado": "Encuentra las 12 palabras",
+    "tamano": 12,
     "semilla": 6,
     "direcciones": ["horizontal", "vertical"],
-    "palabras": ["FRESA", "PAPAYA", "CREPE", "GIRASOL", "FERRERO", "TULIPAN", "ROSA", "COCO"]
+    "palabras": ["FRESA", "PAPAYA", "CREPE", "GIRASOL", "FERRERO", "TULIPAN", "ROSA", "COCO", "BOMBON", "GOMITAS", "CHOCOLATE", "PRINCESA"]
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 8,
+  "puntaje_min": 12,
   "premio": "Vale por un jugo de fresa",
   "premio_sprite": "jugo_fresa",
   "media_premio": null,
@@ -312,16 +339,19 @@ Las 4 opciones son títulos de canciones de Carlos Rivera, solo una correcta.
 
 ### Día 8 · rompecabezas
 
+Rompecabezas de 5×5 con un dibujo pixel art original (`gatito_lunar`, en `src/sprites/dibujos/escenas.ts`).
+Si prefieres otra imagen, ponla en `public/media` y agrega `"imagen": "media/archivo.webp"` (cuadrada): gana al sprite.
+
 ```json
 {
   "dia": 8,
-  "titulo": "Nosotros en 9 piezas",
+  "titulo": "Un gatito en 25 piezas",
   "tipo": "rompecabezas",
   "config": {
     "ambiente": "album",
-    "enunciado": "Arma nuestra foto",
-    "imagen": "media/TODO.webp",
-    "piezas": 9
+    "enunciado": "Arma el dibujo del gatito",
+    "sprite": "gatito_lunar",
+    "piezas": 25
   },
   "respuestas": null,
   "pistas": null,
@@ -333,27 +363,20 @@ Las 4 opciones son títulos de canciones de Carlos Rivera, solo una correcta.
 }
 ```
 
-### Día 9 · pregunta
-
-Todas las opciones son correctas: es una broma, gana igual. Su elección queda guardada en `eventos`,
-así sabes cómo pedirle el pollo.
+### Día 9 · acertijo
 
 ```json
 {
   "dia": 9,
-  "titulo": "Decisión importante",
-  "tipo": "pregunta",
+  "titulo": "Dorado y a la brasa",
+  "tipo": "acertijo",
   "config": {
     "ambiente": "polleria",
-    "preguntas": [
-      {
-        "enunciado": "¿Cómo quieres tu pollo a la brasa?",
-        "opciones": ["Con papas fritas", "Con ensalada", "Con las dos cosas", "Solo pollo, sin distracciones"]
-      }
-    ]
+    "enunciado": "Doy vueltas y vueltas sobre el carbón, llego dorado con papas fritas y ensalada, y nunca me falta el ají. ¿Qué soy?",
+    "placeholder": "una comida"
   },
-  "respuestas": ["Con papas fritas", "Con ensalada", "Con las dos cosas", "Solo pollo, sin distracciones"],
-  "pistas": null,
+  "respuestas": ["pollo a la brasa", "un pollo a la brasa", "el pollo a la brasa", "pollo a la braza", "pollito a la brasa", "pollo"],
+  "pistas": ["Se come con la mano, sin vergüenza", "Lo pides en cuarto, medio o entero"],
   "puntaje_min": null,
   "premio": "Vale por un pollo a la brasa",
   "premio_sprite": "pollo",
@@ -364,6 +387,8 @@ así sabes cómo pedirle el pollo.
 
 ### Día 10 · atrapadulces
 
+`aviso` se ve en la pantalla de título y en un cartelito sobre el juego.
+
 ```json
 {
   "dia": 10,
@@ -373,7 +398,8 @@ así sabes cómo pedirle el pollo.
     "ambiente": "dulceria",
     "enunciado": "Atrapa al menos 15 dulces en 20 segundos",
     "duracion_seg": 20,
-    "dulces": ["gomitas", "bombon", "chocolate", "ferrero"]
+    "dulces": ["gomitas", "bombon", "chocolate", "ferrero"],
+    "aviso": "Ojo: evita las gotas de lluvia. Cada una que atrapes te quita 2 dulces."
   },
   "respuestas": null,
   "pistas": null,
@@ -409,8 +435,8 @@ Las 3 pistas se ven desde el inicio; las de `pistas` aparecen si falla.
   "respuestas": ["TODO: nombre del lugar", "TODO: otra forma de decirlo"],
   "pistas": ["TODO: pista extra"],
   "puntaje_min": null,
-  "premio": "Vale por volver a ese lugar",
-  "premio_sprite": "mapa",
+  "premio": "Vale por una tarde de helados",
+  "premio_sprite": "helado",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -437,34 +463,35 @@ Una frase bonita que le hayas dicho alguna vez. Ella escribe el final.
   "respuestas": ["TODO: final de la frase"],
   "pistas": ["TODO: cuándo te lo dije"],
   "puntaje_min": null,
-  "premio": "Vale por una carta escrita a mano",
-  "premio_sprite": "carta",
+  "premio": "Vale por un desayuno sorpresa",
+  "premio_sprite": "taza",
   "media_premio": null,
   "mensaje": "TODO"
 }
 ```
 
-### Día 13 · pregunta
+### Día 13 · colorear
+
+Pinta por números: cada color de la paleta tiene un número y ella pinta los cuadritos del osito
+con sus colores (negro, azul y marrón). `nombres` da el nombre y el orden de cada color.
+En media, si pinta con el color equivocado se ve y lo corrige pintando encima.
 
 ```json
 {
   "dia": 13,
   "titulo": "Tus colores",
-  "tipo": "pregunta",
+  "tipo": "colorear",
   "config": {
     "ambiente": "pintura",
-    "preguntas": [
-      {
-        "enunciado": "¿Cuáles son tus tres colores favoritos?",
-        "opciones": ["Rosado, morado y blanco", "Negro, azul y marrón", "Rojo, negro y dorado", "Azul, verde y amarillo"]
-      }
-    ]
+    "enunciado": "Pinta este osito con tus colores favoritos",
+    "dibujo": "osito",
+    "nombres": { "N": "Negro", "B": "Azul", "M": "Marrón", "K": "Marrón claro" }
   },
-  "respuestas": ["Negro, azul y marrón"],
-  "pistas": ["Son los colores de este calendario"],
-  "puntaje_min": null,
-  "premio": "Vale por un detalle en tus colores",
-  "premio_sprite": "regalo",
+  "respuestas": null,
+  "pistas": null,
+  "puntaje_min": 1,
+  "premio": "Vale por un peluche",
+  "premio_sprite": "osito",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -499,8 +526,10 @@ Una frase bonita que le hayas dicho alguna vez. Ella escribe el final.
 
 ### Día 15 · ahorcado
 
-La palabra vive solo en el servidor (`respuestas`): el navegador recibe la máscara y pregunta
-letra por letra. Pierde si comete `max_errores` errores y puede reintentar.
+Cuatro palabras seguidas, unidas por `|` en `respuestas` (viven solo en el servidor: el navegador recibe
+las máscaras y pregunta letra por letra). Los 8 pétalos se comparten entre las cuatro: al adivinar
+una pasa a la siguiente con los que le queden, y si se caen todos vuelve a empezar desde la primera.
+`pistas_palabras` es el texto que se ve arriba de cada palabra.
 
 ```json
 {
@@ -509,10 +538,11 @@ letra por letra. Pierde si comete `max_errores` errores y puede reintentar.
   "tipo": "ahorcado",
   "config": {
     "ambiente": "jardin",
-    "enunciado": "Adivina la palabra secreta: es tu chocolate favorito",
-    "max_errores": 6
+    "enunciado": "Adivina las 4 palabras secretas",
+    "pistas_palabras": ["Tu chocolate favorito", "La flor de este calendario", "Tu postre favorito", "Tu jugo favorito"],
+    "max_errores": 8
   },
-  "respuestas": ["FERRERO ROCHER"],
+  "respuestas": ["FERRERO ROCHER|GIRASOL|CREMA VOLTEADA|JUGO DE FRESA"],
   "pistas": null,
   "puntaje_min": null,
   "premio": "Vale por una cajita de Ferrero Rocher",
@@ -524,23 +554,29 @@ letra por letra. Pierde si comete `max_errores` errores y puede reintentar.
 
 ### Día 16 · emojis
 
-Una película que hayan visto juntos, contada con 3 a 5 emojis.
+Tres películas, una por función. Escribe cada una y al final se revisan juntas; si falla,
+se le dice cuáles están bien. En `respuestas`, cada fila son las tres unidas por `|`: para cada
+película vale cualquiera de las formas que aparezcan en esa posición.
 
 ```json
 {
   "dia": 16,
-  "titulo": "Película en emojis",
+  "titulo": "Triple función",
   "tipo": "emojis",
   "config": {
     "ambiente": "cine",
-    "enunciado": "¿Qué película es?",
-    "emojis": "TODO",
+    "enunciado": "¿Qué películas son?",
+    "peliculas": [
+      { "emojis": "🚢🧊💑💔" },
+      { "emojis": "👴🎈🏠🐕" },
+      { "emojis": "💀🎸👦🌼" }
+    ],
     "placeholder": "nombre de la película"
   },
-  "respuestas": ["TODO: título", "TODO: título en inglés si lo vieron así"],
-  "pistas": ["TODO: cuándo la vimos"],
+  "respuestas": ["Titanic|Up|Coco", "El Titanic|Up una aventura de altura|Coco"],
+  "pistas": ["Un barco, una casa que vuela y una guitarra"],
   "puntaje_min": null,
-  "premio": "Vale por una noche de película",
+  "premio": "Vale por una salida al cine",
   "premio_sprite": "pelicula",
   "media_premio": null,
   "mensaje": "TODO"
@@ -574,31 +610,27 @@ Cada letra está corrida un lugar (A→B, B→C...). Si cambias la frase, escrib
 }
 ```
 
-### Día 18 · cronologia
+### Día 18 · sopaletras
 
-Cuatro fotos de ustedes de distintas épocas. Los `id` son letras para que el orden no se adivine
-por el nombre del archivo.
+Dificultad media: también hay palabras en diagonal.
 
 ```json
 {
   "dia": 18,
-  "titulo": "Nuestra historia en fotos",
-  "tipo": "cronologia",
+  "titulo": "Antojos de medianoche",
+  "tipo": "sopaletras",
   "config": {
-    "ambiente": "recuerdos",
-    "enunciado": "Ordena nuestras fotos de la más antigua a la más reciente",
-    "fotos": [
-      { "id": "a", "src": "media/TODO.webp" },
-      { "id": "b", "src": "media/TODO.webp" },
-      { "id": "c", "src": "media/TODO.webp" },
-      { "id": "d", "src": "media/TODO.webp" }
-    ]
+    "ambiente": "estrellas",
+    "enunciado": "Encuentra los 8 antojos",
+    "tamano": 11,
+    "semilla": 18,
+    "palabras": ["PIZZA", "HELADO", "CANCHITA", "GALLETAS", "ALFAJOR", "PICARONES", "CHOCOLATE", "SALCHIPAPA"]
   },
-  "respuestas": ["TODO: ids en orden, por ejemplo c|a|d|b"],
-  "pistas": ["TODO: una pista de la foto más antigua"],
-  "puntaje_min": null,
-  "premio": "Vale por una sesión de fotos juntos",
-  "premio_sprite": "camara",
+  "respuestas": null,
+  "pistas": null,
+  "puntaje_min": 8,
+  "premio": "Vale por un antojo a medianoche",
+  "premio_sprite": "luna",
   "media_premio": null,
   "mensaje": "TODO"
 }
@@ -656,7 +688,7 @@ Cinco preguntas sobre ti, con 3 o 4 opciones cada una. Que sean cosas que ella s
 
 ## Días 21 a 25 · difícil
 
-La recta final sube la emoción: la ruleta, tu video el día 22, las diferencias y la carta del día 25.
+La recta final sube la emoción: la ruleta, el laberinto más largo, las diferencias, la memoria sin vistazo y la carta del día 25.
 
 ### Día 21 · ruleta
 
@@ -674,7 +706,7 @@ dispuesto a dar.
     "segmentos": [
       "Vale por unas gomitas",
       "Vale por un Ferrero Rocher",
-      "Vale por un jugo de papaya",
+      "Vale por lo que tú quieras",
       "Vale por un abrazo de oso",
       "Vale por un masaje de 10 minutos",
       "Vale por un postre sorpresa"
@@ -692,7 +724,8 @@ dispuesto a dar.
 
 ### Día 22 · laberinto
 
-Al llegar al corazón se reproduce tu video. Que dure menos de 1 minuto y esté comprimido.
+14×14 con niebla. La semilla 72 da uno de los caminos más largos para ese tamaño (292 pasos;
+el de antes, 11×11, tenía 160).
 
 ```json
 {
@@ -702,45 +735,50 @@ Al llegar al corazón se reproduce tu video. Que dure menos de 1 minuto y esté 
   "config": {
     "ambiente": "girasol",
     "enunciado": "Lleva el girasol hasta el corazón",
-    "tamano": 11,
-    "semilla": 22
+    "tamano": 14,
+    "semilla": 72
   },
   "respuestas": null,
   "pistas": null,
   "puntaje_min": 1,
   "premio": "Vale por un día de consentirte",
   "premio_sprite": "girasol",
-  "media_premio": "media/TODO.mp4",
+  "media_premio": null,
   "mensaje": "TODO"
 }
 ```
 
 ### Día 23 · diferencias
 
-Dos versiones de una misma foto o ilustración con 5 cambios. Las `zonas` van en porcentaje del ancho
-y alto (`x`, `y`) con un radio `r`. Claude Code puede calcularlas comparando las dos imágenes.
+Dos versiones de un dibujo pixel art (`casita_jardin`, 32×32). Cada cambio pinta un bloque desde
+(`x`, `y`) de `w`×`h` píxeles (1 si no se pone) con la letra `c` de la paleta: unos se notan
+(la ventanita del techo, la chimenea) y otros son de un solo píxel (el pomo de la puerta, una estrella).
+`dificultad: medio` para que tocar mal no congele la mesa.
 
 ```json
 {
   "dia": 23,
-  "titulo": "Encuentra las 5 diferencias",
+  "titulo": "Encuentra las 8 diferencias",
   "tipo": "diferencias",
   "config": {
     "ambiente": "detective",
-    "enunciado": "Encuentra las 5 diferencias",
-    "imagen_a": "media/TODO-a.webp",
-    "imagen_b": "media/TODO-b.webp",
-    "zonas": [
-      { "x": 0, "y": 0, "r": 6 },
-      { "x": 0, "y": 0, "r": 6 },
-      { "x": 0, "y": 0, "r": 6 },
-      { "x": 0, "y": 0, "r": 6 },
-      { "x": 0, "y": 0, "r": 6 }
+    "enunciado": "Encuentra las 8 diferencias",
+    "dificultad": "medio",
+    "sprite": "casita_jardin",
+    "cambios": [
+      { "x": 18, "y": 6, "c": "K", "w": 2, "h": 2 },
+      { "x": 14, "y": 10, "c": "Y", "w": 2, "h": 2 },
+      { "x": 18, "y": 18, "c": "Y", "w": 3 },
+      { "x": 15, "y": 22, "c": "M" },
+      { "x": 1, "y": 12, "c": "H" },
+      { "x": 27, "y": 22, "c": "H", "h": 4 },
+      { "x": 6, "y": 3, "c": "Y" },
+      { "x": 5, "y": 27, "c": "Y" }
     ]
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 5,
+  "puntaje_min": 8,
   "premio": "Vale por un postre a elección",
   "premio_sprite": "postre",
   "media_premio": null,
@@ -748,23 +786,23 @@ y alto (`x`, `y`) con un radio `r`. Claude Code puede calcularlas comparando las
 }
 ```
 
-### Día 24 · acertijo
+### Día 24 · memoria
 
-La respuesta es el girasol que la acompañó todo el calendario.
+Memoria difícil (sin vistazo) con los premios del calendario.
 
 ```json
 {
   "dia": 24,
-  "titulo": "El último acertijo",
-  "tipo": "acertijo",
+  "titulo": "Todo lo que ganaste",
+  "tipo": "memoria",
   "config": {
-    "ambiente": "estrellas",
-    "enunciado": "Empecé como semilla el primer día de este calendario y crecí contigo cada día. ¿Qué soy?",
-    "placeholder": "una palabra"
+    "ambiente": "recuerdos",
+    "enunciado": "Encuentra las 10 parejas",
+    "cartas": ["microfono", "pollo", "hamburguesa", "pelicula", "mapa", "carta", "corazon", "ruleta", "helado", "taza"]
   },
-  "respuestas": ["girasol", "el girasol", "un girasol", "la flor", "girasoles"],
-  "pistas": ["Mira al costado del estante", "Soy amarillo y miro al sol"],
-  "puntaje_min": null,
+  "respuestas": null,
+  "pistas": null,
+  "puntaje_min": 10,
   "premio": "Vale por una cena especial",
   "premio_sprite": "cena",
   "media_premio": null,
@@ -802,31 +840,33 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
 ### Textos
 
 - [ ] Los 25 `mensaje`: la nota que ella ve con cada vale (1 a 3 frases, con tus palabras)
-- [ ] Día 5: elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
-- [ ] Día 11: el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
-- [ ] Día 12: la frase bonita (inicio y final) y cuándo se la dijiste
-- [ ] Día 16: la película, sus emojis y una pista
+- [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
+- [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
+- [ ] Día 12 (en espera): la frase bonita (inicio y final) y cuándo se la dijiste
+- [ ] Día 14 (en espera): revisar las 5 afirmaciones
 - [ ] Día 17 (opcional): cambiar "te quiero mucho" por otra frase
-- [ ] Día 20: 5 preguntas sobre ti con sus opciones y respuestas
-- [ ] Día 21: revisar que los 6 premios de la ruleta te convengan
+- [ ] Día 20 (en espera): 5 preguntas sobre ti con sus opciones y respuestas
 - [ ] Día 25: la carta completa (8 a 15 líneas)
-- [ ] Revisar las pistas de los días 1 y 7 ("Fue en invierno", "Las amarillas fueron en otra ocasión")
+- [ ] Revisar las pistas del día 1 ("Es una sola palabra", "Empieza con R") y del 7 ("Las amarillas fueron en otra ocasión")
+- [ ] Revisar las palabras del día 15 y las películas del día 16 (las puse yo: Titanic, Up y Coco)
 
 ### Archivos para `public/media`
 
 - [ ] Día 5: fragmento de unos 5 segundos de la canción, en `.mp3`
-- [ ] Día 8: una foto de ustedes, cuadrada, en `.webp` de menos de 200 KB
-- [ ] Día 18: 4 fotos de ustedes de distintas épocas, y su orden correcto
-- [ ] Día 22: tu video, de menos de 1 minuto, en `.mp4` comprimido
-- [ ] Día 23: dos versiones de una imagen con 5 diferencias
 - [ ] Día 25: foto de tu firma y, si quieres, un audio tuyo leyendo la carta
+
+Los días 8 y 23 ya no necesitan fotos (usan dibujos), el 18 ya no usa fotos y el 22 ya no lleva video.
 
 ### Sprites (ya dibujados)
 
 - **Premios**: bombon, crema_volteada, chocolate, girasoles, microfono, jugo_fresa, corazon, mapa,
-  pollo, gomitas, carta, regalo, crepe, ferrero, pelicula, camara, vale, hamburguesa, ruleta,
-  girasol, postre, cena.
-- **Cartas del día 4**: girasol, tulipan, rosa, ferrero, jugo_fresa, papaya, crepe, bombon.
+  pollo, gomitas, helado, taza, osito, crepe, ferrero, pelicula, vale, hamburguesa, ruleta,
+  girasol, postre, cena, luna, regalo.
+- **Cartas del día 4**: girasol, tulipan, rosa, girasoles, margarita, lirio, clavel, nomeolvides,
+  bombon, chocolate, ferrero, gomitas, crepe, crema_volteada, postre, helado.
+- **Cartas del día 24**: microfono, pollo, hamburguesa, pelicula, mapa, carta, corazon, ruleta, helado, taza.
 - **Dulces del día 10**: gomitas, bombon, chocolate, ferrero.
+- **Escenas de 32×32**: gatito_lunar (día 8) y casita_jardin (día 23), dibujos originales.
+- **Para pintar (día 13)**: osito.
 
 Todos genéricos, sin logos ni empaques de marcas reales.

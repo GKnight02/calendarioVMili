@@ -9,7 +9,7 @@ import { por } from '../ambientes';
 import { Aviso, barajar, rutaMedia, useEnvio, useJuego } from '../comun';
 import estilos from './Rompecabezas.module.css';
 
-/** imagen: foto propia (media/...). Si no hay, un sprite. piezas: 9 o 16 (si no, según la dificultad). */
+/** imagen: foto propia (media/...). Si no hay, un sprite. piezas: 9, 16, 25 o 36 (si no, según la dificultad). */
 type Config = { enunciado: string; imagen?: string | null; sprite?: string; piezas?: number; lado?: number };
 
 type Agarre = { id: number; x0: number; y0: number; dx: number; dy: number; movio: boolean };
@@ -26,7 +26,7 @@ function desordenar(n: number): number[] {
 export default function Rompecabezas({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
   const { dificultad } = useJuego();
   const pedido = config.piezas ? Math.round(Math.sqrt(config.piezas)) : config.lado;
-  const lado = pedido === 4 || pedido === 3 ? pedido : por(dificultad, [3, 4, 4]);
+  const lado = pedido && pedido >= 3 && pedido <= 6 ? pedido : por(dificultad, [3, 4, 4]);
   const conGuia = dificultad !== 'dificil';
   const total = lado * lado;
   const imagen = config.imagen && !config.imagen.includes('TODO') ? rutaMedia(config.imagen) : null;
@@ -137,7 +137,7 @@ export default function Rompecabezas({ config, enviarPuntaje, dia }: PropsJuego<
     <Cabina
       tema="taller"
       nombre="Rompecabezas"
-      icono={config.sprite ?? 'girasol'}
+      icono={config.sprite && spritePorNombre(config.sprite).length === 16 ? config.sprite : 'girasol'}
       dia={dia}
       como={`Arrastra una pieza sobre otra para cambiarlas. También puedes tocar dos piezas.${conGuia ? '' : ' Hoy no hay foto de guía.'}`}
       enunciado={config.enunciado}
@@ -200,7 +200,7 @@ export default function Rompecabezas({ config, enviarPuntaje, dia }: PropsJuego<
           </figure>
         )}
       </div>
-      {config.imagen?.includes('TODO') && <p className={estilos.todo}>TODO: falta la foto ({config.imagen}). Mientras, se arma el girasol.</p>}
+      {config.imagen?.includes('TODO') && <p className={estilos.todo}>TODO: falta la foto ({config.imagen}). Mientras, se arma el dibujo.</p>}
       <Aviso texto={aviso} onReintentar={reintentar} />
     </Cabina>
   );

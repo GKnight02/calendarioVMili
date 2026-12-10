@@ -11,9 +11,10 @@ import estilos from './Diferencias.module.css';
 
 /**
  * Con fotos propias: imagen_a, imagen_b y zonas en % (x, y, r).
- * Con sprite: cambios en píxeles. (imagenes [a, b]: formato antiguo)
+ * Con sprite: cambios en píxeles; w y h (1 si no se dan) cambian un bloque desde (x, y).
+ * (imagenes [a, b]: formato antiguo)
  */
-type Cambio = { x: number; y: number; c: string };
+type Cambio = { x: number; y: number; c: string; w?: number; h?: number };
 type Zona = { x: number; y: number; r?: number };
 type Config = {
   enunciado: string;
@@ -59,16 +60,23 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
   // Todas las diferencias en %, para tratar fotos y sprites igual.
   const zonas: Required<Zona>[] = useMemo(() => {
     if (conFotos) return (config.zonas ?? []).map((z) => ({ x: z.x, y: z.y, r: z.r ?? 8 }));
-    return cambios.map((c) => ({
-      x: ((c.x + 0.5) / ancho) * 100,
-      y: ((c.y + 0.5) / alto) * 100,
-      r: (1.6 / ancho) * 100,
-    }));
+    return cambios.map((c) => {
+      const w = c.w ?? 1;
+      const h = c.h ?? 1;
+      return {
+        x: ((c.x + w / 2) / ancho) * 100,
+        y: ((c.y + h / 2) / alto) * 100,
+        r: ((Math.max(w, h) / 2 + 1.1) / ancho) * 100,
+      };
+    });
   }, [conFotos, config.zonas, cambios, ancho, alto]);
 
   const [original, cambiada] = useMemo(() => {
     if (conFotos && fotos) return [rutaMedia(fotos[0]), rutaMedia(fotos[1])];
-    const otro = conPixeles(base, cambios.map((c) => [c.x, c.y, c.c]));
+    const pixeles = cambios.flatMap((c) =>
+      Array.from({ length: (c.w ?? 1) * (c.h ?? 1) }, (_, k): [number, number, string] => [c.x + (k % (c.w ?? 1)), c.y + Math.floor(k / (c.w ?? 1)), c.c]),
+    );
+    const otro = conPixeles(base, pixeles);
     return [dibujoAUrl(base, 'E'), dibujoAUrl(otro, 'E')];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conFotos, fotos?.[0], fotos?.[1], cambios, base]);
@@ -166,7 +174,7 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
     <Cabina
       tema="detective"
       nombre="Diferencias"
-      icono={config.sprite ?? 'tulipan'}
+      icono={config.sprite && base.length === 16 ? config.sprite : 'tulipan'}
       dia={dia}
       como={`Las dos fotos parecen iguales, pero no lo son. Toca cada diferencia en cualquiera de las dos.${dificultad === 'dificil' ? ' Ojo: cada toque equivocado te congela 2 segundos.' : ''}`}
       enunciado={config.enunciado}

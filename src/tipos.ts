@@ -57,6 +57,8 @@ export type Resultado = {
   prueba?: boolean;
   /** Ruleta: el segmento que eligió el servidor. */
   indice?: number;
+  /** Respuestas de varias partes (películas en emojis): cuáles están bien. */
+  partes?: boolean[];
   /** Mensaje amable si algo falló (red, demasiados intentos). */
   error?: string;
 };
@@ -73,8 +75,8 @@ export type PropsJuego<C> = {
   enviarRespuesta: (r: string) => Promise<Resultado>;
   /** Juegos de habilidad. */
   enviarPuntaje: (p: number, opciones?: OpcionesPuntaje) => Promise<Resultado>;
-  /** Solo el ahorcado: posiciones de una letra. */
-  probarLetra: (letra: string) => Promise<number[]>;
+  /** Solo el ahorcado: posiciones de una letra en la palabra n.º `palabra` (0 si hay una sola). */
+  probarLetra: (letra: string, palabra?: number) => Promise<number[]>;
   /** Llega tras 2 fallos. */
   pista?: string;
   dia: number;

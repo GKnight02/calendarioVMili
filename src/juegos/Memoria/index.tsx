@@ -14,7 +14,7 @@ type Carta = { id: number; sprite: string };
 
 /** Parejas: voltea dos cartas; si son iguales, se quedan. Encadenar aciertos suma racha. */
 export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
-  const sprites = (config.cartas ?? config.sprites ?? []).filter(Boolean).slice(0, 10);
+  const sprites = (config.cartas ?? config.sprites ?? []).filter(Boolean).slice(0, 16);
   const { dificultad } = useJuego();
   // Fácil: un buen vistazo; media: uno corto; difícil: ninguno.
   const vistazo = config.vistazo === false ? 0 : por(dificultad, [2500, 1200, config.vistazo ? 1200 : 0]);
@@ -91,7 +91,9 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
     setAbiertas((a) => [...a, i]);
   }
 
-  const columnas = cartas.length <= 6 ? 3 : cartas.length <= 12 ? 4 : cartas.length <= 16 ? 4 : 5;
+  // Con muchas cartas (más de 10 parejas) el CSS decide las columnas según el ancho.
+  const muchas = cartas.length > 20;
+  const columnas = cartas.length <= 6 ? 3 : cartas.length <= 16 ? 4 : 5;
   const estrellas = movidas <= total + 1 ? 3 : movidas <= total * 2 ? 2 : 1;
 
   return (
@@ -119,8 +121,8 @@ export default function Memoria({ config, enviarPuntaje, dia }: PropsJuego<Confi
       {fase === 'vistazo' && <p className={estilos.vistazo}>¡Mira bien!</p>}
       <div
         ref={mesa}
-        className={`${estilos.tablero} ${fase === 'fin' ? estilos.fin : ''}`}
-        style={{ gridTemplateColumns: `repeat(${columnas}, 1fr)` }}
+        className={`${estilos.tablero} ${muchas ? estilos.muchas : ''} ${fase === 'fin' ? estilos.fin : ''}`}
+        style={muchas ? undefined : { gridTemplateColumns: `repeat(${columnas}, 1fr)` }}
       >
         {cartas.map((c, i) => {
           const hallada = halladas.includes(c.sprite);

@@ -47,10 +47,10 @@ export const api = {
     modo === 'demo'
       ? (await demo()).puntajeDemo(n, puntaje)
       : pedir<Resultado>(`${base(modo, n)}/puntaje`, { puntaje, fallos }),
-  letra: async (n: number, letra: string, modo: Modo) =>
+  letra: async (n: number, letra: string, modo: Modo, palabra = 0) =>
     modo === 'demo'
-      ? (await demo()).letraDemo(n, letra)
-      : pedir<{ letra: string; posiciones: number[] }>(`${base(modo, n)}/letra`, { letra }),
+      ? (await demo()).letraDemo(n, letra, palabra)
+      : pedir<{ letra: string; posiciones: number[] }>(`${base(modo, n)}/letra`, { letra, palabra }),
   vales: () => pedir<{ vales: Vale[] }>('/vales'),
   pedirVale: (n: number) => pedir<{ vale: Vale; enlace: string }>(`/vales/${n}/pedir`, {}),
   adminEntrar: (frase: string, clave: string) => pedir<{ ok: true }>('/admin/entrar', { frase, clave }),

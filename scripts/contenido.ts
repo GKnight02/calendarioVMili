@@ -39,14 +39,15 @@ export const CAMPOS: Record<string, Campos> = {
   cancion: { obligatorios: ['enunciado', 'audio'], opcionales: ['opciones', 'placeholder', 'etiqueta'], habilidad: false },
   sopaletras: { obligatorios: ['enunciado', 'palabras'], opcionales: ['tamano', 'semilla', 'direcciones'], habilidad: true },
   rompecabezas: { obligatorios: ['enunciado'], opcionales: ['imagen', 'sprite', 'piezas'], habilidad: true },
-  atrapadulces: { obligatorios: ['enunciado', 'duracion_seg'], opcionales: ['dulces', 'velocidad'], habilidad: true },
-  ahorcado: { obligatorios: ['enunciado'], opcionales: ['max_errores'], habilidad: false },
-  emojis: { obligatorios: ['enunciado', 'emojis'], opcionales: ['placeholder'], habilidad: false },
+  colorear: { obligatorios: ['enunciado', 'dibujo'], opcionales: ['nombres'], habilidad: true },
+  atrapadulces: { obligatorios: ['enunciado', 'duracion_seg'], opcionales: ['dulces', 'velocidad', 'aviso'], habilidad: true },
+  ahorcado: { obligatorios: ['enunciado'], opcionales: ['max_errores', 'pistas_palabras'], habilidad: false },
+  emojis: { obligatorios: ['enunciado'], opcionales: ['emojis', 'peliculas', 'placeholder'], habilidad: false },
   cesar: { obligatorios: ['enunciado', 'cifrado'], opcionales: ['desplazamiento', 'placeholder'], habilidad: false },
   rascagana: { obligatorios: ['enunciado'], opcionales: ['texto', 'sprite'], habilidad: true },
   ruleta: { obligatorios: ['enunciado', 'segmentos'], opcionales: [], habilidad: true },
-  laberinto: { obligatorios: ['enunciado'], opcionales: ['tamano', 'semilla', 'niebla', 'meta'], habilidad: true },
-  diferencias: { obligatorios: ['enunciado', 'imagen_a', 'imagen_b', 'zonas'], opcionales: [], habilidad: true },
+  laberinto: { obligatorios: ['enunciado'], opcionales: ['tamano', 'ancho', 'alto', 'semilla', 'niebla', 'meta'], habilidad: true },
+  diferencias: { obligatorios: ['enunciado'], opcionales: ['imagen_a', 'imagen_b', 'zonas', 'sprite', 'cambios'], habilidad: true },
   carta: { obligatorios: ['enunciado', 'lineas'], opcionales: ['firma'], habilidad: true },
 };
 
@@ -169,10 +170,25 @@ export function revisar(dias: DiaContenido[], raiz?: string): { errores: string[
       if (esperado !== config.cifrado) e(`"cifrado" no coincide con la respuesta: debería ser "${esperado}"`);
     }
     if (d.tipo === 'ruleta' && ((config.segmentos as string[])?.length ?? 0) < 2) e('la ruleta necesita al menos 2 segmentos');
-    if (d.tipo === 'diferencias' && (config.zonas as unknown[]).length !== d.puntaje_min) {
-      e('"puntaje_min" debe ser igual al número de zonas');
+    if (d.tipo === 'diferencias') {
+      // Dos formas: fotos propias con zonas, o un sprite con cambios de píxeles.
+      const conFotos = 'imagen_a' in config || 'imagen_b' in config;
+      const lista = (conFotos ? config.zonas : config.cambios) as unknown[] | undefined;
+      if (conFotos && !('zonas' in config && 'imagen_a' in config && 'imagen_b' in config)) e('con fotos hacen falta "imagen_a", "imagen_b" y "zonas"');
+      if (!conFotos && !('sprite' in config && 'cambios' in config)) e('sin fotos hacen falta "sprite" y "cambios"');
+      if ((lista?.length ?? 0) !== d.puntaje_min) e(`"puntaje_min" debe ser igual al número de ${conFotos ? 'zonas' : 'cambios'}`);
+      if (!conFotos) {
+        const cambios = (config.cambios as { x: number; y: number; w?: number; h?: number }[]) ?? [];
+        cambios.forEach((a, i) =>
+          cambios.slice(i + 1).forEach((b, k) => {
+            const ca = [a.x + (a.w ?? 1) / 2, a.y + (a.h ?? 1) / 2];
+            const cb = [b.x + (b.w ?? 1) / 2, b.y + (b.h ?? 1) / 2];
+            if (Math.hypot(ca[0] - cb[0], ca[1] - cb[1]) < 4) e(`los cambios ${i + 1} y ${i + k + 2} están demasiado juntos`);
+          }),
+        );
+      }
     }
-    if (d.tipo === 'diferencias' && !tieneTodo([config.imagen_a, config.imagen_b])) {
+    if (d.tipo === 'diferencias' && 'imagen_a' in config && !tieneTodo([config.imagen_a, config.imagen_b])) {
       // Con las fotos ya puestas, las zonas tienen que marcar cambios distintos dentro de la foto.
       const zonas = (config.zonas as { x: number; y: number; r?: number }[]) ?? [];
       if (zonas.some((z) => z.x < 0 || z.x > 100 || z.y < 0 || z.y > 100)) e('cada zona va en % de la foto (0 a 100)');
@@ -184,6 +200,27 @@ export function revisar(dias: DiaContenido[], raiz?: string): { errores: string[
     }
     if (d.tipo === 'memoria' && (config.cartas as unknown[]).length !== d.puntaje_min) e('"puntaje_min" debe ser igual al número de cartas');
     if (d.tipo === 'sopaletras' && (config.palabras as unknown[]).length !== d.puntaje_min) e('"puntaje_min" debe ser igual al número de palabras');
+    if (d.tipo === 'ahorcado' && !tieneTodo(d.respuestas)) {
+      const palabras = (d.respuestas?.[0] ?? '').split('|');
+      const pistas = config.pistas_palabras as unknown[] | undefined;
+      if (palabras.some((p) => !/[a-z]/i.test(p))) e('cada palabra del ahorcado necesita letras');
+      if ((d.respuestas?.length ?? 0) > 1) e('el ahorcado usa una sola respuesta: las palabras van unidas por | en ella');
+      if (pistas && pistas.length !== palabras.length) e(`"pistas_palabras" debe tener ${palabras.length} textos, uno por palabra`);
+    }
+    if (d.tipo === 'emojis') {
+      const pelis = config.peliculas as { emojis?: string }[] | undefined;
+      if (!pelis && !('emojis' in config)) e('hace falta "emojis" (una película) o "peliculas" (varias)');
+      if (pelis) {
+        if (pelis.length < 2) e('"peliculas" necesita al menos 2; para una sola usa "emojis"');
+        pelis.forEach((p, i) => {
+          if (!p.emojis) e(`la película ${i + 1} no tiene emojis`);
+        });
+        for (const r of d.respuestas ?? []) {
+          if (!tieneTodo(r) && r.split('|').length !== pelis.length) e(`la respuesta "${r}" debe tener ${pelis.length} partes unidas por |`);
+        }
+      }
+    }
+    if (d.tipo === 'colorear' && typeof config.dibujo !== 'string') e('"dibujo" es el nombre de un sprite');
     if (d.tipo === 'sopaletras') {
       const limpias = (config.palabras as string[]).map((p) => comparable(p).replace(/[^a-z]/g, ''));
       if (new Set(limpias).size !== limpias.length) e('hay palabras repetidas');

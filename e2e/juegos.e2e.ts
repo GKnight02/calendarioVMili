@@ -323,18 +323,63 @@ async function atrapadulces(p: Pagina, d: DiaContenido, config: Config): Promise
 }
 
 async function ahorcado(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
-  const palabra = N(d.respuestas![0]).toUpperCase();
+  const palabras = d.respuestas![0].split('|').map((w) => N(w).toUpperCase());
   const max = config.max_errores ?? 6;
-  const mala = [...'ZXQWJKVY'].find((l) => !palabra.includes(l))!;
+  const mala = [...'ZXQWJKVY'].find((l) => !palabras[0].includes(l))!;
   await p.clicTexto(mala);
   await p.esperar(`document.body.innerText.includes(${JSON.stringify(`${max - 1}/${max}`)})`, 3000, 'perder un pétalo');
   expect(await p.js(`${botonCon('button', `/^${mala}$/`)}.disabled`)).toBe(true);
-  const letras = [...new Set(palabra.replace(/[^A-Z]/g, ''))];
-  for (const [k, l] of letras.entries()) {
-    if (k % 2) await p.tecla(l.toLowerCase());
-    else await p.clicTexto(l);
-    await p.esperar(`${botonCon('button', `/^${l}$/`)}?.disabled || ${k === letras.length - 1}`, 3000, `la letra ${l}`);
+  for (const [i, palabra] of palabras.entries()) {
+    if (palabras.length > 1) {
+      await p.esperar(`document.body.innerText.includes(${JSON.stringify(`${i + 1}/${palabras.length}`)})`, 4000, `la palabra ${i + 1}`);
+      // los pétalos perdidos no vuelven al cambiar de palabra
+      expect(await p.js(`document.body.innerText.includes(${JSON.stringify(`${max - 1}/${max}`)})`), 'pétalos compartidos').toBe(true);
+      if (config.pistas_palabras) expect(await p.texto()).toContain(config.pistas_palabras[i]);
+    }
+    const letras = [...new Set(palabra.replace(/[^A-Z]/g, ''))];
+    for (const [k, l] of letras.entries()) {
+      // el teclado se limpia con cada palabra
+      await p.esperar(`!${botonCon('button', `/^${l}$/`)}?.disabled`, 4000, `la tecla ${l} libre`);
+      if (k % 2) await p.tecla(l.toLowerCase());
+      else await p.clicTexto(l);
+      await p.esperar(`${botonCon('button', `/^${l}$/`)}?.disabled || ${k === letras.length - 1}`, 3000, `la letra ${l}`);
+    }
   }
+  return 'ganado';
+}
+
+async function emojis(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
+  const pelis: unknown[] | undefined = config.peliculas;
+  if (!pelis || pelis.length < 2) return textoLibre(p, d);
+  const buenas = d.respuestas![0].split('|');
+  // Primera vuelta con la segunda mal: el servidor dice cuáles están bien.
+  for (let i = 0; i < pelis.length; i++) await escribirYProbar(p, i === 1 ? 'zzz no es' : buenas[i], i === pelis.length - 1 ? 'Probar' : 'Siguiente');
+  await p.esperar(`document.body.innerText.includes(${JSON.stringify(`Acertaste ${pelis.length - 1} de ${pelis.length}`)})`, 8000, 'qué funciones están bien');
+  await escribirYProbar(p, buenas[1], 'Probar');
+  return 'ganado';
+}
+
+async function colorear(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const filas = spritePorNombre(config.dibujo);
+  const lienzo = `document.querySelector('[role=img][aria-label^="Dibujo para pintar"]')`;
+  await p.esperar(`!!${lienzo}`, 5000, 'el lienzo');
+  const nombres: Record<string, string> = config.nombres ?? {};
+  const punto = (x: number, y: number) => p.puntoEn(lienzo, (x + 0.5) / filas[0].length, (y + 0.5) / filas.length);
+  const elegir = (c: string) =>
+    p.clic(`[...document.querySelectorAll('[role=radio]')].find((b) => b.querySelector('[class*="nombreColor"]')?.innerText.trim() === ${JSON.stringify(nombres[c])})`);
+  const celdas = filas.flatMap((f, y) => [...f].map((c, x) => ({ x, y, c }))).filter((k) => k.c !== '.');
+  const colores = Object.keys(nombres);
+  // Un cuadrito con el color equivocado: en media se pinta y no cuenta.
+  const primera = celdas[0];
+  const otro = colores.find((c) => c !== primera.c)!;
+  await elegir(otro);
+  await p.clicEn(await punto(primera.x, primera.y));
+  if (config.dificultad !== 'facil') expect(await p.js(`document.body.innerText.includes('0/${celdas.length}')`), 'mal pintado no cuenta').toBe(true);
+  for (const c of colores) {
+    await elegir(c);
+    for (const k of celdas.filter((k) => k.c === c)) await p.clicEn(await punto(k.x, k.y));
+  }
+  await p.esperar(`document.body.innerText.includes('${celdas.length}/${celdas.length}')`, 5000, 'todo pintado');
   return 'ganado';
 }
 
@@ -441,14 +486,24 @@ async function laberinto(p: Pagina, _d: DiaContenido, config: Config): Promise<R
 async function diferencias(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
   const foto = `document.querySelector('[role=img][aria-label="Foto con diferencias"]')`;
   let zonas: { x: number; y: number }[];
-  if (tieneTodo([config.imagen_a, config.imagen_b])) {
+  if (!config.imagen_a && config.cambios) {
+    // Dibujo con cambios en bloques: el centro de cada bloque.
+    const base = spritePorNombre(config.sprite);
+    zonas = config.cambios.map((c: { x: number; y: number; w?: number; h?: number }) => ({
+      x: (c.x + (c.w ?? 1) / 2) / base[0].length,
+      y: (c.y + (c.h ?? 1) / 2) / base.length,
+    }));
+  } else if (tieneTodo([config.imagen_a, config.imagen_b])) {
     // Dibujo de prueba: los mismos cambios que Diferencias/index.tsx (RESPALDO).
     const base = spritePorNombre(config.sprite ?? 'girasol');
     const RESPALDO = [[7, 2], [3, 12], [11, 9], [8, 14], [12, 4], [4, 6], [13, 13], [2, 2]].slice(0, config.zonas?.length || 5);
     zonas = RESPALDO.map(([x, y]) => ({ x: (x + 0.5) / base[0].length, y: (y + 0.5) / base.length }));
   } else zonas = config.zonas.map((z: { x: number; y: number }) => ({ x: z.x / 100, y: z.y / 100 }));
   // Un toque en falso: en difícil congela la mesa.
-  await p.clicEn(await p.puntoEn(foto, 0.08, 0.4)); // dentro de la foto (está girada) y lejos de las zonas
+  // dentro de la foto (está girada) y lejos de las zonas
+  const lejos = zonas.some((z) => Math.hypot(z.x - 0.08, z.y - 0.4) < 0.15) ? { x: 0.5, y: 0.92 } : { x: 0.08, y: 0.4 };
+  expect(zonas.every((z) => Math.hypot(z.x - lejos.x, z.y - lejos.y) > 0.15), 'el toque en falso cae lejos').toBe(true);
+  await p.clicEn(await p.puntoEn(foto, lejos.x, lejos.y));
   if (config.dificultad === 'dificil') {
     await p.esperar(`document.body.innerText.includes('espera un ratito')`, 2000, 'que se congele');
     await p.clicEn(await p.puntoEn(foto, zonas[0].x, zonas[0].y));
@@ -487,7 +542,8 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   rompecabezas,
   atrapadulces,
   ahorcado,
-  emojis: textoLibre,
+  emojis,
+  colorear,
   cancion,
   cesar,
   rascagana,

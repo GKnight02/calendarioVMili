@@ -8,8 +8,19 @@ import { por } from '../ambientes';
 import { Aviso, useEnvio, useJuego } from '../comun';
 import estilos from './Ahorcado.module.css';
 
-/** mascara llega del servidor ("___ ____"): nunca la palabra. max_errores: si no, según la dificultad. */
-type Config = { enunciado: string; mascara: string; max_errores?: number; vidas?: number };
+/**
+ * mascara(s) llegan del servidor ("___ ____"): nunca las palabras. Con varias palabras se juegan
+ * en orden y los pétalos se comparten: si se caen todos, se empieza otra vez desde la primera.
+ * pistas_palabras: lo que se muestra arriba de cada palabra. max_errores: si no, según la dificultad.
+ */
+type Config = {
+  enunciado: string;
+  mascara: string;
+  mascaras?: string[];
+  pistas_palabras?: string[];
+  max_errores?: number;
+  vidas?: number;
+};
 
 const TECLADO = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const FRASES = ['Me quiere...', 'No me quiere...'];
@@ -21,8 +32,13 @@ const FRASES = ['Me quiere...', 'No me quiere...'];
 export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: PropsJuego<Config>) {
   const { dificultad } = useJuego();
   const vidasMax = Math.min(10, Math.max(3, config.max_errores ?? config.vidas ?? por(dificultad, [8, 6, 4])));
-  const mascara = config.mascara ?? '';
-  const [letras, setLetras] = useState<string[]>(() => [...mascara]);
+  const mascaras = config.mascaras?.length ? config.mascaras : [config.mascara ?? ''];
+  const total = mascaras.length;
+  const [indice, setIndice] = useState(0);
+  const mascara = mascaras[indice] ?? '';
+  const [letras, setLetras] = useState<string[]>(() => [...(mascaras[0] ?? '')]);
+  /** Palabras ya adivinadas, en orden: al final se mandan todas juntas. */
+  const resueltas = useRef<string[]>([]);
   /** 'espera': ya se pidió y el servidor aún no responde. */
   const [usadas, setUsadas] = useState<Record<string, 'si' | 'no' | 'espera'>>({});
   const [vidas, setVidas] = useState(vidasMax);
@@ -35,16 +51,36 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
   // Las letras se revisan en orden, una tras otra: si escribe rápido, ninguna se pierde.
   const cola = useRef<Promise<void>>(Promise.resolve());
   const pedidas = useRef(new Set<string>());
-  const juego = useRef({ letras: [...mascara], errores: 0 });
+  const juego = useRef({ letras: [...mascara], errores: 0, indice: 0 });
   const completa = letras.length > 0 && !letras.includes('_');
+  const ultima = indice === total - 1;
   const perdio = vidas <= 0;
   useEffect(() => {
     if (!completa) return;
     tocar('combo');
     setCarita('feliz');
-    const t = window.setTimeout(() => void enviar(() => enviarRespuesta(letras.join(''))), 900);
+    const palabra = letras.join('');
+    if (!ultima) {
+      // Siguiente palabra: el teclado se limpia, los pétalos que quedan se mantienen.
+      const t = window.setTimeout(() => {
+        const sig = juego.current.indice + 1;
+        resueltas.current = [...resueltas.current.slice(0, sig - 1), palabra];
+        pedidas.current.clear();
+        juego.current = { ...juego.current, letras: [...(mascaras[sig] ?? '')], indice: sig };
+        setLetras(juego.current.letras);
+        setUsadas({});
+        setIndice(sig);
+        setCarita('normal');
+        tocar('abrir');
+      }, 1100);
+      return () => window.clearTimeout(t);
+    }
+    const todas = [...resueltas.current.slice(0, total - 1), palabra].join('|');
+    const t = window.setTimeout(() => void enviar(() => enviarRespuesta(todas)), 900);
     return () => window.clearTimeout(t);
-  }, [completa, letras, enviar, enviarRespuesta]);
+    // mascaras se arma en cada render; cambia solo si cambia la config
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [completa, ultima, letras, total, enviar, enviarRespuesta]);
 
   useEffect(() => {
     if (carita === 'normal' || completa) return;
@@ -71,7 +107,7 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
         // Puede haber terminado mientras esperaba su turno.
         if (terminado()) return olvidar();
         try {
-          const pos = await probarLetra(letra);
+          const pos = await probarLetra(letra, juego.current.indice);
           if (pos.length) {
             juego.current.letras = juego.current.letras.map((c, i) => (pos.includes(i) ? letra : c));
             tocar('moneda');
@@ -109,8 +145,10 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
   function reiniciar() {
     tocar('abrir');
     pedidas.current.clear();
-    juego.current = { letras: [...mascara], errores: 0 };
-    setLetras([...mascara]);
+    resueltas.current = [];
+    juego.current = { letras: [...(mascaras[0] ?? '')], errores: 0, indice: 0 };
+    setLetras(juego.current.letras);
+    setIndice(0);
     setUsadas({});
     setVidas(vidasMax);
     setCarita('normal');
@@ -126,10 +164,15 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
       nombre="Me quiere..."
       icono="girasol"
       dia={dia}
-      como="Adivina la palabra letra por letra. Cada letra que no está le quita un pétalo al girasol."
-      enunciado={config.enunciado}
+      como={
+        total > 1
+          ? `Adivina ${total} palabras, una tras otra. Cada letra que no está le quita un pétalo al girasol, y los pétalos no vuelven entre palabras: si se caen todos, empiezas desde la primera.`
+          : 'Adivina la palabra letra por letra. Cada letra que no está le quita un pétalo al girasol.'
+      }
+      enunciado={config.pistas_palabras?.[indice] ?? config.enunciado}
       hud={
         <>
+          {total > 1 && <Dato etiqueta="Palabra" valor={`${indice + 1}/${total}`} />}
           <Dato etiqueta="Pétalos" valor={`${vidas}/${vidasMax}`} alerta={vidas <= 2 && !perdio} />
           <Dato etiqueta="Letras" valor={`${letras.filter((c) => c !== '_' && c !== ' ').length}/${letras.filter((c) => c !== ' ').length}`} />
         </>
@@ -155,12 +198,13 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
           <span className={`${estilos.hojita} ${estilos.hojitaDer}`} />
         </span>
         <p className={estilos.susurro} aria-hidden="true">
-          {perdio ? 'No me quiere...' : completa ? '¡Me quiere!' : perdidos > 0 ? FRASES[(perdidos - 1) % 2] : ' '}
+          {perdio ? 'No me quiere...' : completa ? (ultima ? '¡Me quiere!' : '¡Una más!') : perdidos > 0 ? FRASES[(perdidos - 1) % 2] : ' '}
         </p>
       </div>
 
       <div ref={zona} className={estilos.zona}>
         <p
+          key={`${ronda}-${indice}`}
           className={estilos.palabra}
           aria-label={letras.map((c) => (c === '_' ? 'hueco' : c === ' ' ? 'espacio' : c)).join(', ')}
         >
@@ -186,7 +230,10 @@ export default function Ahorcado({ config, enviarRespuesta, probarLetra, dia }: 
 
       {perdio ? (
         <div className={estilos.perdio}>
-          <p>Se cayeron todos los pétalos. Tranquila, le crecen de nuevo.</p>
+          <p>
+            Se cayeron todos los pétalos. Tranquila, le crecen de nuevo
+            {total > 1 ? ', pero vuelves a la primera palabra.' : '.'}
+          </p>
           <BotonPixel onClick={reiniciar} sonido={false} variante="hoja">
             Otra vez
           </BotonPixel>

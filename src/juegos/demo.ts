@@ -111,8 +111,15 @@ export const DIAS_DEMO: DiaDemo[] = [
   {
     tipo: 'ahorcado',
     titulo: 'Palabra secreta',
-    config: { ambiente: 'jardin', enunciado: 'Donde caen los dulces del otro juego', max_errores: 6, mascara: '_______' },
-    respuestas: ['canasta'],
+    config: {
+      ambiente: 'jardin',
+      enunciado: 'Dos palabras seguidas',
+      pistas_palabras: ['Donde caen los dulces del otro juego', 'Sale de noche y alumbra'],
+      max_errores: 6,
+      mascara: '_______',
+      mascaras: ['_______', '____'],
+    },
+    respuestas: ['canasta|luna'],
     pistas: ['Es de mimbre'],
     premio: 'Vale de prueba',
     premio_sprite: 'corazon',
@@ -203,6 +210,28 @@ export const DIAS_DEMO: DiaDemo[] = [
     premio_sprite: 'estrella',
   },
   {
+    tipo: 'emojis',
+    titulo: 'Doble función',
+    config: {
+      ambiente: 'cine',
+      enunciado: '¿Qué películas son?',
+      peliculas: [{ emojis: '🌊🐠🔍' }, { emojis: '🦁👑🌅' }],
+    },
+    respuestas: ['buscando a nemo|el rey leon', 'nemo|rey leon'],
+    pistas: ['Un pez y un león'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'pelicula',
+  },
+  {
+    tipo: 'colorear',
+    titulo: 'Pinta por números',
+    config: { ambiente: 'pintura', enunciado: 'Pinta el osito', dibujo: 'osito', nombres: { N: 'Negro', M: 'Marrón', K: 'Café claro', B: 'Azul' } },
+    puntaje_min: 1,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'osito',
+  },
+  {
     tipo: 'cancion',
     titulo: 'Adivina la canción',
     config: { ambiente: 'karaoke', enunciado: '¿Qué canción es?', audio: null, opciones: ['Canción A', 'Canción B', 'Canción C'] },
@@ -280,8 +309,17 @@ export async function diaDemo(n: number): Promise<DiaDetalle> {
 
 export async function responderDemo(n: number, respuesta: string): Promise<Resultado> {
   await espera();
+  const d = diaDe(n);
+  const pelis = d.config.peliculas as unknown[] | undefined;
+  if (d.tipo === 'emojis' && pelis && pelis.length > 1) {
+    // Igual que el servidor: cada película se revisa sola.
+    const dadas = respuesta.split('|');
+    const partes = pelis.map((_, i) => (d.respuestas ?? []).some((v) => normalizar(v.split('|')[i] ?? '') === normalizar(dadas[i] ?? '')));
+    const r = evaluar(n, partes.every(Boolean));
+    return r.correcto ? r : { ...r, partes };
+  }
   const r = normalizar(respuesta);
-  return evaluar(n, (diaDe(n).respuestas ?? []).some((v) => normalizar(v) === r));
+  return evaluar(n, (d.respuestas ?? []).some((v) => normalizar(v) === r));
 }
 
 export async function puntajeDemo(n: number, puntaje: number): Promise<Resultado> {
@@ -297,9 +335,9 @@ export async function puntajeDemo(n: number, puntaje: number): Promise<Resultado
   return r;
 }
 
-export async function letraDemo(n: number, letra: string): Promise<{ letra: string; posiciones: number[] }> {
+export async function letraDemo(n: number, letra: string, indice = 0): Promise<{ letra: string; posiciones: number[] }> {
   await espera();
-  const palabra = normalizar(diaDe(n).respuestas?.[0] ?? '');
+  const palabra = normalizar((diaDe(n).respuestas?.[0] ?? '').split('|')[indice] ?? '');
   const l = normalizar(letra);
   return { letra: l, posiciones: [...palabra].flatMap((c, i) => (c === l ? [i] : [])) };
 }
