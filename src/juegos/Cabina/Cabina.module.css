@@ -851,6 +851,17 @@
     linear-gradient(var(--azul-noche) 0 72%, var(--madera) 72% 76%, var(--caramelo) 76%);
 }
 
+/* Día 13 · pizzería: mantel de cuadros y chasis tomate */
+[data-ambiente='pizzeria'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--hueso);
+  --chasis-sombra: color-mix(in srgb, var(--fresa) 55%, var(--noche));
+  background: repeating-conic-gradient(var(--fresa) 0 25%, var(--hueso) 0 50%) 0 0 / 16px 16px;
+  --pantalla:
+    radial-gradient(circle, color-mix(in srgb, var(--girasol) 14%, transparent) 0 2px, transparent 2px) 0 0 / 28px 28px,
+    color-mix(in srgb, var(--hoja) 25%, var(--azul-noche));
+}
+
 /* Día 3 · chocolatería: tabletas en bandas de cacao */
 [data-ambiente='chocolateria'] {
   --chasis: var(--madera);

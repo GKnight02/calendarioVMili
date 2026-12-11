@@ -18,7 +18,8 @@
   grid-template-columns: auto 1fr;
   margin: var(--p);
   color: var(--tinta);
-  background: var(--papel);
+  background: var(--textura, none), var(--papel);
+  background-size: var(--textura-tam, auto), auto;
   box-shadow:
     0 calc(var(--p) * -1) 0 0 var(--noche),
     0 var(--p) 0 0 var(--noche),
@@ -66,11 +67,68 @@
 }
 
 .dia {
+  padding: 2px 6px 0;
   font-family: var(--titulo);
   font-weight: 700;
   font-size: var(--t-xs);
   color: var(--madera);
   white-space: nowrap;
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.titulillo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.adorno {
+  --escala: 1;
+  flex-shrink: 0;
+}
+
+/* ---- Dedicatoria: el caballero habla y la nota es su globo ---- */
+.dedicatoria {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e3);
+  margin-top: var(--e2);
+}
+
+.dedicatoria .nota {
+  flex: 1;
+  min-width: 0;
+  margin: var(--e3) var(--e1) var(--e1) 0;
+}
+
+.caballero {
+  margin-bottom: var(--e1);
+}
+
+/* colita del globo hacia el caballero */
+.nota::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  bottom: var(--e4);
+  width: 8px;
+  height: 8px;
+  background: var(--crema);
+  box-shadow:
+    -4px 4px 0 0 var(--crema),
+    -6px 6px 0 -2px color-mix(in srgb, var(--noche) 70%, transparent);
+}
+
+.dedicado {
+  margin-top: var(--e1);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  letter-spacing: 1px;
+  text-align: right;
+  color: var(--acento);
+  padding-right: var(--e6);
 }
 
 /* --- Cuerpo --- */
@@ -273,7 +331,7 @@
 }
 
 .canjeado {
-  --papel: var(--crema);
+  filter: saturate(0.55);
 }
 
 .canjeado .premio {
@@ -292,9 +350,6 @@
 
 /* Boleto: talón amarillo con perforación y muescas */
 .boleto {
-  --talon: var(--girasol);
-  --acento: var(--fresa);
-  --cinta: var(--azul-claro);
 }
 
 .boleto .talon::after {
@@ -322,15 +377,12 @@
 
 /* Postal: borde de correo aéreo y el premio como estampilla */
 .postal {
-  --talon: var(--hueso);
-  --acento: var(--azul);
-  --cinta: var(--fresa);
   border: var(--e2) solid transparent;
   border-image: repeating-linear-gradient(
       -45deg,
-      var(--fresa) 0 10px,
+      var(--acento) 0 10px,
       var(--hueso) 10px 16px,
-      var(--azul) 16px 26px,
+      var(--cinta) 16px 26px,
       var(--hueso) 26px 32px
     )
     1;
@@ -367,10 +419,6 @@
 
 /* Sobre: solapa escalonada arriba y el premio como lacre */
 .sobre {
-  --papel: var(--crema);
-  --talon: var(--crema);
-  --acento: var(--fresa);
-  --cinta: var(--hoja);
   padding-top: var(--e6);
 }
 
@@ -381,7 +429,7 @@
   right: 0;
   top: 0;
   height: var(--e10);
-  background: var(--caramelo);
+  background: color-mix(in srgb, var(--acento) 55%, var(--caramelo));
   /* triángulo hecho con escalones de 4 px */
   clip-path: polygon(
     0 0, 100% 0, 100% 10%, 92% 10%, 92% 30%, 82% 30%, 82% 50%, 70% 50%, 70% 70%, 58% 70%, 58% 90%, 42% 90%,
@@ -391,29 +439,154 @@
 }
 
 .sobre .marcoSprite {
-  background: var(--fresa);
+  background: var(--acento);
   box-shadow:
     0 -2px 0 0 var(--noche),
     0 2px 0 0 var(--noche),
     -2px 0 0 0 var(--noche),
     2px 0 0 0 var(--noche),
-    inset 0 0 0 3px color-mix(in srgb, var(--noche) 25%, var(--fresa));
+    inset 0 0 0 3px color-mix(in srgb, var(--noche) 25%, var(--acento));
 }
 
 /* Cupón: borde de "recórtame" y talón verde */
 .cupon {
-  --talon: var(--hoja);
-  --acento: var(--hoja);
-  --cinta: var(--girasol);
+  position: relative;
 }
 
 .cupon .cuerpo {
-  outline: 3px dashed color-mix(in srgb, var(--hoja) 70%, var(--papel));
+  outline: 3px dashed color-mix(in srgb, var(--acento) 70%, var(--papel));
   outline-offset: calc(var(--e2) * -1);
 }
 
-.cupon .dia {
-  color: var(--hueso);
+
+/* Pergamino: rollos a los lados, como un decreto del reino */
+.pergamino {
+  margin-inline: calc(var(--e5) + var(--p));
+  border-block: 4px solid color-mix(in srgb, var(--acento) 60%, var(--noche));
+}
+
+.pergamino::before,
+.pergamino::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: var(--e5);
+  background: repeating-linear-gradient(90deg, var(--caramelo) 0 4px, var(--girasol-oscuro) 4px 8px, var(--madera) 8px 12px);
+  box-shadow:
+    0 -4px 0 0 var(--noche),
+    0 4px 0 0 var(--noche),
+    -4px 0 0 0 var(--noche),
+    4px 0 0 0 var(--noche);
+  pointer-events: none;
+}
+
+.pergamino::before {
+  left: calc(var(--e5) * -1);
+}
+
+.pergamino::after {
+  right: calc(var(--e5) * -1);
+}
+
+.pergamino .rotulo {
+  justify-content: center;
+}
+
+.pergamino .premio {
+  text-align: center;
+}
+
+/* Polaroid: el premio como foto instantánea y el texto abajo */
+.polaroid {
+  grid-template-columns: 1fr;
+  rotate: calc(var(--inclinacion, 0deg) * 0.4);
+}
+
+.polaroid .talon {
+  flex-direction: row;
+  justify-content: center;
+  padding: var(--e4) var(--e4) var(--e3);
+}
+
+.polaroid .talon::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--e2) * -1);
+  width: 72px;
+  height: var(--e4);
+  translate: -50% 0;
+  rotate: -3deg;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--cinta) 85%, transparent) 0 6px, color-mix(in srgb, var(--cinta) 60%, transparent) 6px 12px);
+}
+
+.polaroid .marcoSprite {
+  padding: var(--e4);
+  background: var(--hueso);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    inset 0 0 0 var(--e2) color-mix(in srgb, var(--acento) 30%, var(--hueso));
+}
+
+.polaroid .cuerpo {
+  padding: var(--e2) var(--e4) var(--e4);
+}
+
+/* ---- Texturas del papel (franjas de color del acento, bordes duros) ---- */
+.t_puntos {
+  --textura: radial-gradient(circle at 4px 4px, color-mix(in srgb, var(--acento) 22%, transparent) 0 2px, transparent 2px);
+  --textura-tam: 16px 16px;
+}
+
+.t_cuadros {
+  --textura:
+    linear-gradient(90deg, color-mix(in srgb, var(--acento) 14%, transparent) 50%, transparent 50%),
+    linear-gradient(180deg, color-mix(in srgb, var(--acento) 14%, transparent) 50%, transparent 50%);
+  --textura-tam: 24px 24px;
+}
+
+.t_rayas {
+  --textura: repeating-linear-gradient(180deg, color-mix(in srgb, var(--acento) 14%, transparent) 0 8px, transparent 8px 16px);
+}
+
+.t_diagonal {
+  --textura: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--acento) 16%, transparent) 0 6px, transparent 6px 14px);
+}
+
+.t_olas {
+  --textura:
+    linear-gradient(135deg, color-mix(in srgb, var(--acento) 18%, transparent) 25%, transparent 25%) -8px 0,
+    linear-gradient(225deg, color-mix(in srgb, var(--acento) 18%, transparent) 25%, transparent 25%) -8px 0;
+  --textura-tam: 16px 16px;
+}
+
+.t_ladrillos {
+  --textura:
+    linear-gradient(color-mix(in srgb, var(--acento) 22%, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, color-mix(in srgb, var(--acento) 22%, transparent) 2px, transparent 2px);
+  --textura-tam: 32px 16px;
+}
+
+.t_estrellas {
+  --textura:
+    radial-gradient(circle at 6px 6px, color-mix(in srgb, var(--girasol) 55%, transparent) 0 2px, transparent 2px),
+    radial-gradient(circle at 22px 18px, color-mix(in srgb, var(--azul) 30%, transparent) 0 1px, transparent 1px);
+  --textura-tam: 32px 28px;
+}
+
+.t_cruces {
+  --textura:
+    linear-gradient(color-mix(in srgb, var(--acento) 26%, transparent), color-mix(in srgb, var(--acento) 26%, transparent)) 6px 2px / 2px 10px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--acento) 26%, transparent), color-mix(in srgb, var(--acento) 26%, transparent)) 2px 6px / 10px 2px no-repeat;
+  --textura-tam: 24px 24px;
+}
+
+.t_ninguna {
+  --textura: none;
 }
 
 /* --- Al ganarlo: llega girando, brilla y la nota se despliega --- */
@@ -482,6 +655,26 @@
 }
 
 @media (max-width: 420px) {
+  .dedicatoria {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .dedicatoria .nota {
+    margin-left: var(--e1);
+    align-self: stretch;
+  }
+  .nota::after {
+    left: var(--e5);
+    bottom: auto;
+    top: -10px;
+    box-shadow: none;
+    width: 8px;
+    height: 8px;
+  }
+  .pergamino {
+    margin-inline: calc(var(--e4) + var(--p));
+  }
   .tarjeta {
     grid-template-columns: 1fr;
   }

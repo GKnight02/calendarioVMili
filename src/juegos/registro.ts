@@ -18,6 +18,7 @@ import Cronologia from './Cronologia';
 import Cancion from './Cancion';
 import Carta from './Carta';
 import Colorear from './Colorear';
+import Pizzeria from './Pizzeria';
 import Heladero from './Heladero';
 import Panqueques from './Panqueques';
 import Hamburguesa from './Hamburguesa';
@@ -49,6 +50,7 @@ export const JUEGOS: Record<string, Juego> = {
   cancion: Cancion,
   carta: Carta,
   colorear: Colorear,
+  pizzeria: Pizzeria,
   heladero: Heladero,
   panqueques: Panqueques,
   hamburguesa: Hamburguesa,
@@ -77,6 +79,7 @@ export const NOMBRES_JUEGO: Record<string, string> = {
   cancion: 'Canción',
   carta: 'Carta',
   colorear: 'Pinta por números',
+  pizzeria: 'La pizzería de G',
   heladero: 'Helados',
   panqueques: 'Panqueques',
   hamburguesa: 'Hamburguesa',
@@ -106,6 +109,7 @@ export const CARTUCHOS: Record<string, { icono: string; color: string }> = {
   cancion: { icono: 'nota', color: 'var(--caramelo)' },
   carta: { icono: 'sobre', color: 'var(--fresa)' },
   colorear: { icono: 'osito', color: 'var(--azul)' },
+  pizzeria: { icono: 'pizza', color: 'var(--fresa)' },
   heladero: { icono: 'helado', color: 'var(--azul-claro)' },
   panqueques: { icono: 'crepe', color: 'var(--girasol)' },
   hamburguesa: { icono: 'hamburguesa', color: 'var(--fresa)' },

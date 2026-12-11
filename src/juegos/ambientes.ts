@@ -39,6 +39,7 @@ export const AMBIENTES: Record<string, Ambiente> = {
   pizarra: { adornos: ['crepe', 'estrella', 'nota'], icono: 'nota', rotulo: 'Verdadero o falso', tarjeta: 'pizarra' },
   jardin: { adornos: ['ferrero', 'tulipan', 'rosa'] },
   desayuno: { adornos: ['crepe', 'jugo_fresa', 'estrella'], icono: 'crepe', rotulo: 'Búho cocinero' },
+  pizzeria: { adornos: ['pizza', 'ing_pepperoni', 'ing_albahaca'], icono: 'pizza', rotulo: 'Búho pizzero' },
   hamburgueseria: { adornos: ['hamburguesa', 'estrella', 'gota'], icono: 'hamburguesa' },
   granja: { adornos: ['polluelo', 'girasol', 'estrella'], icono: 'polluelo' },
   heladeria: { adornos: ['helado', 'gota', 'estrella'], icono: 'helado' },

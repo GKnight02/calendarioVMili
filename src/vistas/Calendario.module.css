@@ -1,26 +1,57 @@
-.escena {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--e10);
-  justify-items: center;
+/*
+ * La pantalla principal mide exactamente lo que mide la ventana: nada de barra para subir y bajar.
+ * El estante se encoge para caber (componentes/Ajustar) y el resto se acomoda según el espacio:
+ *   - compu (ancho y alto): estante a la izquierda; girasol, vales y mensajes del caballero G a la derecha.
+ *   - celular vertical: estante arriba y una franja abajo con girasol y botones; los mensajes abren en una hoja.
+ *   - celular horizontal: estante a la izquierda y una columna angosta a la derecha.
+ */
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--ancho-max);
+  height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 12px);
+  overflow: hidden;
 }
 
-@media (min-width: 900px) {
-  .escena {
-    grid-template-columns: minmax(0, 620px) auto;
-    justify-content: center;
-    align-items: end;
-    gap: var(--e12);
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 0 var(--e4);
+  padding-right: 64px; /* espacio para el botón de sonido */
+  margin-bottom: var(--e2);
+}
+
+/* pantallas chicas: título y subtítulo más compactos para dejarle sitio al estante */
+@media (max-width: 599px), (max-height: 700px) {
+  .cabecera h1 {
+    font-size: var(--t-l);
   }
+  .cabecera p {
+    font-size: var(--t-s);
+  }
+}
+
+.escena {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--e2);
 }
 
 /* ---------- Estante ---------- */
 .estanteZona {
   position: relative;
   isolation: isolate;
-  width: 100%;
-  max-width: 620px;
-  justify-self: stretch;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
 }
 
 /* luz cálida de lámpara detrás del estante */
@@ -44,28 +75,121 @@
   pointer-events: none;
 }
 
-/* ---------- Lado: girasol y botones ---------- */
-@media (max-width: 899px) {
-  .lado {
-    --escala: 2;
-  }
-}
-
+/* ---------- Lado: girasol, botones y mensajes ---------- */
+/* celular vertical: franja compacta bajo el estante */
 .lado {
+  --escala: 2;
+  --cuadrito: 3px; /* barra de progreso angosta en la franja de abajo */
   animation: aparecer 800ms var(--suave) 300ms both;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--e8);
-  width: 100%;
-  max-width: 320px;
+  justify-content: center;
+  gap: var(--e4);
+  min-width: 0;
+}
+
+.girasol {
+  flex-shrink: 0;
+  gap: var(--e1);
 }
 
 .botones {
   display: flex;
   flex-direction: column;
-  gap: var(--e4);
-  width: 100%;
+  gap: var(--e2);
+  flex: 1;
+  max-width: 260px;
+}
+
+.botones button {
+  white-space: nowrap;
+}
+
+.notasLado {
+  display: none;
+}
+
+/* celular vertical bajito: la planta se achica un escalón */
+@media (max-height: 760px) {
+  .lado {
+    --escala: 1;
+  }
+}
+
+/* celular horizontal: columna angosta a la derecha */
+@media (orientation: landscape) and (max-height: 619px), (orientation: landscape) and (max-width: 899px) {
+  .escena {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--e4);
+  }
+  .lado {
+    --cuadrito: 5px;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--e2);
+  }
+  .botones {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* compu: columna derecha con todo, incluidos los mensajes */
+@media (min-width: 900px) and (min-height: 620px) {
+  .escena {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--e8);
+  }
+  .lado {
+    --escala: 3;
+    --cuadrito: 6px;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: var(--e3);
+    min-height: 0;
+  }
+  .girasol {
+    align-self: center;
+  }
+  .botones {
+    flex: none;
+    max-width: none;
+  }
+  .soloCompacto {
+    display: none;
+  }
+  .notasLado {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 420px;
+  }
+}
+
+/* ---------- Hoja de mensajes (solo en pantallas chicas) ---------- */
+.velo {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 72px var(--e4) var(--e4); /* deja libre el botón de sonido */
+  background: var(--velo-fuerte);
+  animation: aparecer 240ms var(--suave) both;
+}
+
+.hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  width: min(420px, 100%);
+  max-height: 100%;
+  min-height: 0;
 }
 
 .contador {

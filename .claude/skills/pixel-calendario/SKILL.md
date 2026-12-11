@@ -64,9 +64,10 @@ Transparencias siempre con color-mix sobre colores de la paleta.
 - Regístralos en src/sprites/dibujos/index.ts para poder usarlos por nombre (premio_sprite).
 
 ## Vales y cajitas que giran
-- Cada vale usa un modelo de papel según su día (boleto, postal, sobre, cupón), definido en
-  MODELOS_VALE de TarjetaVale.tsx y en sus clases del CSS. El mensaje va en una notita rayada
-  con cinta; al ganarlo se escribe sola (sin movimiento: aparece completa).
+- Cada día tiene su propio vale: DISENOS_VALE en TarjetaVale.tsx (modelo de papel, paleta, textura, adorno y
+  rótulo; ningún día repite la combinación, lo comprueba vales.test.ts). Modelos: boleto, postal, sobre, cupón,
+  pergamino y polaroid, definidos en TarjetaVale.module.css. El mensaje lo dice el caballero G (componente
+  Caballero, poses en dibujos/caballero.ts) en una notita rayada; al ganarlo se escribe sola.
 - En CajaRegalo, `.dibujo` es plano a propósito: cada pieza gira con su propio `perspective()`.
   Si vuelve a ser preserve-3d, el premio y el halo atraviesan la caja al girar.
 - Nada de fundir sprites o chispas con opacidad intermedia (se ven grises): encogerlas o apagarlas de golpe.

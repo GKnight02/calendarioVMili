@@ -60,6 +60,7 @@ si falta, sale del día: 1–10 fácil, 11–20 media, 21–25 difícil).
 | diferencias | `enunciado`, `imagen_a`, `imagen_b`, `zonas: [{x, y, r}]` en % | puntaje = diferencias halladas |
 | cesar | `enunciado`, `cifrado`, `desplazamiento?`, `placeholder?` | respuestas |
 | emojis | `enunciado`, `emojis`, `placeholder?` | respuestas |
+| pizzeria | `enunciado`, `pedido?` (8 ingredientes) | puntaje 1 (pizza sacada en su punto) |
 | cielo | `enunciado` (5 partes; todo sale de la dificultad) | puntaje 5 (una por estrella) |
 | combo | `enunciado`, `movimientos?`, `pedidos?` (`{palomitas, refresco, boleto, gomitas, chocolate, claqueta}`) | puntaje 1 |
 | cancion | `enunciado`, `audio` (media/...), `opciones?` | respuestas |

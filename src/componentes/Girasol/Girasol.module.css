@@ -98,7 +98,7 @@
 .barra {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(25, 6px);
+  grid-template-columns: repeat(25, var(--cuadrito, 6px));
   gap: 2px;
   padding: 4px;
   background: var(--noche);

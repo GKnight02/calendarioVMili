@@ -55,7 +55,7 @@ Los disponibles están en `src/juegos/ambientes.ts` y se ven en `/sala`:
 - En `ordenar` y `cronologia`, la respuesta es el orden correcto unido por `|`.
 - En preguntas con varias partes, la respuesta es cada respuesta unida por `|`, en el mismo orden.
 - `puntaje_min` solo aplica a juegos de habilidad (los que tienen `respuestas: null`).
-- `mensaje` es la nota que ella ve junto al vale. La escribes tú, nunca Claude.
+- `mensaje` es la dedicatoria que el caballero G le dice a ella junto al vale (lo escribió Claude a pedido tuyo: cámbialo cuando quieras; el pie "— Caballero G" lo pone la interfaz).
 - Rutas de archivos: `media/archivo.ext` dentro de `public/media`. Usa nombres aleatorios (`k8f2q.webp`).
 - Los `tipo` son las claves de `src/juegos/registro.ts` (en minúsculas: `sopaletras`, `atrapadulces`, `rascagana`).
 
@@ -74,7 +74,7 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
 - **Ronda de cambios del 9 de diciembre**: día 1 pregunta nueva; día 2 solo "crema volteada"; día 3 premio a
   elegir; día 4 con 16 parejas; día 6 con 12 palabras; día 7 pasa a `ramo` (juego nuevo de flores); día 8 rompecabezas 5×5 de un perrito pixel art original
   (no se usa ningún personaje con derechos); día 9 pasa a `polluelo` (juego nuevo de plataformas); día 10 con `aviso`; día 11 pasa a `heladero` (juego nuevo, estilo Simón); día 12 pasa a `panqueques` y día 20 a `hamburguesa` (juegos nuevos); días 12 y 18
-  con premios nuevos; día 13 pasa a `colorear` (juego nuevo); día 15 con 4 palabras; día 16 pasa a `combo` (juego nuevo, estilo tres en raya en la dulcería del cine);
+  con premios nuevos; día 13 pasa a `colorear` (juego nuevo) y, en la ronda siguiente, a `pizzeria` (juego nuevo de cuatro pasos: amasar, salsa, ingredientes y horno); día 15 con 4 palabras; día 16 pasa a `combo` (juego nuevo, estilo tres en raya en la dulcería del cine);
   día 18 pasa a sopa de letras; día 21 sin el jugo de papaya; día 22 más largo y sin video; día 23 con 8
   diferencias sobre un dibujo; día 24 pasa a `cielo` (juego nuevo de cinco partes: "Cielo de cinco estrellas").
 
@@ -112,6 +112,7 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | atrapadulces | dulces atrapados | al acabar `duracion_seg`; si no llega al mínimo, puede reintentar |
 | diferencias | diferencias encontradas | al encontrar la última |
 | rompecabezas, laberinto, colorear | 1 | al completarlo |
+| pizzeria | 1 | al sacar la pizza del horno en su punto |
 | ramo | ramos entregados | al entregar el último ramo |
 | polluelo | 1 | al llegar con mamá gallina |
 | combo | 1 | al cumplir el pedido dentro de los movimientos |
@@ -136,7 +137,7 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 10 | atrapadulces | Lluvia de dulces (con aviso) | Vale por un postre a elección |
 | 11 | heladero | Pedido de helados (8 rondas) | Vale por una tarde de helados |
 | 12 | panqueques | Panqueques al punto (8 panqueques) | Vale por un favor |
-| 13 | colorear | Tus colores | Vale por una pizza |
+| 13 | pizzeria | La pizzería de G (4 pasos) | Vale por una pizza |
 | 14 | pregunta | Verdadero o falso (en espera) | Vale por un peluche |
 | 15 | ahorcado | Letra por letra (4 palabras) | Vale por un ramo |
 | 16 | combo | Combo de cine (20 movimientos) | Vale por una salida al cine |
@@ -173,7 +174,7 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "premio": "Vale por un Bon o Bon",
   "premio_sprite": "bombon",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Mi dama, el día que te conocí mi armadura se aflojó sola. Este Bon o Bon es el primer tributo de este caballero a tu reino."
 }
 ```
 
@@ -195,7 +196,7 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "premio": "Vale por una crema volteada con coco",
   "premio_sprite": "crema_volteada",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Dicen que un caballero resiste mil batallas, pero yo caigo rendido ante una crema volteada contigo. Que tu sonrisa tiemble tanto como ella."
 }
 ```
 
@@ -217,7 +218,7 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "premio": "Vale por un chocolate a elegir: Sublime, Triángulo, Princesa o Vizio",
   "premio_sprite": "chocolate",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "He cruzado montañas y castillos, y ningún chocolate se compara con lo dulce que eres tú, Mili. Elige el que quieras, mi reina."
 }
 ```
 
@@ -258,7 +259,7 @@ La primera semana es suave: preguntas que sabe de memoria y juegos cortos. La id
   "premio": "Vale por un abrazo de 1 minuto",
   "premio_sprite": "corazon",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Cada abrazo tuyo es un escudo que me protege de todo. Hoy te debo uno de un minuto entero, aunque ya sabes que no me voy a querer soltar."
 }
 ```
 
@@ -299,7 +300,7 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
   "premio": "Vale por un masaje de manos de 10 minutos",
   "premio_sprite": "corazon",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Si pudiera, pediría a todos los juglares del reino que cantaran lo que siento por ti. Mientras tanto, tendrás mis manos para cuidarte."
 }
 ```
 
@@ -326,7 +327,7 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
   "premio": "Vale por un desayuno",
   "premio_sprite": "taza",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Cada mañana a tu lado vale más que todos los tesoros del reino. Despertar contigo sería mi mejor victoria."
 }
 ```
 
@@ -353,7 +354,7 @@ Es de habilidad: `puntaje_min` debe ser igual a `ramos`.
   "premio": "Vale por una bolsa de gomitas",
   "premio_sprite": "gomitas",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Las flores se marchitan, mi dama, pero lo que siento por ti florece cada día. Estas gomitas son para que endulces tu camino."
 }
 ```
 
@@ -379,7 +380,7 @@ Si prefieres otra imagen, ponla en `public/media` y agrega `"imagen": "media/arc
   "premio": "Vale por un crepe",
   "premio_sprite": "crepe",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Armaste el dibujo pieza por pieza, igual que armaste mi corazón sin darte cuenta. Mi crepe favorito sería uno compartido contigo."
 }
 ```
 
@@ -411,7 +412,7 @@ Es de habilidad: `puntaje_min` es 1 (llegar con mamá).
   "premio": "Vale por una cajita de Ferrero Rocher",
   "premio_sprite": "ferrero",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Ni el polluelo más valiente llega tan lejos como yo por ti. Que estos Ferrero te recuerden que contigo todo me sabe a oro."
 }
 ```
 
@@ -437,14 +438,14 @@ Es de habilidad: `puntaje_min` es 1 (llegar con mamá).
   "premio": "Vale por un postre a elección",
   "premio_sprite": "postre",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Atrapaste dulces como atrapaste mi corazón: sin esfuerzo y sin soltarlo jamás. Elige el postre, que yo pongo la compañía."
 }
 ```
 
 ## Días 11 a 20 · media
 
 La segunda semana es sobre todo de habilidad: helados, panqueques y la torre de hamburguesa.
-Los TODO que quedan aquí son sobre todo los mensajes, que solo tú sabes escribir.
+Los mensajes de cada vale ya los dice el caballero G; revísalos y ajústalos con tus palabras.
 
 ### Día 11 · heladero (juego nuevo)
 
@@ -469,7 +470,7 @@ Es de habilidad: `puntaje_min` debe ser igual a `rondas`. Pasa por el servidor c
   "premio": "Vale por una tarde de helados",
   "premio_sprite": "helado",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Tengo el corazón derretido como un helado al sol, y la culpa la tienes tú. Una tarde de helados juntos, mi reina."
 }
 ```
 
@@ -495,34 +496,37 @@ y otra vez cuando la segunda cara también lo está para servirlo en el plato. C
   "premio": "Vale por un favor",
   "premio_sprite": "vale",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Nada se me da mejor que servirte, mi dama. Pide un favor y este caballero lo cumplirá, aunque tenga que cruzar el reino entero."
 }
 ```
 
-### Día 13 · colorear
+### Día 13 · pizzeria (juego nuevo)
 
-Pinta por números: cada color de la paleta tiene un número y ella pinta los cuadritos del osito
-con sus colores (negro, azul y marrón). `nombres` da el nombre y el orden de cada color.
-En media, si pinta con el color equivocado se ve y lo corrige pintando encima.
+La pizzería de G: la pizza se arma en cuatro pasos y cada uno se juega distinto.
+1) **Amasar**: la bolita se aplasta con cada golpe y se estira hasta ser una masa redonda (10, 12 o 14 golpes según la dificultad).
+2) **Salsa**: se pinta con el dedo (o el ratón) sobre la masa; hay que cubrir el 90 % sin dejar huecos. Después cae el queso.
+3) **Ingredientes**: una comanda (una mini pizza) muestra qué va en cada una de las 8 rebanadas: pepperoni, champiñón o albahaca.
+Se elige el ingrediente en la bandeja y se toca su rebanada; un error cuesta una vida y, sin vidas, se vuelve a empezar este paso.
+4) **Horno**: la pizza se hornea sola y hay que "sacarla" cuando la aguja está en la franja dorada (muy pronto está cruda, muy tarde se quema; se puede repetir).
+`pedido` es opcional: 8 ingredientes (`pepperoni`, `hongo`, `albahaca`) girando desde la rebanada de arriba hacia la derecha.
+Es de habilidad: `puntaje_min` es 1 (el navegador envía 1 al sacar la pizza en su punto). La lógica está en `src/juegos/Pizzeria/pizza.ts`.
 
 ```json
 {
   "dia": 13,
-  "titulo": "Tus colores",
-  "tipo": "colorear",
+  "titulo": "La pizzería de G",
+  "tipo": "pizzeria",
   "config": {
-    "ambiente": "pintura",
-    "enunciado": "Pinta este osito con tus colores favoritos",
-    "dibujo": "osito",
-    "nombres": { "N": "Negro", "B": "Azul", "M": "Marrón", "K": "Marrón claro" }
+    "ambiente": "pizzeria",
+    "enunciado": "Arma la pizza de la comanda y sácala del horno en su punto"
   },
   "respuestas": null,
-  "pistas": null,
+  "pistas": [],
   "puntaje_min": 1,
   "premio": "Vale por una pizza",
   "premio_sprite": "pizza",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Hasta el mejor pizzero del reino se rinde ante ti. Esta pizza lleva mi cariño en cada rebanada, y la mejor rebanada siempre será la tuya."
 }
 ```
 
@@ -549,7 +553,7 @@ En media, si pinta con el color equivocado se ve y lo corrige pintando encima.
   "premio": "Vale por un peluche",
   "premio_sprite": "osito",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Verdadero: eres lo mejor que me ha pasado. Falso: que algún día deje de pensarte. Te mereces un peluche que te abrace cuando yo no pueda."
 }
 ```
 
@@ -577,7 +581,7 @@ una pasa a la siguiente con los que le queden, y si se caen todos vuelve a empez
   "premio": "Vale por un ramo",
   "premio_sprite": "girasoles",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Letra por letra, día por día, aprendí tu nombre de memoria y mi corazón lo repite sin cansarse. Un ramo para ti, mi flor favorita."
 }
 ```
 
@@ -611,7 +615,7 @@ pedido de 14 palomitas, 12 refrescos y 10 boletos.
   "premio": "Vale por una salida al cine",
   "premio_sprite": "pelicula",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Las mejores historias del reino no están en el cine: están en cada momento a tu lado. Que la próxima función la veamos juntos."
 }
 ```
 
@@ -638,7 +642,7 @@ Cada letra está corrida un lugar (A→B, B→C...). Si cambias la frase, escrib
   "premio": "Vale por un \"sí\" a lo que pidas",
   "premio_sprite": "corazon",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Descifraste mi mensaje, pero lo que siento por ti no necesita clave: es claro como el día. Pide lo que quieras y este caballero dirá que sí."
 }
 ```
 
@@ -664,7 +668,7 @@ Dificultad media: también hay palabras en diagonal.
   "premio": "Vale por un antojo a medianoche",
   "premio_sprite": "luna",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Cuando sale la luna y el castillo duerme, yo sigo despierto pensando en ti. Un antojo de medianoche, y que sea contigo."
 }
 ```
 
@@ -685,7 +689,7 @@ Dificultad media: también hay palabras en diagonal.
   "premio": "Vale por ir a comer pollo a la brasa",
   "premio_sprite": "pollo",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "No necesito rascar ningún boleto para saber que gané: te encontré a ti. El pollo a la brasa va por mi cuenta, mi reina."
 }
 ```
 
@@ -712,7 +716,7 @@ Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
   "premio": "Vale por una hamburguesa",
   "premio_sprite": "hamburguesa",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Armaste una torre sin que se cayera, igual que mi cariño por ti, que solo crece. Una hamburguesa para la mejor guerrera del reino."
 }
 ```
 
@@ -748,7 +752,7 @@ dispuesto a dar.
   "premio": "Lo que salga en la ruleta",
   "premio_sprite": "ruleta",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "El destino giró su rueda y me trajo hasta ti. Pase lo que pase en la ruleta, contigo siempre salgo ganando."
 }
 ```
 
@@ -774,7 +778,7 @@ el de antes, 11×11, tenía 160).
   "premio": "Vale por una salida a donde tú elijas",
   "premio_sprite": "mapa",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Cruzaste el laberinto sin perderte; yo, aunque me pierda, siempre encuentro el camino hasta ti. Elige a dónde vamos, mi dama."
 }
 ```
 
@@ -812,7 +816,7 @@ Dos versiones de un dibujo pixel art (`casita_jardin`, 32×32). Cada cambio pint
   "premio": "Vale por un día de consentirte",
   "premio_sprite": "girasol",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Encontraste las ocho diferencias, pero entre mis sueños y tú no hay ninguna. Un día entero para consentirte, mi reina."
 }
 ```
 
@@ -840,7 +844,7 @@ numeradas contra reloj), 4) linterna (hallar 5 estrellas escondidas en la oscuri
   "premio": "Vale por una cena especial",
   "premio_sprite": "cena",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Encendiste cinco estrellas y aun así ninguna brilla tanto como tú. Esta cena es para que el cielo nos vea juntos."
 }
 ```
 
@@ -865,7 +869,7 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
   "premio": "El regalo principal, entregado en persona",
   "premio_sprite": "regalo",
   "media_premio": null,
-  "mensaje": "TODO"
+  "mensaje": "Mi dama, llegamos al último día del reino y solo quiero que sepas que este caballero siempre estará de tu lado. Gracias por dejarme entrar en tu historia."
 }
 ```
 
@@ -873,7 +877,7 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
 
 ### Textos
 
-- [ ] Los 25 `mensaje`: la nota que ella ve con cada vale (1 a 3 frases, con tus palabras)
+- [ ] Los 25 `mensaje` ya están escritos por el caballero G: léelos y ajústalos con tus palabras
 - [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
 - [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
 - [ ] Día 14 (en espera): revisar las 5 afirmaciones
@@ -899,6 +903,7 @@ Los días 8 y 23 ya no necesitan fotos (usan dibujos), el 18 ya no usa fotos y e
 - **Cartas del día 24**: microfono, pollo, hamburguesa, pelicula, mapa, carta, corazon, ruleta, helado, taza.
 - **Dulces del día 10**: gomitas, bombon, chocolate, ferrero.
 - **Escenas de 32×32**: perro_lunar (día 8) y casita_jardin (día 23), dibujos originales.
-- **Para pintar (día 13)**: osito.
+- **Pizzería (día 13)**: la pizza se dibuja por código; sprites `ing_pepperoni`, `ing_hongo`, `ing_albahaca`. El osito para pintar sigue disponible (juego `colorear`).
+- **Caballero G**: 11 poses de 32x32 (`caballero_a`, `caballero_saluda`, `caballero_rosa`...) en `src/sprites/dibujos/caballero.ts`.
 
 Todos genéricos, sin logos ni empaques de marcas reales.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPRITES } from '../../sprites/dibujos';
-import { DISENOS_REGALO, abiertaDe, tapaDe } from '../../sprites/dibujos/caja';
+import { DISENOS_REGALO, ESQUEMAS, ESQUEMA_BLOQUEADO, colorear, estiloDelDia, generarRegalo } from '../../sprites/dibujos/caja';
 import { PALETA } from '../../sprites/paleta';
 import { COLUMNAS, COMPARTIMENTOS, GUIRNALDAS, REGALOS_POR_DEFECTO, disenoDelDia } from './diseno';
 
@@ -37,26 +37,48 @@ describe('diseño del estante', () => {
       }
       expect(g.focos).toBeGreaterThan(0);
     }
+    if (GUIRNALDAS.length) expect(GUIRNALDAS.reduce((s, g) => s + g.focos, 0), 'un foco por día').toBe(25);
   });
 
   it('los diseños de regalo existen y son sprites de 16x16 con la paleta', () => {
     for (const n of REGALOS_POR_DEFECTO) expect(DISENOS_REGALO[n], n).toBeDefined();
     for (const c of COMPARTIMENTOS) for (const n of c.dias) expect(DISENOS_REGALO[disenoDelDia(c, n)], `${c.id} día ${n}`).toBeDefined();
-    for (const [n, d] of Object.entries(DISENOS_REGALO)) {
-      for (const m of [d.cerrada, tapaDe(d), abiertaDe(d)]) {
-        expect(m.length, n).toBe(16);
-        for (const fila of m) {
-          expect(fila.length, n).toBe(16);
-          for (const ch of fila) expect(ch === '.' || ch in PALETA, `${n}: ${ch}`).toBe(true);
-        }
+    for (const n of Object.keys(DISENOS_REGALO)) {
+      for (let dia = 1; dia <= 25; dia++) {
+        const e = estiloDelDia(dia);
+        const r = generarRegalo(n, e);
+        for (const esq of [ESQUEMAS[e.esquema], ESQUEMA_BLOQUEADO])
+          for (const m of [r.cerrada, r.tapa, r.abierta].map((x) => colorear(x, esq))) {
+            expect(m.length, n).toBe(16);
+            for (const fila of m) {
+              expect(fila.length, n).toBe(16);
+              for (const ch of fila) expect(ch === '.' || ch in PALETA, `${n}: ${ch}`).toBe(true);
+            }
+          }
+        expect(r.cerrada[15].replace(/\./g, '').length, `${n} apoya en la fila 15`).toBeGreaterThan(0);
+        expect(r.cerrada[0].replace(/\./g, '').length + r.cerrada[1].replace(/\./g, '').length, `${n} no se sale por arriba`).toBeGreaterThan(0);
       }
-      expect(d.cerrada[15].trim().replace(/\./g, '').length, `${n} apoya en la fila 15`).toBeGreaterThan(0);
     }
+  });
+
+  it('las 25 cajitas del estante se ven distintas entre sí', () => {
+    const vistas = new Map<string, number>();
+    for (const c of COMPARTIMENTOS)
+      for (const n of c.dias) {
+        const e = estiloDelDia(n);
+        const dibujo = colorear(generarRegalo(disenoDelDia(c, n), e).cerrada, ESQUEMAS[e.esquema]).join('/');
+        expect(vistas.get(dibujo), `el día ${n} repite el dibujo del día ${vistas.get(dibujo)}`).toBeUndefined();
+        vistas.set(dibujo, n);
+      }
+    expect(vistas.size).toBe(25);
   });
 
   it('los ids son únicos y los adornos usan sprites que existen', () => {
     const ids = COMPARTIMENTOS.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const c of COMPARTIMENTOS) for (const a of c.adornos ?? []) expect(SPRITES[a.sprite], `${c.id}: ${a.sprite}`).toBeDefined();
+    for (const c of COMPARTIMENTOS) for (const a of c.adornos ?? []) {
+      expect(SPRITES[a.sprite], `${c.id}: ${a.sprite}`).toBeDefined();
+      if (a.alt) expect(SPRITES[a.alt], `${c.id}: ${a.alt}`).toBeDefined();
+    }
   });
 });

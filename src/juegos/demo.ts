@@ -286,6 +286,15 @@ export const DIAS_DEMO: DiaDemo[] = [
     premio_sprite: 'tulipan',
   },
   {
+    tipo: 'pizzeria',
+    titulo: 'La pizzería de G',
+    config: { ambiente: 'pizzeria', enunciado: 'Arma la pizza de la comanda' },
+    puntaje_min: 1,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'pizza',
+  },
+  {
     tipo: 'colorear',
     titulo: 'Pinta por números',
     config: { ambiente: 'pintura', enunciado: 'Pinta el osito', dibujo: 'osito', nombres: { N: 'Negro', M: 'Marrón', K: 'Café claro', B: 'Azul' } },

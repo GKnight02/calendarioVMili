@@ -557,6 +557,125 @@
   }
 }
 
+/* ---------- Movimientos de los adornos (mueve: en diseno.ts) ---------- */
+.mecer {
+  animation-name: mecer;
+}
+
+.quieto {
+  animation: none;
+}
+
+/* botecito con squash & stretch, y luego descansa */
+.saltar {
+  animation: saltito 3.2s var(--rebote) infinite;
+  animation-delay: calc(var(--k, 0) * -0.9s);
+}
+
+@keyframes saltito {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  62% {
+    transform: translateY(0) scale(1.12, 0.88);
+  }
+  72% {
+    transform: translateY(-12px) scale(0.92, 1.1);
+  }
+  84% {
+    transform: translateY(0) scale(1.1, 0.9);
+  }
+  92% {
+    transform: translateY(-4px) scale(1, 1);
+  }
+}
+
+/* cuelga del techo del hueco y se columpia */
+.adornoColgado {
+  position: absolute;
+  top: calc(var(--borde) - 2px);
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+.balancear {
+  animation: columpiar 3.4s var(--ola) infinite;
+  animation-delay: calc(var(--k, 0) * -1.3s);
+}
+
+@keyframes columpiar {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+/* luces del arbolito: dos cuadros que se turnan de golpe, sin fundido */
+.parpadeo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: turnarse 1.6s step-end infinite;
+}
+
+@keyframes turnarse {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Nieve que cae por delante del estante ---------- */
+.nieve {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.copo {
+  position: absolute;
+  top: -4%;
+  width: 4px;
+  height: 4px;
+  background: var(--hueso);
+  box-shadow: 0 0 6px 1px var(--luz-hueso);
+  animation:
+    caer var(--dur, 12s) linear var(--retraso, 0s) infinite,
+    vaiven 3.4s var(--ola) var(--retraso, 0s) infinite alternate;
+}
+
+.copoGrande {
+  width: 6px;
+  height: 6px;
+}
+
+@keyframes caer {
+  from {
+    top: -4%;
+  }
+  to {
+    top: 104%;
+  }
+}
+
+@keyframes vaiven {
+  from {
+    transform: translateX(calc(var(--vaiven, 12px) * -1));
+  }
+  to {
+    transform: translateX(var(--vaiven, 12px));
+  }
+}
+
 .secreto {
   opacity: 0.9;
   transition: opacity var(--rapido) var(--suave);
@@ -595,21 +714,51 @@
   width: 6px;
   height: 8px;
   translate: -50% 0;
+  /* apagado: vidrio oscuro, sin luz */
+  background: color-mix(in srgb, var(--color) 22%, var(--azul-noche));
+  box-shadow: 0 -2px 0 0 var(--noche);
+}
+
+/* prendido: el día ya se desbloqueó */
+.prendido {
   background: var(--color);
   box-shadow:
     0 -2px 0 0 var(--noche),
     0 0 12px 3px color-mix(in srgb, var(--color) 55%, transparent);
-  animation: encenderFoco 1.8s var(--ola) infinite;
+  animation: encenderFoco 2.4s var(--ola) infinite;
   animation-delay: calc(var(--n) * 0.3s);
+}
+
+/* el que sigue (el último desbloqueado) late más fuerte y más grande */
+.ultimo {
+  scale: 1.35;
+  transform-origin: 50% 0;
+  animation: latirFoco 1.2s var(--ola) infinite;
 }
 
 @keyframes encenderFoco {
   0%,
   100% {
-    opacity: 1;
+    filter: brightness(1);
   }
   50% {
-    opacity: 0.35;
+    filter: brightness(0.7);
+  }
+}
+
+@keyframes latirFoco {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow:
+      0 -2px 0 0 var(--noche),
+      0 0 10px 2px color-mix(in srgb, var(--color) 55%, transparent);
+  }
+  50% {
+    filter: brightness(1.25);
+    box-shadow:
+      0 -2px 0 0 var(--noche),
+      0 0 20px 7px color-mix(in srgb, var(--color) 75%, transparent);
   }
 }
 

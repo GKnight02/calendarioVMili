@@ -185,7 +185,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
           {nuevo && <Confeti />}
           <Dialogo
             texto={nuevo ? 'Lo lograste. Esto es para ti:' : 'Este ya lo ganaste. Aquí está tu vale:'}
-            personaje="corazon"
+            personaje="caballero_feliz"
           />
           {vale.media_premio && <MediaPremio src={vale.media_premio} />}
           <TarjetaVale vale={vale} nueva={nuevo} />

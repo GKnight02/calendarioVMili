@@ -318,3 +318,19 @@ describe('ahorcado', () => {
     }
   });
 });
+
+describe('pizzeria', () => {
+  it('es un juego de habilidad de un solo punto y su pedido (si lo hay) es válido', () => {
+    const dias = delTipo('pizzeria');
+    expect(dias.length).toBeGreaterThan(0);
+    for (const d of dias) {
+      expect(d.puntaje_min).toBe(1);
+      expect(d.respuestas).toBeNull();
+      const pedido = d.config.pedido as string[] | undefined;
+      if (pedido) {
+        expect(pedido).toHaveLength(8);
+        for (const p of pedido) expect(['pepperoni', 'hongo', 'albahaca']).toContain(p);
+      }
+    }
+  });
+});

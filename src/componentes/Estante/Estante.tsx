@@ -8,6 +8,7 @@ import {
   GUIRNALDAS,
   INCLINACION,
   PROFUNDIDAD,
+  type Adorno,
   type Compartimento,
   type Forma,
   type Guirnalda,
@@ -104,8 +105,11 @@ function puntosGuirnalda(g: Guirnalda) {
 
 const COLORES_FOCO = ['var(--girasol)', 'var(--fresa)', 'var(--azul-claro)', 'var(--hoja)', 'var(--hueso)'];
 
-function Guirnaldas() {
+/** Un foco por día: se prende cuando el día se desbloquea y el último pulsa para decir "este sigue". */
+function Guirnaldas({ dias }: { dias: DiaResumen[] }) {
   const todas = useMemo(() => GUIRNALDAS.map(puntosGuirnalda), []);
+  const ultimo = dias.reduce((m, d, i) => (d.estado !== 'bloqueado' ? i : m), -1);
+  let n = -1;
   return (
     <div className={estilos.guirnalda} aria-hidden="true">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={estilos.cable}>
@@ -119,14 +123,52 @@ function Guirnaldas() {
         ))}
       </svg>
       {todas.flatMap((g, i) =>
-        g.focos.map((p, j) => (
-          <span
-            key={`${i}-${j}`}
-            className={estilos.foco}
-            style={{ left: `${p.x}%`, top: `${p.y}%`, '--color': COLORES_FOCO[(i * 2 + j) % COLORES_FOCO.length], '--n': j } as CSSProperties}
-          />
-        )),
+        g.focos.map((p, j) => {
+          n += 1;
+          const prendido = dias[n] !== undefined && dias[n].estado !== 'bloqueado';
+          return (
+            <span
+              key={`${i}-${j}`}
+              className={`${estilos.foco} ${prendido ? estilos.prendido : ''} ${n === ultimo ? estilos.ultimo : ''}`}
+              style={{ left: `${p.x}%`, top: `${p.y}%`, '--color': COLORES_FOCO[n % COLORES_FOCO.length], '--n': j } as CSSProperties}
+            />
+          );
+        }),
       )}
+    </div>
+  );
+}
+
+/** Un adorno con su movimiento; si trae segundo cuadro, parpadea entre los dos. */
+function Pieza({ a, k, clase }: { a: Adorno; k: number; clase: string }) {
+  const mueve = a.mueve ?? (a.donde === 'colgando' ? 'balancear' : 'mecer');
+  return (
+    <span className={`${clase} ${estilos[mueve]}`} style={{ left: `${a.x}%`, '--k': k } as CSSProperties} aria-hidden="true">
+      <Sprite dibujo={a.sprite} />
+      {a.alt && <Sprite dibujo={a.alt} className={estilos.parpadeo} />}
+    </span>
+  );
+}
+
+/** Copos que caen por delante del estante: cuadritos de hueso, cada uno con su ritmo. */
+const COPOS = Array.from({ length: 26 }, (_, i) => ({
+  x: (i * 37 + 11) % 100,
+  dur: 9 + ((i * 7) % 8),
+  retraso: -((i * 5) % 13),
+  grande: i % 4 === 0,
+  vaiven: 10 + ((i * 3) % 14),
+}));
+
+function Nieve() {
+  return (
+    <div className={estilos.nieve} aria-hidden="true">
+      {COPOS.map((c, i) => (
+        <span
+          key={i}
+          className={`${estilos.copo} ${c.grande ? estilos.copoGrande : ''}`}
+          style={{ left: `${c.x}%`, '--dur': `${c.dur}s`, '--retraso': `${c.retraso}s`, '--vaiven': `${c.vaiven}px` } as CSSProperties}
+        />
+      ))}
     </div>
   );
 }
@@ -143,6 +185,7 @@ function CompartimentoVista({
   const relieve = RELIEVE_BASE[c.forma] + (c.relieve ?? 0);
   const encima = c.adornos?.filter((a) => a.donde === 'encima') ?? [];
   const dentro = c.adornos?.filter((a) => a.donde === 'dentro') ?? [];
+  const colgando = c.adornos?.filter((a) => a.donde === 'colgando') ?? [];
 
   const cajitas = c.dias.map((n, i) => {
     const dia = props.dias[n - 1];
@@ -191,7 +234,12 @@ function CompartimentoVista({
           <span className={estilos.cajonPiso} />
           <span className={`${estilos.cajonLado} ${estilos.izq}`} />
           <span className={`${estilos.cajonLado} ${estilos.der}`} />
-          <div className={estilos.contenido}>{cajitas}</div>
+          <div className={estilos.contenido}>
+            {cajitas}
+            {dentro.map((a, i) => (
+              <Pieza key={i} a={a} k={i} clase={estilos.adornoDentro} />
+            ))}
+          </div>
           <span className={estilos.cajonFrente}>
             <span className={estilos.tirador} />
           </span>
@@ -200,7 +248,10 @@ function CompartimentoVista({
         <div className={estilos.contenido}>
           {cajitas}
           {dentro.map((a, i) => (
-            <Sprite key={i} dibujo={a.sprite} className={estilos.adornoDentro} style={{ left: `${a.x}%` }} />
+            <Pieza key={i} a={a} k={i} clase={estilos.adornoDentro} />
+          ))}
+          {colgando.map((a, i) => (
+            <Pieza key={`c${i}`} a={a} k={i} clase={estilos.adornoColgado} />
           ))}
         </div>
       )}
@@ -236,7 +287,7 @@ function CompartimentoVista({
                 <Sprite dibujo={a.sprite} />
               </button>
             ) : (
-              <Sprite key={i} dibujo={a.sprite} className={estilos.adorno} style={{ left: `${a.x}%`, '--k': i } as CSSProperties} />
+              <Pieza key={i} a={a} k={i} clase={estilos.adorno} />
             ),
           )}
         </div>
@@ -268,8 +319,9 @@ export function Estante(props: Props) {
         {COMPARTIMENTOS.map((c, i) => (
           <CompartimentoVista key={c.id} c={c} orden={i} props={props} />
         ))}
-        {GUIRNALDAS.length > 0 && <Guirnaldas />}
+        {GUIRNALDAS.length > 0 && <Guirnaldas dias={props.dias} />}
       </div>
+      <Nieve />
       <span className={estilos.sombra} aria-hidden="true" />
     </div>
   );

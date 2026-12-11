@@ -1,0 +1,137 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  width: 100%;
+  padding: var(--e4);
+  color: var(--hueso);
+  background: var(--velo);
+  backdrop-filter: blur(6px);
+  /* esquinas mordidas, sin border-radius */
+  box-shadow:
+    0 -4px 0 0 var(--noche),
+    0 4px 0 0 var(--noche),
+    -4px 0 0 0 var(--noche),
+    4px 0 0 0 var(--noche),
+    var(--sombra);
+  animation: aparecer 800ms var(--suave) 500ms both;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-m);
+  color: var(--girasol);
+}
+
+.cuenta {
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--azul-claro);
+}
+
+.vacio {
+  margin: 0;
+  font-size: var(--t-s);
+  color: var(--azul-claro);
+}
+
+/* ocupa el alto disponible y deja que la lista se deslice por dentro */
+.ajustada {
+  flex: 1;
+  min-height: 0;
+}
+
+.ajustada .lista {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+/* las más nuevas arriba; si son muchas, la lista se desliza dentro del panel */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  max-height: 420px;
+  margin: 0;
+  padding: 0 var(--e2) var(--e1) 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--girasol-oscuro) var(--azul-noche);
+}
+
+.nota {
+  position: relative;
+  padding: var(--e2) var(--e3) var(--e3);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    4px 4px 0 0 var(--noche);
+  animation: brotarNota 520ms var(--rebote) both;
+  animation-delay: calc(var(--i) * 70ms + 700ms);
+}
+
+.reciente {
+  background: var(--hueso);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    4px 4px 0 0 var(--noche),
+    0 0 16px 2px var(--luz-girasol);
+}
+
+.dia {
+  display: inline-block;
+  margin-bottom: var(--e1);
+  padding: 1px var(--e1) 3px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  line-height: 1.1;
+  color: var(--hueso);
+  background: var(--hoja);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche);
+}
+
+.texto {
+  margin: 0;
+  font-size: var(--t-s);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@keyframes brotarNota {
+  0% {
+    transform: translateX(-12px) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .nota {
+    animation: none;
+  }
+}

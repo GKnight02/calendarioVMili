@@ -25,6 +25,18 @@
   transition: transform 460ms var(--rebote);
 }
 
+/* sombra de apoyo: la caja no flota en el aire, se asienta en la repisa */
+.dibujo::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: calc(var(--escala) * -1px);
+  height: calc(var(--escala) * 2px);
+  background: color-mix(in srgb, var(--noche) 55%, transparent);
+  clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
+}
+
 /* grosor de píxel: una copia oscura detrás, como sprite con volumen */
 .dibujo > canvas {
   position: absolute;
@@ -33,40 +45,261 @@
   filter: drop-shadow(calc(var(--escala) * 1px) calc(var(--escala) * 1px) 0 color-mix(in srgb, var(--noche) 75%, transparent));
 }
 
-.etiqueta {
+/*
+ * Letrero del día: placa, banderín o etiqueta colgante (cambia con el día). La pestañita del mes
+ * lleva el color de la cinta de su regalo y el papel cambia con el estado: dorado si ya abre,
+ * verde con visto si ya se abrió, azul de noche si aún duerme. Cada borde se recorta en escalones de 2 px.
+ */
+.rotulo {
+  --acento: var(--girasol);
+  --sobre: var(--noche);
+  --papel: var(--hueso);
+  --tinta: var(--noche);
   position: relative;
   z-index: 1;
-  min-width: calc(12px * var(--escala));
-  padding: 2px var(--e1) 3px;
+  display: inline-flex;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--noche) 85%, transparent));
+  transition: transform var(--medio) var(--rebote);
+}
+
+.etiqueta {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--e1);
+  min-height: 24px;
+  padding: 4px 6px 4px 4px;
   font-family: var(--titulo);
-  font-weight: 700;
   font-size: var(--t-xs);
-  line-height: 1.1;
-  text-align: center;
+  line-height: 1;
+  color: var(--tinta);
   white-space: nowrap;
-  color: var(--noche);
-  background: var(--crema);
+  /* el borde oscuro es el propio fondo; el papel va dentro, 2 px más chico */
+  background: var(--noche);
+  clip-path: polygon(
+    4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px),
+    2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px
+  );
+}
+
+.etiqueta::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--papel);
+  clip-path: polygon(
+    2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px
+  );
+}
+
+.etiqueta > * {
+  position: relative;
+}
+
+.mes {
+  display: grid;
+  place-items: center;
+  padding: 2px 5px 3px;
+  font-size: calc(var(--t-xs) - 2px);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--sobre);
+  background: var(--acento);
   box-shadow:
     0 -2px 0 0 var(--noche),
     0 2px 0 0 var(--noche),
     -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    inset 0 2px 0 0 color-mix(in srgb, var(--hueso) 45%, transparent);
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  min-width: 2ch;
+  padding: 0 2px 1px;
+  font-size: calc(var(--t-xs) + 4px);
+  font-weight: 700;
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--noche) 18%, transparent);
+}
+
+/* visto de "ya abierta", dibujado a pixeles */
+.visto {
+  align-self: center;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px 0 4px;
+  background: var(--hueso);
+  box-shadow:
+    2px 2px 0 var(--hueso),
+    4px 0 0 var(--hueso),
+    6px -2px 0 var(--hueso),
+    8px -4px 0 var(--hueso),
+    0 2px 0 var(--noche),
+    2px 4px 0 var(--noche),
+    4px 2px 0 var(--noche);
+}
+
+/* --- Formas: cambian con el día (1 placa, 2 banderín, 3 colgante, y vuelta a empezar) --- */
+.placa .etiqueta::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2px solid color-mix(in srgb, var(--tinta) 22%, transparent);
+  pointer-events: none;
+}
+
+.banderin .etiqueta {
+  padding-bottom: 8px;
+  clip-path: polygon(
+    4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% 100%, calc(50% + 6px) 100%, calc(50% + 6px) calc(100% - 2px), calc(50% + 4px) calc(100% - 2px),
+    calc(50% + 4px) calc(100% - 4px), calc(50% - 4px) calc(100% - 4px), calc(50% - 4px) calc(100% - 2px),
+    calc(50% - 6px) calc(100% - 2px), calc(50% - 6px) 100%, 0 100%, 0 4px, 2px 4px, 2px 2px, 4px 2px
+  );
+}
+
+.banderin .etiqueta::before {
+  clip-path: polygon(
+    2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% 100%, calc(50% + 4px) 100%, calc(50% + 4px) calc(100% - 2px),
+    calc(50% + 2px) calc(100% - 2px), calc(50% + 2px) calc(100% - 4px), calc(50% - 2px) calc(100% - 4px),
+    calc(50% - 2px) calc(100% - 2px), calc(50% - 4px) calc(100% - 2px), calc(50% - 4px) 100%, 0 100%, 0 2px, 2px 2px
+  );
+}
+
+.colgante {
+  margin-top: 8px;
+}
+
+.colgante .etiqueta {
+  padding-top: 6px;
+  clip-path: polygon(
+    2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px
+  );
+}
+
+.colgante .etiqueta::before {
+  clip-path: none;
+}
+
+/* hilo y agujerito de la etiqueta colgante */
+.colgante::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  top: -8px;
+  width: 2px;
+  height: 10px;
+  background: var(--crema);
+  box-shadow:
+    -2px 0 0 0 var(--noche),
     2px 0 0 0 var(--noche);
-  transition:
-    transform var(--medio) var(--rebote),
-    background var(--medio) var(--suave);
+}
+
+.colgante .etiqueta::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 2px);
+  top: 4px;
+  width: 4px;
+  height: 2px;
+  background: var(--noche);
+  z-index: 2;
+}
+
+/* celular: letrero más compacto; en los huecos de una sola columna, solo el color del mes y el número */
+@media (max-width: 599px) {
+  .etiqueta {
+    gap: 2px;
+    min-height: 20px;
+    padding: 3px 4px 3px 3px;
+  }
+  .mes {
+    padding: 2px 3px 3px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .num {
+    min-width: 0;
+    font-size: calc(var(--t-xs) + 2px);
+  }
+  .visto {
+    margin: 0 5px 0 2px;
+  }
+  .mini .mes {
+    font-size: 0;
+    padding: 0 2px;
+  }
+  .mini .visto {
+    display: none;
+  }
+}
+
+/* --- Estados --- */
+.bloqueado .rotulo {
+  --acento: var(--azul);
+  --sobre: var(--hueso);
+  --papel: var(--azul-noche);
+  --tinta: var(--azul-claro);
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--noche) 85%, transparent)) saturate(0.7);
+}
+
+.disponible .rotulo {
+  filter:
+    drop-shadow(0 2px 0 color-mix(in srgb, var(--noche) 85%, transparent))
+    drop-shadow(0 0 8px var(--luz-girasol));
+}
+
+/* un reflejo cruza el papel de vez en cuando, con corte duro */
+.disponible .etiqueta::before {
+  background:
+    linear-gradient(105deg, transparent 0 42%, color-mix(in srgb, var(--hueso) 80%, transparent) 42% 52%, transparent 52% 100%) 0 0 / 300% 100% no-repeat,
+    var(--papel);
+  background-position: 130% 0, 0 0;
+  animation: reflejo 3.8s var(--suave) infinite;
+  animation-delay: var(--retraso);
+}
+
+@keyframes reflejo {
+  0%,
+  55% {
+    background-position: 130% 0, 0 0;
+  }
+  85%,
+  100% {
+    background-position: -30% 0, 0 0;
+  }
+}
+
+.disponible .colgante,
+.disponible .banderin {
+  animation: columpiarRotulo 3.2s var(--ola) infinite;
+  animation-delay: var(--retraso);
+}
+
+@keyframes columpiarRotulo {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.completado .rotulo {
+  --papel: var(--hoja);
+  --tinta: var(--hueso);
 }
 
 /* --- Bloqueada: dormida, en tonos de noche --- */
 .bloqueado .dibujo {
   filter: saturate(0.6) brightness(0.85);
-}
-
-.bloqueado .etiqueta {
-  font-family: var(--texto);
-  font-weight: 400;
-  font-size: var(--t-xs);
-  color: var(--azul-claro);
-  background: var(--azul-noche);
 }
 
 .candado {
@@ -115,14 +348,14 @@
     drop-shadow(0 0 6px var(--luz-girasol)) !important;
 }
 
-/* flota y gira despacio sobre sí misma, como un objeto en 3D */
+/* flota y se mece apenas: el volumen ya está dibujado, girarla lo aplastaría */
 @keyframes flotarCaja {
   0%,
   100% {
-    transform: perspective(260px) translateY(0) rotateY(-22deg) rotateX(6deg);
+    transform: translateY(0) rotate(-1.5deg);
   }
   50% {
-    transform: perspective(260px) translateY(calc(var(--p) * -1.5)) rotateY(22deg) rotateX(-4deg);
+    transform: translateY(calc(var(--p) * -1.5)) rotate(1.5deg);
   }
 }
 
@@ -139,16 +372,6 @@
   animation: respirar 2.4s var(--ola) infinite;
   animation-delay: var(--retraso);
   pointer-events: none;
-}
-
-.disponible .etiqueta {
-  background: var(--girasol);
-  box-shadow:
-    0 -2px 0 0 var(--noche),
-    0 2px 0 0 var(--noche),
-    -2px 0 0 0 var(--noche),
-    2px 0 0 0 var(--noche),
-    0 0 14px 2px var(--luz-girasol);
 }
 
 .chispa {
@@ -311,9 +534,16 @@
 
 /* --- Completada: abierta, con su premio meciéndose --- */
 /* el premio gira como moneda y descansa un rato */
+.marco {
+  position: absolute;
+  inset: 0;
+}
+
 .premio {
+  position: absolute;
+  left: 0;
   /* el premio asoma justo sobre el borde del cuerpo abierto */
-  top: calc((var(--corte, 7) - 10) * var(--escala) * 1px) !important;
+  top: calc((var(--corte, 7) - 9) * var(--escala) * 1px) !important;
   animation: moneda 4.2s var(--suave) infinite;
   animation-delay: var(--retraso);
 }
@@ -331,17 +561,12 @@
   }
 }
 
-.completado .etiqueta {
-  color: var(--hueso);
-  background: var(--hoja);
-}
-
 @media (hover: hover) {
-  .caja:not(.bloqueado):hover .dibujo {
-    transform: translateY(-6px) translateZ(24px) rotateY(-28deg) rotateX(12deg);
+  .caja:not(.bloqueado):hover .rotulo {
+    transform: translateY(-2px) rotate(-2deg) scale(1.06);
   }
-  .caja:not(.bloqueado):hover .etiqueta {
-    transform: translateY(-2px) scale(1.08);
+  .caja:not(.bloqueado):hover .dibujo {
+    transform: translateY(-6px) rotateY(-14deg);
   }
 }
 

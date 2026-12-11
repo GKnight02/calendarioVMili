@@ -1,0 +1,452 @@
+/* La pizzería: pasos, cocinero, mesa de masa y horno */
+.pizzeria {
+  position: relative;
+  display: grid;
+  gap: var(--e3);
+  max-width: 460px;
+  margin: 0 auto var(--e3);
+  padding: var(--e3);
+  background:
+    repeating-conic-gradient(color-mix(in srgb, var(--fresa) 55%, var(--azul-noche)) 0 25%, color-mix(in srgb, var(--hueso) 85%, var(--azul-noche)) 0 50%) 0 0 / 24px 24px;
+  box-shadow: 0 0 0 var(--p) var(--noche);
+}
+
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--e1) 2px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: color-mix(in srgb, var(--hueso) 60%, var(--azul-noche));
+  background: var(--azul-noche);
+  box-shadow: 0 0 0 2px var(--noche);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.paso span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--noche);
+  background: color-mix(in srgb, var(--hueso) 55%, var(--azul-noche));
+}
+
+.activo {
+  color: var(--noche);
+  background: var(--girasol);
+  animation: pulso 1.4s var(--ola) infinite;
+}
+
+.activo span {
+  background: var(--hueso);
+}
+
+.hecho {
+  color: var(--hueso);
+  background: var(--hoja);
+}
+
+.hecho span {
+  background: var(--hueso);
+  color: var(--hoja);
+}
+
+.atencion {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e3);
+  padding-top: var(--e3);
+}
+
+.cocinero {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  animation: flota 2.4s var(--ola) infinite;
+}
+
+.buho {
+  --escala: 4;
+}
+
+.gorro {
+  --escala: 4;
+  position: absolute;
+  left: 0;
+  top: -28px;
+}
+
+.globo {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  display: grid;
+  align-items: center;
+  padding: var(--e2) var(--e3);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    inset 0 -4px 0 0 var(--crema),
+    0 0 0 3px var(--noche);
+}
+
+.globo::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 12px;
+  width: 6px;
+  height: 6px;
+  background: var(--hueso);
+  box-shadow:
+    -6px 6px 0 0 var(--hueso),
+    -3px 0 0 0 var(--noche),
+    -9px 6px 0 0 var(--noche),
+    -3px 3px 0 0 var(--noche);
+}
+
+/* Mesa de trabajo */
+.mesa {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  padding: var(--e3);
+  background:
+    repeating-linear-gradient(0deg, var(--caramelo) 0 30px, color-mix(in srgb, var(--caramelo) 80%, var(--madera)) 30px 32px),
+    var(--caramelo);
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--hueso) 24%, transparent),
+    0 0 0 4px var(--noche);
+}
+
+.tabla {
+  --escala: 8;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(32px * var(--escala));
+  height: calc(32px * var(--escala));
+  max-width: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .tabla {
+    --escala: 7;
+  }
+}
+
+.pizza {
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--noche) 45%, transparent));
+  pointer-events: none;
+}
+
+/* La masa se aplasta con cada golpe y vuelve con rebote */
+.masa {
+  animation: aplastar 280ms var(--rebote);
+}
+
+.lista {
+  animation: servir 900ms var(--rebote) both;
+}
+
+[data-pizza='salsa'] {
+  cursor: crosshair;
+}
+
+/* Harina que sale con cada golpe */
+.harina {
+  position: absolute;
+  inset: 20% 20%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, var(--hueso) 0 3px, transparent 3px),
+    radial-gradient(circle at 80% 25%, var(--hueso) 0 2px, transparent 2px),
+    radial-gradient(circle at 70% 80%, var(--hueso) 0 3px, transparent 3px),
+    radial-gradient(circle at 25% 75%, var(--hueso) 0 2px, transparent 2px);
+  animation: harina 520ms var(--suave) both;
+}
+
+/* Calor del horno: la pizza vibra y brilla */
+.calor {
+  animation: calor 0.9s var(--ola) infinite;
+}
+
+.calor::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  box-shadow: 0 0 28px 6px var(--luz-fresa);
+  animation: brillo 0.9s var(--ola) infinite alternate;
+}
+
+.quemado .pizza {
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--noche) 45%, transparent)) saturate(0.7);
+}
+
+.accion {
+  padding: var(--e2) var(--e5);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--noche);
+  background: var(--girasol);
+  border: 0;
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 -5px 0 0 var(--girasol-oscuro);
+  cursor: pointer;
+  transition: transform var(--medio) var(--rebote);
+}
+
+.accion:hover {
+  transform: translateY(-3px);
+}
+
+.accion:active {
+  transform: translateY(3px);
+}
+
+.sacar {
+  color: var(--hueso);
+  background: var(--fresa);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 -5px 0 0 color-mix(in srgb, var(--fresa) 60%, var(--noche));
+  animation: pulso 0.5s var(--ola) infinite;
+}
+
+/* Comanda: así debe quedar (arriba de la pizza, nunca encima) */
+.comanda {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  padding: var(--e2) var(--e3);
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  line-height: 1.2;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    var(--p) var(--p) 0 2px color-mix(in srgb, var(--noche) 35%, transparent);
+  background-image: repeating-linear-gradient(180deg, transparent 0 18px, color-mix(in srgb, var(--azul-claro) 40%, transparent) 18px 20px);
+}
+
+.comanda b {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--fresa);
+}
+
+.mini {
+  flex: none;
+  image-rendering: pixelated;
+  animation: flota 2.4s var(--ola) infinite;
+}
+
+/* Bandeja de ingredientes */
+.bandeja {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+  width: 100%;
+}
+
+.ingrediente {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--e2) var(--e1);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  color: var(--noche);
+  background: var(--hueso);
+  border: 0;
+  box-shadow: 0 0 0 2px var(--noche);
+  cursor: pointer;
+  transition: transform var(--medio) var(--rebote);
+}
+
+.ingrediente:hover {
+  transform: translateY(-3px);
+}
+
+.icono {
+  --escala: 3;
+}
+
+.elegido {
+  background: var(--girasol);
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 8px 0 -2px color-mix(in srgb, var(--noche) 40%, transparent);
+}
+
+/* Horno: reloj con el punto dorado */
+.horno {
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  width: 100%;
+}
+
+.reloj {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  background: color-mix(in srgb, var(--noche) 78%, var(--azul-noche));
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+.crudoZona {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--ini) * 100%);
+  background: repeating-linear-gradient(90deg, var(--azul-claro) 0 8px, color-mix(in srgb, var(--azul-claro) 70%, var(--azul)) 8px 16px);
+}
+
+.zona {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--ini) * 100%);
+  width: calc(var(--ancho) * 100%);
+  background: repeating-linear-gradient(90deg, var(--girasol) 0 8px, var(--hueso) 8px 16px);
+  animation: brillo-zona 0.8s var(--ola) infinite alternate;
+}
+
+.aguja {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: calc(var(--pos) * 100%);
+  width: 6px;
+  margin-left: -3px;
+  background: var(--fresa);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+@keyframes aplastar {
+  0% {
+    transform: scale(1.12, 0.78);
+  }
+  60% {
+    transform: scale(0.94, 1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes harina {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes servir {
+  0% {
+    transform: scale(0.8) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes calor {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1px, 1px);
+  }
+  75% {
+    transform: translate(1px, -1px);
+  }
+}
+
+@keyframes brillo {
+  from {
+    box-shadow: 0 0 14px 2px var(--luz-fresa);
+  }
+  to {
+    box-shadow: 0 0 34px 8px var(--luz-fresa);
+  }
+}
+
+@keyframes brillo-zona {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes flota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masa,
+  .lista,
+  .harina,
+  .calor,
+  .calor::after,
+  .activo,
+  .sacar,
+  .zona,
+  .mini,
+  .cocinero {
+    animation: none;
+  }
+}

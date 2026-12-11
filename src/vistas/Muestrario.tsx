@@ -1,5 +1,6 @@
 import { BotonPixel } from '../componentes/BotonPixel/BotonPixel';
 import { CajaRegalo } from '../componentes/CajaRegalo/CajaRegalo';
+import { NotasCaballero } from '../componentes/NotasCaballero/NotasCaballero';
 import { Dialogo } from '../componentes/Dialogo/Dialogo';
 import { Cargando } from '../componentes/Estados/Estados';
 import { Estante } from '../componentes/Estante/Estante';
@@ -82,6 +83,13 @@ export function Muestrario() {
           {NOMBRES_DISENO.map((d, i) => (
             <CajaRegalo key={`c-${d}`} diseno={d} dia={{ ...DIAS_PRUEBA[i] }} manana="" onAbrir={nada} onBloqueada={nada} />
           ))}
+        </div>
+      </section>
+
+      <section className={estilos.seccion}>
+        <h2>Notas del caballero G</h2>
+        <div style={{ maxWidth: 320 }}>
+          <NotasCaballero notas={[{ dia: 1, mensaje: 'Primer mensaje de prueba.' }, { dia: 3, mensaje: 'Este es más largo, para ver cómo se parte el texto en la notita.' }, { dia: 2, mensaje: null }, { dia: 4, mensaje: 'El último va arriba.' }]} />
         </div>
       </section>
 

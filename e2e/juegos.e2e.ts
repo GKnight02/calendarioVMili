@@ -16,6 +16,7 @@ import { mejorJugada } from '../src/juegos/Combo/bot';
 import { esJugada, LADO, PIEZAS, type Celda } from '../src/juegos/Combo/tablero';
 import { decidir } from '../src/juegos/Polluelo/bot';
 import { construirNivel, parametrosDe, type Pollo } from '../src/juegos/Polluelo/nivel';
+import { centroRebanada, PEDIDO_BASE } from '../src/juegos/Pizzeria/pizza';
 import { PALETA } from '../src/sprites/paleta';
 import { spritePorNombre } from '../src/sprites/dibujos';
 import { botonCon, Navegador, type Pagina } from './navegador';
@@ -384,6 +385,50 @@ async function colorear(p: Pagina, _d: DiaContenido, config: Config): Promise<Re
     for (const k of celdas.filter((k) => k.c === c)) await p.clicEn(await punto(k.x, k.y));
   }
   await p.esperar(`document.body.innerText.includes('${celdas.length}/${celdas.length}')`, 5000, 'todo pintado');
+  return 'ganado';
+}
+
+async function pizzeria(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const TABLA = `document.querySelector('[data-pizza]')`;
+  const fase = (f: string) => p.esperar(`${TABLA}.dataset.pizza === '${f}'`, 8000, `la fase ${f}`);
+  // 1) Amasar
+  const golpes = { facil: 10, medio: 12, dificil: 14 }[config.dificultad as string] ?? 12;
+  for (let i = 0; i < golpes; i++) await p.clic(`document.querySelector('[data-amasar]')`);
+  await fase('salsa');
+  // 2) Salsa: se pinta arrastrando en filas, de lado a lado
+  const filas = [];
+  for (let k = 0, y = 0.12; y <= 0.9; y += 0.07, k++) {
+    const xs = [0.1, 0.9];
+    filas.push(await p.puntoEn(TABLA, k % 2 ? xs[1] : xs[0], y), await p.puntoEn(TABLA, k % 2 ? xs[0] : xs[1], y));
+  }
+  await p.arrastrar(filas, 8, 0);
+  await fase('ingredientes');
+  // 3) Ingredientes: primero uno equivocado (cuesta una vida), luego el pedido completo
+  const pedido: string[] = config.pedido ?? PEDIDO_BASE;
+  const rebanada = async (i: number) => {
+    const c = centroRebanada(i);
+    return p.puntoEn(TABLA, (c.x + 0.5) / 32, (c.y + 0.5) / 32);
+  };
+  const equivocado = ['pepperoni', 'hongo', 'albahaca'].find((x) => x !== pedido[0])!;
+  await p.clic(`document.querySelector('[data-ing=${equivocado}]')`);
+  await conFallo(p, async () => p.clicEn(await rebanada(0)), 'ingrediente mal puesto');
+  for (let i = 0; i < pedido.length; i++) {
+    await p.clic(`document.querySelector('[data-ing=${pedido[i]}]')`);
+    await p.clicEn(await rebanada(i));
+  }
+  await fase('horno');
+  // 4) Horno: sacarla muy pronto la deja cruda; la segunda vez, en la franja dorada
+  await p.clic(`document.querySelector('[data-encender]')`);
+  await p.pausa(400);
+  await conFallo(p, () => p.clic(`document.querySelector('[data-sacar]')`), 'pizza cruda');
+  await p.clic(`document.querySelector('[data-encender]')`);
+  await p.js(`new Promise((ok) => {
+    const reloj = document.querySelector('[data-pos]');
+    const medio = (Number(reloj.dataset.ini) + Number(reloj.dataset.fin)) / 2;
+    const t = setInterval(() => {
+      if (Number(reloj.dataset.pos) >= medio) { clearInterval(t); document.querySelector('[data-sacar]').click(); ok(true); }
+    }, 8);
+  })`);
   return 'ganado';
 }
 
@@ -775,6 +820,7 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   ahorcado,
   emojis,
   colorear,
+  pizzeria,
   heladero,
   panqueques,
   hamburguesa,
@@ -868,7 +914,8 @@ for (const pantalla of PANTALLAS) {
           expect(await p.js(`[...document.querySelectorAll('h3')].map((h) => h.innerText.trim())`)).toContain(premio);
         }
         if (d.media_premio) expect(await p.texto()).toMatch(d.media_premio.includes('TODO') ? /TODO: agrega el archivo del premio/ : /Un video para ti|Escúchalo|Para ti/);
-        await p.pausa(300);
+        // E2E_PAUSA_VALE=4500 espera a que el caballero termine de escribir el mensaje antes de la captura.
+        await p.pausa(Number(process.env.E2E_PAUSA_VALE ?? 300));
         await p.captura(join(carpeta, `${nombre}-3-premio.png`));
 
         if (d.tipo !== 'carta') {

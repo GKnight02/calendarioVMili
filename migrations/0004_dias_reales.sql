@@ -13,7 +13,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un Bon o Bon',
  'bombon',
  NULL,
- 'TODO'),
+ 'Mi dama, el día que te conocí mi armadura se aflojó sola. Este Bon o Bon es el primer tributo de este caballero a tu reino.'),
 
 (2,
  'Del molde al plato',
@@ -25,7 +25,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una crema volteada con coco',
  'crema_volteada',
  NULL,
- 'TODO'),
+ 'Dicen que un caballero resiste mil batallas, pero yo caigo rendido ante una crema volteada contigo. Que tu sonrisa tiemble tanto como ella.'),
 
 (3,
  'Tu ranking dulce',
@@ -37,7 +37,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un chocolate a elegir: Sublime, Triángulo, Princesa o Vizio',
  'chocolate',
  NULL,
- 'TODO'),
+ 'He cruzado montañas y castillos, y ningún chocolate se compara con lo dulce que eres tú, Mili. Elige el que quieras, mi reina.'),
 
 (4,
  'Parejas en flor',
@@ -49,7 +49,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un abrazo de 1 minuto',
  'corazon',
  NULL,
- 'TODO'),
+ 'Cada abrazo tuyo es un escudo que me protege de todo. Hoy te debo uno de un minuto entero, aunque ya sabes que no me voy a querer soltar.'),
 
 (5,
  'Adivina quién canta',
@@ -61,7 +61,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un masaje de manos de 10 minutos',
  'corazon',
  NULL,
- 'TODO'),
+ 'Si pudiera, pediría a todos los juglares del reino que cantaran lo que siento por ti. Mientras tanto, tendrás mis manos para cuidarte.'),
 
 (6,
  'Todo lo que te gusta',
@@ -73,7 +73,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un desayuno',
  'taza',
  NULL,
- 'TODO'),
+ 'Cada mañana a tu lado vale más que todos los tesoros del reino. Despertar contigo sería mi mejor victoria.'),
 
 (7,
  'Ramos a pedido',
@@ -85,7 +85,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una bolsa de gomitas',
  'gomitas',
  NULL,
- 'TODO'),
+ 'Las flores se marchitan, mi dama, pero lo que siento por ti florece cada día. Estas gomitas son para que endulces tu camino.'),
 
 (8,
  'Un perrito en 25 piezas',
@@ -97,7 +97,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un crepe',
  'crepe',
  NULL,
- 'TODO'),
+ 'Armaste el dibujo pieza por pieza, igual que armaste mi corazón sin darte cuenta. Mi crepe favorito sería uno compartido contigo.'),
 
 (9,
  'Mamá gallina',
@@ -109,7 +109,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una cajita de Ferrero Rocher',
  'ferrero',
  NULL,
- 'TODO'),
+ 'Ni el polluelo más valiente llega tan lejos como yo por ti. Que estos Ferrero te recuerden que contigo todo me sabe a oro.'),
 
 (10,
  'Lluvia de dulces',
@@ -121,7 +121,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un postre a elección',
  'postre',
  NULL,
- 'TODO'),
+ 'Atrapaste dulces como atrapaste mi corazón: sin esfuerzo y sin soltarlo jamás. Elige el postre, que yo pongo la compañía.'),
 
 (11,
  'Pedido de helados',
@@ -133,7 +133,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una tarde de helados',
  'helado',
  NULL,
- 'TODO'),
+ 'Tengo el corazón derretido como un helado al sol, y la culpa la tienes tú. Una tarde de helados juntos, mi reina.'),
 
 (12,
  'Panqueques al punto',
@@ -145,19 +145,19 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un favor',
  'vale',
  NULL,
- 'TODO'),
+ 'Nada se me da mejor que servirte, mi dama. Pide un favor y este caballero lo cumplirá, aunque tenga que cruzar el reino entero.'),
 
 (13,
- 'Tus colores',
- 'colorear',
- '{"ambiente":"pintura","enunciado":"Pinta este osito con tus colores favoritos","dibujo":"osito","nombres":{"N":"Negro","B":"Azul","M":"Marrón","K":"Marrón claro"}}',
+ 'La pizzería de G',
+ 'pizzeria',
+ '{"ambiente":"pizzeria","enunciado":"Arma la pizza de la comanda y sácala del horno en su punto"}',
  NULL,
  1,
  NULL,
  'Vale por una pizza',
  'pizza',
  NULL,
- 'TODO'),
+ 'Hasta el mejor pizzero del reino se rinde ante ti. Esta pizza lleva mi cariño en cada rebanada, y la mejor rebanada siempre será la tuya.'),
 
 (14,
  'Verdadero o falso',
@@ -169,7 +169,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un peluche',
  'osito',
  NULL,
- 'TODO'),
+ 'Verdadero: eres lo mejor que me ha pasado. Falso: que algún día deje de pensarte. Te mereces un peluche que te abrace cuando yo no pueda.'),
 
 (15,
  'Letra por letra',
@@ -181,7 +181,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un ramo',
  'girasoles',
  NULL,
- 'TODO'),
+ 'Letra por letra, día por día, aprendí tu nombre de memoria y mi corazón lo repite sin cansarse. Un ramo para ti, mi flor favorita.'),
 
 (16,
  'Combo de cine',
@@ -193,7 +193,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una salida al cine',
  'pelicula',
  NULL,
- 'TODO'),
+ 'Las mejores historias del reino no están en el cine: están en cada momento a tu lado. Que la próxima función la veamos juntos.'),
 
 (17,
  'Mensaje secreto',
@@ -205,7 +205,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un "sí" a lo que pidas',
  'corazon',
  NULL,
- 'TODO'),
+ 'Descifraste mi mensaje, pero lo que siento por ti no necesita clave: es claro como el día. Pide lo que quieras y este caballero dirá que sí.'),
 
 (18,
  'Antojos de medianoche',
@@ -217,7 +217,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un antojo a medianoche',
  'luna',
  NULL,
- 'TODO'),
+ 'Cuando sale la luna y el castillo duerme, yo sigo despierto pensando en ti. Un antojo de medianoche, y que sea contigo.'),
 
 (19,
  'Rasca y gana',
@@ -229,7 +229,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por ir a comer pollo a la brasa',
  'pollo',
  NULL,
- 'TODO'),
+ 'No necesito rascar ningún boleto para saber que gané: te encontré a ti. El pollo a la brasa va por mi cuenta, mi reina.'),
 
 (20,
  'Arma tu hamburguesa',
@@ -241,7 +241,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una hamburguesa',
  'hamburguesa',
  NULL,
- 'TODO'),
+ 'Armaste una torre sin que se cayera, igual que mi cariño por ti, que solo crece. Una hamburguesa para la mejor guerrera del reino.'),
 
 (21,
  'La ruleta de la suerte',
@@ -253,7 +253,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Lo que salga en la ruleta',
  'ruleta',
  NULL,
- 'TODO'),
+ 'El destino giró su rueda y me trajo hasta ti. Pase lo que pase en la ruleta, contigo siempre salgo ganando.'),
 
 (22,
  'El camino del girasol',
@@ -265,7 +265,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una salida a donde tú elijas',
  'mapa',
  NULL,
- 'TODO'),
+ 'Cruzaste el laberinto sin perderte; yo, aunque me pierda, siempre encuentro el camino hasta ti. Elige a dónde vamos, mi dama.'),
 
 (23,
  'Encuentra las 8 diferencias',
@@ -277,7 +277,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por un día de consentirte',
  'girasol',
  NULL,
- 'TODO'),
+ 'Encontraste las ocho diferencias, pero entre mis sueños y tú no hay ninguna. Un día entero para consentirte, mi reina.'),
 
 (24,
  'Cielo de cinco estrellas',
@@ -289,7 +289,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'Vale por una cena especial',
  'cena',
  NULL,
- 'TODO'),
+ 'Encendiste cinco estrellas y aun así ninguna brilla tanto como tú. Esta cena es para que el cielo nos vea juntos.'),
 
 (25,
  'Para ti',
@@ -301,7 +301,7 @@ INSERT INTO dias (dia, titulo, tipo, config, respuestas, puntaje_min, pistas, pr
  'El regalo principal, entregado en persona',
  'regalo',
  NULL,
- 'TODO')
+ 'Mi dama, llegamos al último día del reino y solo quiero que sepas que este caballero siempre estará de tu lado. Gracias por dejarme entrar en tu historia.')
 ON CONFLICT(dia) DO UPDATE SET
   titulo = excluded.titulo,
   tipo = excluded.tipo,

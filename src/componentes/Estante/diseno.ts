@@ -28,10 +28,17 @@ export type Forma = 'repisa' | 'saliente' | 'vitrina' | 'torre' | 'cajon' | 'col
 /** Tono de la madera del compartimento (siempre colores de la paleta). */
 export type Tono = 'madera' | 'caramelo' | 'fresa' | 'azul' | 'crema' | 'hoja';
 
+/** Cómo se mueve un adorno: mecer (brisa), quieto, saltar (botecito) o balancear (cuelga y se columpia). */
+export type Movimiento = 'mecer' | 'quieto' | 'saltar' | 'balancear';
+
 export type Adorno = {
   sprite: string;
-  /** encima: apoyado sobre el techo del compartimento. dentro: junto a las cajitas. */
-  donde: 'encima' | 'dentro';
+  /** Segundo cuadro: si existe, el adorno parpadea entre los dos (luces del arbolito). */
+  alt?: string;
+  /** Movimiento propio. Por defecto: mecer, o balancear si cuelga. */
+  mueve?: Movimiento;
+  /** encima: apoyado sobre el techo. dentro: sobre el piso, junto a las cajitas. colgando: del techo del hueco. */
+  donde: 'encima' | 'dentro' | 'colgando';
   /** Posición horizontal en %, de 0 (izquierda) a 100 (derecha). */
   x: number;
   /** Si es true, se puede tocar y muestra el mensaje secreto. */
@@ -60,13 +67,13 @@ export type Compartimento = {
   /**
    * Diseño de cada regalo, en el mismo orden que dias. Si falta, se elige uno
    * de REGALOS_POR_DEFECTO según el número de día. Diseños: clasica, alta,
-   * chata, sombrerera, pila, bolsa (ver src/sprites/dibujos/caja.ts).
+   * chata, larga, sombrerera, pila, bolsa (3D, ver src/sprites/dibujos/regalos3d.ts).
    */
   regalos?: string[];
 };
 
 /** Rotación de diseños cuando un compartimento no dice cuáles usar. */
-export const REGALOS_POR_DEFECTO = ['clasica', 'alta', 'sombrerera', 'chata', 'bolsa', 'pila'];
+export const REGALOS_POR_DEFECTO = ['clasica', 'alta', 'sombrerera', 'chata', 'bolsa', 'pila', 'larga'];
 
 export function disenoDelDia(c: Compartimento, n: number): string {
   const i = c.dias.indexOf(n);
@@ -83,7 +90,10 @@ export const COMPARTIMENTOS: Compartimento[] = [
     alto: 1,
     dias: [1, 2],
     tono: 'fresa',
-    adornos: [{ sprite: 'estrella', donde: 'encima', x: 50 }],
+    adornos: [
+      { sprite: 'estrella', donde: 'encima', x: 50 },
+      { sprite: 'campana', donde: 'colgando', x: 50 },
+    ],
   },
   {
     id: 'flores',
@@ -95,12 +105,24 @@ export const COMPARTIMENTOS: Compartimento[] = [
     dias: [3, 4],
     relieve: -1,
     adornos: [
-      { sprite: 'tulipan', donde: 'encima', x: 22 },
-      { sprite: 'rosa', donde: 'encima', x: 42 },
-      { sprite: 'tulipan', donde: 'encima', x: 62 },
+      { sprite: 'tulipan', donde: 'encima', x: 12 },
+      { sprite: 'rosa', donde: 'encima', x: 30 },
+      { sprite: 'tulipan', donde: 'encima', x: 48 },
+      { sprite: 'arbolito', alt: 'arbolito_b', mueve: 'quieto', donde: 'encima', x: 82 },
+      { sprite: 'calcetin', donde: 'colgando', x: 50 },
     ],
   },
-  { id: 'vitrina', forma: 'vitrina', col: 3, fila: 2, ancho: 2, alto: 1, dias: [5, 6], tono: 'azul' },
+  {
+    id: 'vitrina',
+    forma: 'vitrina',
+    col: 3,
+    fila: 2,
+    ancho: 2,
+    alto: 1,
+    dias: [5, 6],
+    tono: 'azul',
+    adornos: [{ sprite: 'campana', donde: 'colgando', x: 50 }],
+  },
   {
     id: 'balcon',
     forma: 'saliente',
@@ -110,15 +132,65 @@ export const COMPARTIMENTOS: Compartimento[] = [
     alto: 1,
     dias: [7, 8],
     tono: 'caramelo',
-    adornos: [{ sprite: 'jugo', donde: 'encima', x: 78, secreto: true }],
+    adornos: [
+      { sprite: 'baston', donde: 'colgando', x: 50 },
+      { sprite: 'muneco', mueve: 'saltar', donde: 'encima', x: 14 },
+      { sprite: 'nieve', mueve: 'quieto', donde: 'encima', x: 40 },
+      { sprite: 'jugo', donde: 'encima', x: 78, secreto: true },
+    ],
   },
   { id: 'torre-izq', forma: 'torre', col: 1, fila: 3, ancho: 1, alto: 2, dias: [9, 10], tono: 'hoja' },
-  { id: 'centro', forma: 'repisa', col: 2, fila: 3, ancho: 3, alto: 1, dias: [11, 12, 13] },
+  {
+    id: 'centro',
+    forma: 'repisa',
+    col: 2,
+    fila: 3,
+    ancho: 3,
+    alto: 1,
+    dias: [11, 12, 13],
+    adornos: [
+      { sprite: 'baston', donde: 'colgando', x: 33 },
+      { sprite: 'campana', donde: 'colgando', x: 67 },
+    ],
+  },
   { id: 'columpio', forma: 'colgante', col: 5, fila: 3, ancho: 1, alto: 1, dias: [14], tono: 'crema' },
   { id: 'torre-der', forma: 'torre', col: 6, fila: 3, ancho: 1, alto: 2, dias: [15, 16], tono: 'fresa', relieve: 1 },
-  { id: 'cajon', forma: 'cajon', col: 2, fila: 4, ancho: 2, alto: 1, dias: [17, 18], tono: 'caramelo' },
-  { id: 'repisa-baja', forma: 'saliente', col: 4, fila: 4, ancho: 2, alto: 1, dias: [19, 20], tono: 'azul' },
-  { id: 'base', forma: 'repisa', col: 1, fila: 5, ancho: 3, alto: 1, dias: [21, 22, 23], tono: 'madera' },
+  {
+    id: 'cajon',
+    forma: 'cajon',
+    col: 2,
+    fila: 4,
+    ancho: 2,
+    alto: 1,
+    dias: [17, 18],
+    tono: 'caramelo',
+    adornos: [{ sprite: 'muneco', mueve: 'saltar', donde: 'dentro', x: 50 }],
+  },
+  {
+    id: 'repisa-baja',
+    forma: 'saliente',
+    col: 4,
+    fila: 4,
+    ancho: 2,
+    alto: 1,
+    dias: [19, 20],
+    tono: 'azul',
+    adornos: [{ sprite: 'calcetin', donde: 'colgando', x: 50 }],
+  },
+  {
+    id: 'base',
+    forma: 'repisa',
+    col: 1,
+    fila: 5,
+    ancho: 3,
+    alto: 1,
+    dias: [21, 22, 23],
+    tono: 'madera',
+    adornos: [
+      { sprite: 'campana', donde: 'colgando', x: 33 },
+      { sprite: 'baston', donde: 'colgando', x: 67 },
+    ],
+  },
   {
     id: 'escenario',
     forma: 'pedestal',
@@ -137,12 +209,14 @@ export const COMPARTIMENTOS: Compartimento[] = [
  * arriba a la izquierda y [COLUMNAS + 1, filas + 1] la de abajo a la derecha.
  * Se admiten medios (1.5). caida = cuánto se cuelga en el medio (en % del alto).
  * Deja la lista vacía para quitarlas.
+ * Cada foco es un día (de izquierda a derecha, 1 al 25): se prende cuando ese día se desbloquea,
+ * así que la suma de focos debe ser 25.
  */
 export type Guirnalda = { desde: [number, number]; hasta: [number, number]; caida: number; focos: number };
 
 export const GUIRNALDAS: Guirnalda[] = [
-  { desde: [1, 2], hasta: [3, 1.35], caida: 7, focos: 6 },
-  { desde: [5, 1.35], hasta: [7, 2], caida: 7, focos: 6 },
+  { desde: [1, 2], hasta: [3, 1.35], caida: 7, focos: 12 },
+  { desde: [5, 1.35], hasta: [7, 2], caida: 7, focos: 13 },
 ];
 
 /** Profundidad de cada hueco en "pasos" (8 px por paso en celular, 12 px en pantallas anchas). */

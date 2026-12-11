@@ -42,6 +42,9 @@ import {
 import { gallina, polluelo, polluelo_paso, polluelo_salto } from './granja';
 import { boleto, claqueta, palomitas, refresco } from './cine';
 import { casitaJardin, perroLunar } from './escenas';
+import { arbolito, arbolitoB, baston, calcetin, campana, muneco, nieve } from './navidad';
+import { CUADROS_CABALLERO } from './caballero';
+import { iconoIngrediente } from '../../juegos/Pizzeria/pizza';
 
 /** Sprites por nombre: así premio_sprite y las configs los piden como texto. */
 export const SPRITES: Record<string, Dibujo> = {
@@ -122,8 +125,23 @@ export const SPRITES: Record<string, Dibujo> = {
   polluelo_paso,
   polluelo_salto,
   gallina,
+  // pizzería (día 13)
+  ing_pepperoni: iconoIngrediente('pepperoni'),
+  ing_hongo: iconoIngrediente('hongo'),
+  ing_albahaca: iconoIngrediente('albahaca'),
+  // caballero G (todas sus poses)
+  ...CUADROS_CABALLERO,
+  caballero: CUADROS_CABALLERO.caballero_a,
   perro_lunar: perroLunar,
   casita_jardin: casitaJardin,
+  // adornos navideños del estante
+  arbolito,
+  arbolito_b: arbolitoB,
+  muneco,
+  calcetin,
+  baston,
+  campana,
+  nieve,
 };
 
 export function spritePorNombre(nombre: string): Dibujo {

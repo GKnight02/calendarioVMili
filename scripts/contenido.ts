@@ -46,6 +46,7 @@ export const CAMPOS: Record<string, Campos> = {
   cielo: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
   combo: { obligatorios: ['enunciado'], opcionales: ['movimientos', 'pedidos'], habilidad: true },
   heladero: { obligatorios: ['enunciado'], opcionales: ['rondas'], habilidad: true },
+  pizzeria: { obligatorios: ['enunciado'], opcionales: ['pedido'], habilidad: true },
   colorear: { obligatorios: ['enunciado', 'dibujo'], opcionales: ['nombres'], habilidad: true },
   atrapadulces: { obligatorios: ['enunciado', 'duracion_seg'], opcionales: ['dulces', 'velocidad', 'aviso'], habilidad: true },
   ahorcado: { obligatorios: ['enunciado'], opcionales: ['max_errores', 'pistas_palabras'], habilidad: false },
