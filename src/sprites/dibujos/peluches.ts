@@ -22,22 +22,23 @@ export const conejo = [
   '...NNN....NNN...',
 ];
 
+/** Gatito gris azulado (no se confunde con el patito amarillo). */
 export const gato = [
   '................',
   '..NN........NN..',
-  '..NYNN....NNYN..',
-  '..NYYNNNNNNYYN..',
-  '..NYYYYYYYYYYN..',
-  '.NYYYYYYYYYYYYN.',
-  '.NYYNYYYYYYNYYN.',
-  '.NYYYYYRRYYYYYN.',
-  '.NYOYYYNNYYYOYN.',
-  '..NYYYYYYYYYYN..',
-  '...NNYYYYYYNN...',
-  '..NYYYOOOOYYYN..',
-  '.NYYNYYYYYYNYYN.',
-  '.NYYNYOYYOYNYYN.',
-  '..NNNYYYYYYNNN..',
+  '..NCNN....NNCN..',
+  '..NCCNNNNNNCCN..',
+  '..NCCCCCCCCCCN..',
+  '.NCCCCCCCCCCCCN.',
+  '.NCCNCCCCCCNCCN.',
+  '.NCCCCCRRCCCCCN.',
+  '.NCBCCCNNCCCBCN.',
+  '..NCCCCCCCCCCN..',
+  '...NNCCCCCCNN...',
+  '..NCCCBBBBCCCN..',
+  '.NCCNCCCCCCNCCN.',
+  '.NCCNCBCCBCNCCN.',
+  '..NNNCCCCCCNNN..',
   '...NNN....NNN...',
 ];
 

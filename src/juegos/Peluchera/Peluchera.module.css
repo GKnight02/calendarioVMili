@@ -15,6 +15,10 @@
   transform: rotate(-0.5deg);
 }
 
+.chip {
+  flex: 0 0 calc(25% - var(--e3));
+}
+
 .chip,
 .extra {
   display: grid;
@@ -47,8 +51,13 @@
 }
 
 .extra {
-  padding-left: var(--e3);
-  border-left: 3px dotted var(--girasol-oscuro);
+  flex: 1 0 100%;
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--e2);
+  padding-top: var(--e2);
+  border-top: 3px dotted var(--girasol-oscuro);
   color: var(--girasol-oscuro);
 }
 

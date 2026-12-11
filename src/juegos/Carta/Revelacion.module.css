@@ -1,0 +1,361 @@
+/* La revelación: un telón que se abre sobre una tarima, el caballero G sin yelmo y su nombre en una placa */
+.telon {
+  display: grid;
+  justify-items: center;
+  gap: var(--e4);
+  margin: 0 auto;
+  width: 100%;
+  max-width: 460px;
+}
+
+.tarima {
+  --z: 6;
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 46vh, 340px);
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 0 calc(100% - 44px), var(--madera) calc(100% - 44px)),
+    radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--girasol) 22%, transparent) 0 40%, transparent 40%),
+    linear-gradient(var(--azul-noche) 0 55%, var(--violeta) 55%);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    0 0 0 calc(var(--p) * 2) var(--girasol-oscuro);
+}
+
+/* Rayos de luz que giran detrás del caballero (cortes duros) */
+.rayos {
+  position: absolute;
+  left: 50%;
+  bottom: -90px;
+  width: 640px;
+  height: 640px;
+  margin-left: -320px;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--girasol) 20%, transparent) 0 9deg, transparent 9deg 24deg);
+  animation: gira 24s linear infinite;
+  visibility: hidden;
+}
+
+.rayos[data-on='si'] {
+  visibility: visible;
+}
+
+/* Piso de tablas */
+.tablas {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 44px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, color-mix(in srgb, var(--noche) 55%, transparent) 46px 48px),
+    linear-gradient(var(--caramelo) 0 6px, var(--madera) 6px);
+  box-shadow: 0 -3px 0 0 var(--noche);
+}
+
+.escenario {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 36px;
+}
+
+.cuerpo,
+.aparece {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.sinYelmo {
+  --escala: 6;
+  filter: drop-shadow(3px 3px 0 color-mix(in srgb, var(--noche) 55%, transparent));
+}
+
+.aparece .sinYelmo {
+  animation: salta 760ms var(--rebote) both;
+}
+
+/* Cada golpe de tambor hace temblar al caballero */
+.redoble {
+  animation: redoble 420ms var(--rebote);
+}
+
+/* Telón: dos hojas que se corren hacia los lados */
+.cortina {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 51%;
+  background:
+    repeating-linear-gradient(90deg, var(--fresa) 0 14px, color-mix(in srgb, var(--fresa) 70%, var(--noche)) 14px 18px),
+    var(--fresa);
+  box-shadow:
+    inset 0 -10px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche);
+  transition: transform 1100ms var(--suave);
+}
+
+.cortinaIzq {
+  left: 0;
+}
+
+.cortinaDer {
+  right: 0;
+}
+
+.cortinaIzq[data-abierta='si'] {
+  transform: translateX(-92%);
+}
+
+.cortinaDer[data-abierta='si'] {
+  transform: translateX(92%);
+}
+
+/* Antorchas con llama que baila */
+.antorcha {
+  position: absolute;
+  bottom: 44px;
+  z-index: 2;
+  width: 8px;
+  height: 56px;
+  background: var(--madera);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.antorcha::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: -20px;
+  width: 20px;
+  height: 20px;
+  background:
+    linear-gradient(var(--hueso) 0 0) 7px 8px / 6px 8px no-repeat,
+    var(--girasol);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 0 20px var(--luz-girasol);
+  animation: llama 700ms steps(2) infinite;
+}
+
+.izqA {
+  left: 7%;
+}
+
+.derA {
+  right: 7%;
+}
+
+/* Humo y destello cuando se quita el yelmo */
+.destello {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--hueso);
+  animation: destello 180ms steps(1) forwards;
+  pointer-events: none;
+}
+
+.humo {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  z-index: 4;
+  width: 0;
+  height: 0;
+}
+
+.humo i {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: var(--t);
+  height: var(--t);
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px var(--azul-claro);
+  animation: humo 1000ms var(--suave) forwards;
+}
+
+.habla {
+  width: 100%;
+}
+
+/* Placa de madera con el nombre */
+.placa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: min(100%, 360px);
+  padding: var(--e4) var(--e8);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 56px, color-mix(in srgb, var(--noche) 30%, transparent) 56px 58px),
+    var(--madera);
+  box-shadow:
+    inset 0 4px 0 0 var(--caramelo),
+    inset 0 -6px 0 0 color-mix(in srgb, var(--madera) 60%, var(--noche)),
+    0 0 0 3px var(--noche),
+    var(--p) calc(var(--p) * 2) 0 0 color-mix(in srgb, var(--noche) 50%, transparent);
+}
+
+.placa[data-visible='no'] {
+  visibility: hidden;
+}
+
+.clavo {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.clavoDer {
+  left: auto;
+  right: 8px;
+}
+
+.nombre {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  line-height: 1.1;
+  color: var(--girasol);
+  text-shadow:
+    0 3px 0 var(--girasol-oscuro),
+    0 6px 0 var(--noche),
+    0 0 18px var(--luz-girasol);
+}
+
+.letra {
+  display: inline-block;
+  min-width: 0.3em;
+  animation: letra 420ms var(--rebote) both;
+}
+
+.oculta {
+  display: inline-block;
+  min-width: 0.3em;
+  visibility: hidden;
+}
+
+.apodo {
+  margin: 0;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--hueso);
+  text-shadow: 0 3px 0 var(--noche);
+  animation: aparecer 600ms var(--suave) both;
+}
+
+/* La revelación ya hecha: retrato y placa, sin teatro */
+.identidad {
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+}
+
+.retrato {
+  display: grid;
+  place-items: center;
+  padding: var(--e3) var(--e8) var(--e1);
+  background:
+    repeating-conic-gradient(from 0deg at 50% 70%, color-mix(in srgb, var(--girasol) 16%, transparent) 0 9deg, transparent 9deg 24deg),
+    var(--azul-noche);
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes redoble {
+  0% {
+    transform: scale(1.12, 0.88);
+    transform-origin: 50% 100%;
+  }
+  40% {
+    transform: translateX(-5px) scale(0.96, 1.05);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes salta {
+  0% {
+    transform: translateY(0) scale(1.2, 0.8);
+    transform-origin: 50% 100%;
+  }
+  45% {
+    transform: translateY(-34px) scale(0.92, 1.1);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes llama {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-3px) scaleX(0.9);
+  }
+}
+
+@keyframes destello {
+  0% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes humo {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+  }
+  60% {
+    transform: translate(calc(cos(var(--a)) * var(--d)), calc(sin(var(--a)) * var(--d) - 24px)) scale(2.4);
+  }
+  100% {
+    transform: translate(calc(cos(var(--a)) * var(--d) * 1.3), calc(sin(var(--a)) * var(--d) * 1.3 - 54px)) scale(0);
+  }
+}
+
+@keyframes letra {
+  0% {
+    transform: translateY(-28px) scale(1.6);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rayos,
+  .antorcha::before,
+  .redoble,
+  .aparece .sinYelmo,
+  .letra,
+  .apodo {
+    animation: none;
+  }
+  .cortina {
+    transition: none;
+  }
+}

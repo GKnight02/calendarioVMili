@@ -57,7 +57,7 @@ export const CAMPOS: Record<string, Campos> = {
   ruleta: { obligatorios: ['enunciado', 'segmentos'], opcionales: [], habilidad: true },
   laberinto: { obligatorios: ['enunciado'], opcionales: ['tamano', 'ancho', 'alto', 'semilla', 'niebla', 'meta'], habilidad: true },
   diferencias: { obligatorios: ['enunciado'], opcionales: ['imagen_a', 'imagen_b', 'zonas', 'sprite', 'cambios'], habilidad: true },
-  carta: { obligatorios: ['enunciado', 'lineas'], opcionales: ['firma'], habilidad: true },
+  carta: { obligatorios: ['enunciado', 'lineas'], opcionales: ['firma', 'vinetas', 'revelacion'], habilidad: true },
 };
 
 const CAMPOS_PREGUNTA = ['enunciado', 'opciones', 'placeholder', 'audio', 'inicio_seg', 'duracion_seg'];

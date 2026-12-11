@@ -18,6 +18,8 @@ type Pose = {
   /** Vaivén del borde de la capa: -1, 0 o 1. */
   capa: -1 | 0 | 1;
   mejillas?: boolean;
+  /** Sin yelmo: se ve su pelo (la revelación del final de la carta). */
+  sinYelmo?: boolean;
 };
 
 const ANCHO = 32;
@@ -148,6 +150,41 @@ function armar(p: Pose): string[] {
 
   /* --- Cabeza: yelmo con visera abierta --- */
   const hy0 = 5 + b + cab;
+  if (p.sinYelmo) {
+  // Cabeza sin yelmo: pelo castaño, cara y cuello.
+  const pelo = (x0: number, x1: number, r: number, c = 'M') => rect(x0, hy0 + r, x1 - x0 + 1, 1, c);
+  rect(11, hy0, 9, 1, 'N');
+  pelo(10, 20, 1);
+  rect(9, hy0 + 1, 1, 1, 'N');
+  rect(21, hy0 + 1, 1, 1, 'N');
+  rect(8, hy0 + 2, 1, 9, 'N');
+  rect(22, hy0 + 2, 1, 9, 'N');
+  pelo(9, 21, 2);
+  pelo(9, 21, 3);
+  px(12, hy0 + 2, 'K');
+  px(13, hy0 + 2, 'K');
+  px(14, hy0 + 1, 'K');
+  // frente con flequillo ladeado
+  pelo(9, 13, 4);
+  rect(14, hy0 + 4, 7, 1, 'E');
+  pelo(18, 21, 4);
+  // cara y patillas
+  for (let r = 5; r <= 9; r++) {
+    px(9, hy0 + r, 'M');
+    rect(10, hy0 + r, 11, 1, 'E');
+    px(21, hy0 + r, 'M');
+  }
+  rect(10, hy0 + 10, 11, 1, 'E');
+  rect(9, hy0 + 10, 1, 1, 'N');
+  rect(21, hy0 + 10, 1, 1, 'N');
+  rect(10, hy0 + 11, 11, 1, 'N');
+  px(8, hy0 + 11, '.');
+  px(22, hy0 + 11, '.');
+  // cuello
+  rect(13, hy0 + 11, 5, 1, 'E');
+  rect(12, hy0 + 11, 1, 1, 'N');
+  rect(18, hy0 + 11, 1, 1, 'N');
+  } else {
   const filas = [[11, 19], [10, 20], ...Array.from({ length: 10 }, () => [9, 21])];
   filas.forEach(([a, z], r) => {
     rect(a - 1, hy0 + r, z - a + 3, 1, 'N');
@@ -172,6 +209,7 @@ function armar(p: Pose): string[] {
   px(15, hy0, 'Y');
   rect(12, hy0 + 10, 7, 1, 'B');
   rect(11, hy0 + 11, 9, 1, 'B');
+  }
   // ojos
   const ey = hy0 + 5;
   const ojos: [number, number][] = [[12, 17]];
@@ -210,6 +248,7 @@ function armar(p: Pose): string[] {
     px(15, my, 'R');
   }
 
+  if (!p.sinYelmo) {
   /* --- Pluma del yelmo --- */
   const py = hy0 - 1;
   const d = p.pluma;
@@ -228,6 +267,8 @@ function armar(p: Pose): string[] {
     }
   for (const [x, y] of plumas) px(x, py + y, 'R');
   px(15, py - 1, 'W');
+
+  }
 
   return g.map((f) => f.join(''));
 }
@@ -255,6 +296,9 @@ export const CUADROS_CABALLERO: Record<string, string[]> = {
   caballero_espada: armar({ ...BASE, ojos: 'abiertos', boca: 'grande', brazo: 'espada', pluma: -1, capa: 1 }),
   caballero_rosa: armar({ ...BASE, respira: 1, brazo: 'rosa', ojos: 'feliz', pluma: 1 }),
   caballero_rosa2: armar({ ...BASE, brazo: 'rosa', ojos: 'abiertos', pluma: 0, capa: -1 }),
+  caballero_sin_yelmo: armar({ ...BASE, ojos: 'feliz', boca: 'grande', brazo: 'saluda', sinYelmo: true }),
+  caballero_sin_yelmo2: armar({ ...BASE, ojos: 'feliz', boca: 'grande', brazo: 'saluda2', sinYelmo: true }),
+  caballero_sin_yelmo_a: armar({ ...BASE, sinYelmo: true }),
   caballero_reverencia: armar({ ...BASE, respira: 1, agacha: 2, ojos: 'cerrados', brazo: 'pecho', pluma: 1, capa: 1 }),
 };
 

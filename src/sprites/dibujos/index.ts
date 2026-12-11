@@ -39,6 +39,7 @@ import {
   taza,
   osito,
 } from './premios';
+import { llave } from './carta';
 import { conejo, gato, pato, ositoDorado } from './peluches';
 import { gallina, polluelo, polluelo_paso, polluelo_salto } from './granja';
 import { boleto, claqueta, palomitas, refresco } from './cine';
@@ -93,6 +94,8 @@ export const SPRITES: Record<string, Dibujo> = {
   helado,
   taza,
   osito,
+  // carta (día 25)
+  llave,
   // peluchera (día 14)
   conejo,
   gato,

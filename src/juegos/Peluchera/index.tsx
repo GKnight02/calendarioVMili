@@ -17,6 +17,7 @@ import {
   enVista,
   entrega,
   envolver,
+  faltanDe,
   nuevoTipo,
   pedidoDe,
   reglas,
@@ -27,7 +28,7 @@ import {
 } from './peluchera';
 import estilos from './Peluchera.module.css';
 
-/** pedido (3 o 4 peluches) e intentos son opcionales: por defecto salen de la dificultad (ver peluchera.ts). */
+/** pedido (de 3 a 12 peluches, 8 por defecto) e intentos son opcionales: por defecto salen de la dificultad (ver peluchera.ts). */
 type Config = { enunciado: string; pedido?: number; intentos?: number };
 
 type Partida = 'espera' | 'jugando' | 'perdido' | 'fin';
@@ -156,7 +157,7 @@ export default function Peluchera({ config, enviarPuntaje, dia }: PropsJuego<Con
     const alto = () => 16 * g.z;
     /** Cuánto baja la garra hasta quedar a la altura de los peluches. */
     const recorrido = () => g.H - SUELO - alto() - RIEL - CABEZA + 6;
-    const faltan = () => pedido.filter((t) => !s.entregados.includes(t));
+    const faltan = () => faltanDe(pedido, s.entregados);
 
     const ir = (f: Fase) => {
       s.fase = f;
@@ -214,7 +215,7 @@ export default function Peluchera({ config, enviarPuntaje, dia }: PropsJuego<Con
       } else {
         tocar('error');
         setSacudir((n) => n + 1);
-        decir(s.entregados.includes(q.tipo) ? 'Ese ya lo tenías' : 'Ese no era');
+        decir((pedido as string[]).includes(q.tipo) ? 'Ese ya lo tenías' : 'Ese no era');
       }
       s.x0 = s.x;
       if (s.entregados.length >= pedido.length) listo();
@@ -458,7 +459,10 @@ export default function Peluchera({ config, enviarPuntaje, dia }: PropsJuego<Con
     s.obj = entre(((e.clientX - caja.left) / caja.width) * 100, GARRA_MIN, GARRA_MAX);
   };
 
-  const sinPedir = pedido.filter((t) => !entregados.includes(t));
+  const sinPedir = [...new Set(faltanDe(pedido, entregados))];
+  /** Cuántos de cada tipo ya se sacaron: tacha los primeros del pedido de ese tipo. */
+  const cuenta: Record<string, number> = {};
+  entregados.forEach((t) => (cuenta[t] = (cuenta[t] ?? 0) + 1));
   const guia =
     partida === 'fin'
       ? '¡Pedido completo!'
@@ -486,15 +490,19 @@ export default function Peluchera({ config, enviarPuntaje, dia }: PropsJuego<Con
       }
     >
       <div className={estilos.pedido} aria-label="Pedido" role="list">
-        {pedido.map((t) => (
-          <span key={t} role="listitem" className={`${estilos.chip} ${entregados.includes(t) ? estilos.listo : ''}`} title={NOMBRES[t]}>
-            <Sprite dibujo={t} className={estilos.chipSprite} />
-            <b>{NOMBRES[t]}</b>
-          </span>
-        ))}
+        {pedido.map((t, i) => {
+          const orden = pedido.slice(0, i).filter((o) => o === t).length;
+          const listo = orden < (cuenta[t] ?? 0);
+          return (
+            <span key={i} role="listitem" className={`${estilos.chip} ${listo ? estilos.listo : ''}`} title={NOMBRES[t]}>
+              <Sprite dibujo={t} className={estilos.chipSprite} />
+              <b>{NOMBRES[t]}</b>
+            </span>
+          );
+        })}
         <span className={estilos.extra} title="Si lo sacas, regala intentos" role="listitem">
           <Sprite dibujo={DORADO} className={estilos.chipSprite} />
-          <b>+{r.extra}</b>
+          <b>Osito dorado: +{r.extra} intentos</b>
         </span>
       </div>
 

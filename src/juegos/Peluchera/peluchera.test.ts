@@ -6,10 +6,10 @@ import {
   MAX,
   MIN,
   RANURAS,
-  TIPOS,
   agarre,
   baseDe,
   entrega,
+  faltanDe,
   envolver,
   nuevoTipo,
   pedidoDe,
@@ -42,12 +42,25 @@ describe('La peluchera', () => {
     for (const r of [f, m, d]) expect(r.flojo).toBeLessThanOrEqual(ANCHO / 2);
   });
 
-  it('el pedido y los intentos se pueden ajustar, pero siempre alcanza para ganar', () => {
-    expect(reglas('medio').pedido).toBe(4);
+  it('el pedido son 8 peluches (dos de cada tipo) y los intentos alcanzan para ganar', () => {
+    const r = reglas('medio');
+    expect(r.pedido).toBe(8);
+    expect(pedidoDe(r)).toEqual(['osito', 'conejo', 'gato', 'pato', 'osito', 'conejo', 'gato', 'pato']);
+    expect(r.intentos).toBeGreaterThanOrEqual(r.pedido + 2);
     expect(reglas('medio', { pedido: 3 }).pedido).toBe(3);
-    expect(reglas('medio', { pedido: 99 }).pedido).toBe(TIPOS.length);
-    expect(reglas('medio', { pedido: 4, intentos: 1 }).intentos).toBe(6);
+    expect(reglas('medio', { pedido: 99 }).pedido).toBe(12);
+    expect(reglas('medio', { pedido: 8, intentos: 1 }).intentos).toBe(10);
     expect(pedidoDe(reglas('medio', { pedido: 3 }))).toEqual(['osito', 'conejo', 'gato']);
+  });
+
+  it('cada peluche entregado tacha uno de su tipo', () => {
+    const pedido = pedidoDe(reglas('medio'));
+    expect(faltanDe(pedido, [])).toHaveLength(8);
+    expect(faltanDe(pedido, ['osito'])).toEqual(['conejo', 'gato', 'pato', 'osito', 'conejo', 'gato', 'pato']);
+    expect(faltanDe(pedido, ['osito', 'osito'])).not.toContain('osito');
+    // Uno de más no tacha nada.
+    expect(faltanDe(pedido, ['osito', 'osito', 'osito'])).toHaveLength(6);
+    expect(faltanDe(pedido, pedido)).toEqual([]);
   });
 
   it('la cinta da la vuelta: lo que sale por un lado entra por el otro, siempre dentro de su largo', () => {
@@ -112,7 +125,7 @@ describe('La peluchera', () => {
   });
 
   it('al empezar están todos los peluches del pedido, sin repetir ranuras', () => {
-    for (const pedido of [3, 4]) {
+    for (const pedido of [3, 4, 8]) {
       const r = reglas('medio', { pedido });
       for (let s = 1; s <= 30; s++) {
         const tipos = tiposIniciales(r, semilla(s));

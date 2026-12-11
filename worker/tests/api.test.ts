@@ -163,14 +163,14 @@ describe('respuestas', () => {
     expect(bien.correcto).toBe(true);
   });
 
-  it('la peluchera pide los cuatro peluches del pedido', async () => {
+  it('la peluchera pide los ocho peluches del pedido', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-14' });
     const cookie = await entrar();
     const dia = await (await pedir('/api/dias/14', cookie)).json<any>();
     expect(dia.tipo).toBe('peluchera');
-    const pocos = await (await pedir('/api/dias/14/puntaje', cookie, { puntaje: 3 })).json<any>();
+    const pocos = await (await pedir('/api/dias/14/puntaje', cookie, { puntaje: 7 })).json<any>();
     expect(pocos.correcto).toBe(false);
-    const bien = await (await pedir('/api/dias/14/puntaje', cookie, { puntaje: 4 })).json<any>();
+    const bien = await (await pedir('/api/dias/14/puntaje', cookie, { puntaje: 8 })).json<any>();
     expect(bien.correcto).toBe(true);
     expect(bien.vale.premio).toBe('Vale por un peluche');
   });
@@ -307,7 +307,7 @@ describe('admin', () => {
     const cookie = await entrarAdmin();
     const dia = await (await pedir('/api/admin/dias/14', cookie)).json<any>();
     expect(dia.tipo).toBe('peluchera');
-    const r = await (await pedir('/api/admin/dias/14/puntaje', cookie, { puntaje: 4 })).json<any>();
+    const r = await (await pedir('/api/admin/dias/14/puntaje', cookie, { puntaje: 8 })).json<any>();
     expect(r.correcto).toBe(true);
     const ruleta = await (await pedir('/api/admin/dias/21/puntaje', cookie, { puntaje: 1 })).json<any>();
     expect(typeof ruleta.indice).toBe('number');

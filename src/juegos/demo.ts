@@ -271,7 +271,7 @@ export const DIAS_DEMO: DiaDemo[] = [
     tipo: 'peluchera',
     titulo: 'La peluchera',
     config: { ambiente: 'peluchera', enunciado: 'Saca los peluches del pedido' },
-    puntaje_min: 4,
+    puntaje_min: 8,
     pistas: [],
     premio: 'Vale de prueba',
     premio_sprite: 'osito',

@@ -16,7 +16,7 @@ Días en espera: no se pueden ganar hasta completarlos.
 Textos personales:
 
 - [ ] Los 25 `mensaje` (la nota de cada vale, de 1 a 3 frases)
-- [ ] **Día 25**: la carta (8 a 15 líneas), la foto de la firma en `public/media/` y, opcional, un audio leyéndola
+- [ ] **Día 25** (opcional): revisar las 2 frases del telón (`revelacion.lineas`) y, si quieres, un audio tuyo leyendo la carta
 
 Revisar lo que se puso de ejemplo:
 

@@ -599,7 +599,7 @@ async function combo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resu
 
 async function peluchera(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
   const E = `document.querySelector('[data-peluchera]')`;
-  const pedido = config.pedido ?? 4;
+  const pedido = config.pedido ?? 8;
   /** Todo el tramo de un intento corre dentro de la página, cuadro a cuadro: apunta, baja y espera a que termine. */
   const intento = (compensar: number, apretar: boolean) =>
     p.js<string>(`new Promise((ok, no) => {
@@ -641,7 +641,7 @@ async function peluchera(p: Pagina, _d: DiaContenido, config: Config): Promise<R
   // 2 · otro apenas rozado que se deja caer: vuelve a la cinta y la garra queda libre.
   await intento(4.5, false);
   // 3 · el resto, bien centrado, hasta completar el pedido.
-  const limite = Date.now() + 150000;
+  const limite = Date.now() + 330000;
   while (Date.now() < limite) {
     const partida = await p.js<string>(`${E}.dataset.partida`);
     if (partida === 'fin') break;
@@ -857,11 +857,34 @@ async function diferencias(p: Pagina, d: DiaContenido, config: Config): Promise<
 
 async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
   await p.clic(`document.querySelector('button[aria-label="Abrir la carta"]')`);
+  const BOTON = (t: string) => `[...document.querySelectorAll('button')].find((b) => b.textContent === '${t}')`;
   for (let i = 0; i < config.lineas.length; i++) {
-    await p.esperar(`!!document.querySelector('[role=group]')`, 4000, `línea ${i + 1}`);
+    await p.esperar(`!!document.querySelector('[role=group]')`, 6000, `página ${i + 1}`);
+    expect(N(await p.texto())).toContain(N(`Pagina ${i + 1} de ${config.lineas.length}`));
     await p.clic(`document.querySelector('[role=group]')`);
-    await p.clicTexto(i === config.lineas.length - 1 ? 'Terminar' : 'Seguir');
+    const ultima = i === config.lineas.length - 1;
+    const siguiente = ultima ? '¿Quién es G?' : 'Seguir';
+    await p.esperar(`${BOTON(siguiente)} && !${BOTON(siguiente)}.disabled`, 4000, 'terminar de escribir la página');
+    // En la segunda página se prueba "Atrás": vuelve a la primera ya escrita, sin volver a teclearla.
+    if (i === 1) {
+      await p.clicTexto('Atrás');
+      await p.esperar(`document.body.innerText.includes('Querida Milagros') && !document.querySelector('[role=group]')`, 3000, 'volver a la primera página');
+      await p.clicTexto('Seguir');
+      await p.esperar(`document.body.innerText.includes('Cuando nos conocimos') || document.body.innerText.includes('Para ser honesto')`, 3000, 'volver a la segunda página');
+    }
+    if (i === 2) await p.captura(join(CAPTURAS, 'carta', '25-pagina-3.png'));
+    if (ultima) await p.captura(join(CAPTURAS, 'carta', '25-pagina-8-firma.png'));
+    await p.clicTexto(siguiente);
   }
+  // La revelación: telón, tambores, humo y el nombre sobre la placa.
+  for (const fase of ['abre', 'tambor', 'puf', 'nombre']) {
+    await p.esperar(`document.querySelector('[data-revelacion]')?.dataset.revelacion === '${fase}'`, 30000, `la fase ${fase}`);
+    await p.pausa(fase === 'puf' ? 250 : 500);
+    await p.captura(join(CAPTURAS, 'carta', `25-revela-${fase}.png`));
+  }
+  await p.esperar(`document.querySelector('[data-revelacion]')?.dataset.revelacion === 'listo'`, 40000, 'la revelación del caballero G');
+  const nombre = config.revelacion?.nombre ?? 'Gerardo A. V.';
+  expect(await p.js(`document.querySelector('[aria-label="${nombre}"]') !== null`), 'la placa con el nombre').toBe(true);
   await p.clicTexto('Abrir mi regalo');
   await p.clicTexto('Recibir');
   return 'ganado';
@@ -947,7 +970,14 @@ for (const pantalla of PANTALLAS) {
           expect(N(await p.texto())).toContain(N(`Día ${d.dia} · ${nivel}`));
           await p.captura(join(carpeta, `${nombre}-0-titulo.png`));
           await p.clicTexto('Jugar');
-        } else await p.esperar(`!!document.querySelector('button[aria-label="Abrir la carta"]')`, 10000, 'el sobre');
+        } else {
+          try {
+            await p.esperar(`!!document.querySelector('button[aria-label="Abrir la carta"]')`, 10000, 'el sobre');
+          } catch (e) {
+            await p.captura(join(carpeta, `${nombre}-x-error.png`));
+            throw new Error(`${(e as Error).message}. Errores de la página: ${JSON.stringify(p.errores)}`);
+          }
+        }
         await p.pausa(400);
         await p.captura(join(carpeta, `${nombre}-1-juego.png`));
 
@@ -983,7 +1013,7 @@ for (const pantalla of PANTALLAS) {
           await p.esperar(botonCon('button', '/^Jugar$/'), 5000, 'volver a la pantalla de título');
         }
         expect(p.errores, 'errores en la página').toEqual([]);
-      }, 120000);
+      }, d.tipo === 'peluchera' ? 360000 : 120000);
     }
   });
 }

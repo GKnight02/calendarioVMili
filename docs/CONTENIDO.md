@@ -116,7 +116,7 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | ramo | ramos entregados | al entregar el último ramo |
 | polluelo | 1 | al llegar con mamá gallina |
 | combo | 1 | al cumplir el pedido dentro de los movimientos |
-| peluchera | peluches del pedido entregados (4) | al entregar el último peluche del pedido; si se acaban los intentos, "Otra vez" |
+| peluchera | peluches del pedido entregados (8) | al entregar el último peluche del pedido; si se acaban los intentos, "Otra vez" |
 | cielo | 5 (una por estrella) | al encender la quinta estrella; cada parte fallida solo se repite |
 | rascagana, ruleta, carta | 1 | al terminar de rascar, girar o leer |
 
@@ -139,7 +139,7 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 11 | heladero | Pedido de helados (8 rondas) | Vale por una tarde de helados |
 | 12 | panqueques | Panqueques al punto (8 panqueques) | Vale por un favor |
 | 13 | pizzeria | La pizzería de G (4 pasos) | Vale por una pizza |
-| 14 | peluchera | La peluchera (4 peluches) | Vale por un peluche |
+| 14 | peluchera | La peluchera (8 peluches) | Vale por un peluche |
 | 15 | ahorcado | Letra por letra (4 palabras) | Vale por un ramo |
 | 16 | combo | Combo de cine (20 movimientos) | Vale por una salida al cine |
 | 17 | cesar | Mensaje secreto | Vale por un "sí" a lo que pidas |
@@ -533,12 +533,13 @@ Es de habilidad: `puntaje_min` es 1 (el navegador envía 1 al sacar la pizza en 
 
 ### Día 14 · peluchera (juego nuevo)
 
-Una máquina de garra: una cinta lleva siete peluches hacia la salida, acelerando y frenando. Se mueve
-la garra (flechas, arrastrando el dedo o con el teclado), se baja y se lleva hasta la salida el peluche del
-pedido (osito, conejito, gatito y patito). Si cae casi al centro lo agarra firme; si apenas lo roza se
-resbala a mitad de camino y hay que apretar a tiempo. Con cada entrega la cinta acelera, y el osito dorado
-regala 2 intentos. Hay 9 intentos (dificultad media) y todo sale de la dificultad. Es de habilidad:
-`puntaje_min` es 4, uno por peluche del pedido. `pedido` (3 o 4) e `intentos` se pueden ajustar en `config`.
+Una máquina de garra: una cinta lleva siete peluches hacia la salida, acelerando y frenando. Se mueve la garra
+(flechas, arrastrando el dedo o con el teclado), se baja y se lleva hasta la salida un peluche del pedido. El pedido
+son **8 peluches**, dos de cada tipo: osito, conejito, gatito (gris azulado) y patito (amarillo); cada uno tacha su
+casilla. Si cae casi al centro lo agarra firme; si apenas lo roza se resbala a mitad de camino y hay que apretar a
+tiempo. Con cada entrega la cinta acelera, y el osito dorado regala 2 intentos. Hay 15 intentos (dificultad media)
+y todo sale de la dificultad; una partida dura entre 2 y 3 minutos. Es de habilidad: `puntaje_min` es 8, uno por
+peluche del pedido. `pedido` (3 a 12) e `intentos` se pueden ajustar en `config`.
 
 ```json
 {
@@ -551,7 +552,7 @@ regala 2 intentos. Hay 9 intentos (dificultad media) y todo sale de la dificulta
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 4,
+  "puntaje_min": 8,
   "premio": "Vale por un peluche",
   "premio_sprite": "osito",
   "media_premio": null,
@@ -852,8 +853,12 @@ numeradas contra reloj), 4) linterna (hallar 5 estrellas escondidas en la oscuri
 
 ### Día 25 · carta
 
-La carta se revela línea por línea. Escríbela en frases cortas, de 8 a 15 líneas. La firma puede ser
-una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_premio`.
+La carta se lee **una página por línea** (8 páginas): cada una con su viñeta (sobre, carta, llave, mapa, luna, regalo,
+arbolito y corazón; se pueden cambiar con `vinetas`), nieve de fondo y una hoja que pasa en 3D. En la última aparece
+la firma ("tu caballero G") y el botón "¿Quién es G?". Entonces se abre un telón, el caballero redobla tambores, se
+quita el yelmo entre humo y su nombre se escribe sobre una placa: eso sale de `revelacion` (`lineas` que se dicen
+antes de abrir el telón, `nombre` y `apodo`). Después viene "Abrir mi regalo". La firma puede ser también una foto
+de tu firma real (`media/...`) y, si quieres, un audio tuyo leyéndola como `media_premio`.
 
 ```json
 {
@@ -862,8 +867,22 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
   "tipo": "carta",
   "config": {
     "enunciado": "Para ti",
-    "lineas": ["TODO: línea 1", "TODO: línea 2", "TODO: línea 3"],
-    "firma": "media/TODO-firma.webp"
+    "lineas": [
+      "Querida Milagros:",
+      "Para ser honesto, esta es una de las pocas veces que escribo una carta, pero eres una de las personas a quienes quería dedicarle algo así.",
+      "Cuando nos conocimos tuve mis dudas. No sabía si debía permitirme enamorarme otra vez. Durante mucho tiempo mi vida mantuvo esa puerta cerrada. Pero a veces, aunque una puerta se cierre, llega alguien con la llave correcta para abrirla. Gracias por ser tú esa persona.",
+      "Sé que ninguno de los dos sabe cómo terminará esto, pero así es la vida, ¿no? Nunca sabemos lo que vendrá, sea bueno o malo. Hemos tenido altibajos mientras nos conocemos, pero nunca he querido huir ni he dejado que eso me detenga. Quiero seguir adelante contigo, siempre y cuando tú me lo permitas.",
+      "Quizás este no sea el momento perfecto, y quizás yo no sea la persona que imaginabas. Aun así, hay algo que necesito decirte: siento que entre nosotros hay algo especial, algo que vale la pena descubrir.",
+      "Tal vez esta carta no sea el mejor regalo de Navidad, pero es mi forma de darte algo que sale de mí y que espero te guste. Muchas veces me das las gracias, pero yo también tengo mucho que agradecerte, porque me has mostrado una faceta nueva de mi vida. Por eso quiero que mi regalo sea este: ser alguien a quien de verdad te den ganas de conocer.",
+      "Feliz Navidad, Milagros.",
+      "Con cariño,"
+    ],
+    "firma": "tu caballero G",
+    "revelacion": {
+      "lineas": ["Una última cosa, Milagros.", "Todo este tiempo, el caballero G tuvo un nombre."],
+      "nombre": "Gerardo A. V.",
+      "apodo": "tu caballero G"
+    }
   },
   "respuestas": null,
   "pistas": null,
@@ -883,14 +902,14 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
 - [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
 - [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
 - [ ] Día 17 (opcional): cambiar "te quiero mucho" por otra frase
-- [ ] Día 25: la carta completa (8 a 15 líneas)
+- [ ] Día 25: revisar las dos frases de `revelacion.lineas` (las escribí yo para el telón)
 - [ ] Revisar las pistas del día 1 ("Es una sola palabra", "Empieza con R") y del 7 ("Las amarillas fueron en otra ocasión")
 - [ ] Revisar las palabras del día 15
 
 ### Archivos para `public/media`
 
 - [ ] Día 5: fragmento de unos 5 segundos de la canción, en `.mp3`
-- [ ] Día 25: foto de tu firma y, si quieres, un audio tuyo leyendo la carta
+- [ ] Día 25 (opcional): un audio tuyo leyendo la carta y, si prefieres, una foto de tu firma real
 
 Los días 8 y 23 ya no necesitan fotos (usan dibujos), el 18 ya no usa fotos y el 22 ya no lleva video.
 

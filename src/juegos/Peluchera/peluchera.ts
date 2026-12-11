@@ -35,7 +35,7 @@ export const GARRA_INICIO = 58;
 type Config = { pedido?: number; intentos?: number };
 
 export type Reglas = {
-  /** Cuántos peluches distintos hay que sacar (3 o 4). */
+  /** Cuántos peluches hay que sacar en total (de 3 a 12; se reparten por igual entre los cuatro tipos). */
   pedido: number;
   /** Cuántas veces se puede bajar la garra. */
   intentos: number;
@@ -55,10 +55,10 @@ const entre = (n: number, a: number, b: number) => Math.max(a, Math.min(b, Math.
 
 /** Las reglas salen de la dificultad (el día 14 es media); la config puede ajustar pedido e intentos. */
 export function reglas(nivel: Dificultad, config: Config = {}): Reglas {
-  const pedido = entre(config.pedido ?? 4, 3, TIPOS.length);
+  const pedido = entre(config.pedido ?? 8, 3, 12);
   return {
     pedido,
-    intentos: entre(config.intentos ?? por(nivel, [11, 9, 8]), pedido + 2, 16),
+    intentos: entre(config.intentos ?? por(nivel, [18, 15, 13]), pedido + 2, 24),
     extra: 2,
     banda: por(nivel, [4.5, 5.5, 7]),
     ola: por(nivel, [9000, 7500, 6000]),
@@ -68,8 +68,18 @@ export function reglas(nivel: Dificultad, config: Config = {}): Reglas {
   };
 }
 
-/** Los peluches que se piden en esta partida. */
-export const pedidoDe = (r: Reglas): Tipo[] => TIPOS.slice(0, r.pedido);
+/** Los peluches que se piden en esta partida, en el orden en que se muestran (osito, conejito, gatito, patito, osito...). */
+export const pedidoDe = (r: Reglas): Tipo[] => Array.from({ length: r.pedido }, (_, i) => TIPOS[i % TIPOS.length]);
+
+/** Lo que aún falta del pedido: cada peluche entregado tacha uno de su tipo. */
+export function faltanDe(pedido: readonly string[], entregados: readonly string[]): string[] {
+  const resto = [...pedido];
+  for (const t of entregados) {
+    const i = resto.indexOf(t);
+    if (i >= 0) resto.splice(i, 1);
+  }
+  return resto;
+}
 
 /** Mantiene una posición dentro de la cinta: lo que sale por un lado entra por el otro, fuera de la vista. */
 export function envolver(x: number): number {
@@ -110,9 +120,9 @@ export function entrega(tipo: string, faltan: readonly string[]): Entrega {
   return faltan.includes(tipo) ? 'pedido' : 'otro';
 }
 
-/** Tipos iniciales de las ranuras: siempre están todos los que se piden, y el resto al azar. */
+/** Tipos iniciales de las ranuras: siempre hay de todos los tipos que se piden, y el resto al azar. */
 export function tiposIniciales(r: Reglas, azar: Azar): Tipo[] {
-  const lista: Tipo[] = [...pedidoDe(r)];
+  const lista: Tipo[] = [...new Set(pedidoDe(r))];
   while (lista.length < RANURAS) lista.push(TIPOS[Math.floor(azar() * TIPOS.length)]);
   // Barajar (Fisher-Yates) para que no salgan siempre en el mismo orden.
   for (let i = lista.length - 1; i > 0; i--) {
