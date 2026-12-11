@@ -597,6 +597,65 @@ async function combo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resu
   return 'ganado';
 }
 
+async function peluchera(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const E = `document.querySelector('[data-peluchera]')`;
+  const pedido = config.pedido ?? 4;
+  /** Todo el tramo de un intento corre dentro de la página, cuadro a cuadro: apunta, baja y espera a que termine. */
+  const intento = (compensar: number, apretar: boolean) =>
+    p.js<string>(`new Promise((ok, no) => {
+      const E = ${E};
+      const fin = performance.now() + 45000;
+      const leer = () => E.dataset.peluches.split(';').map((t) => { const [i, tipo, x] = t.split(':'); return { i: Number(i), tipo, x: parseFloat(x) }; }).filter((o) => !Number.isNaN(o.x));
+      const pulsar = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+      const apuntar = (u) => { const r = E.getBoundingClientRect(); E.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + (u / 100) * r.width, clientY: r.top + 40 })); };
+      let id = -1, previo = null, v = 0, bajado = false, apretado = false, tipo = '';
+      const f = (ahora) => {
+        if (performance.now() > fin) return no(new Error('intento: se quedó sin terminar (' + E.dataset.fase + ')'));
+        if (E.dataset.partida !== 'jugando') return ok('fin');
+        const fase = E.dataset.fase;
+        if (!bajado) {
+          if (fase !== 'mueve') return requestAnimationFrame(f);
+          const faltan = E.dataset.faltan.split(',').filter(Boolean);
+          const hay = leer().filter((o) => faltan.includes(o.tipo) && o.x > 34 && o.x < 86);
+          if (id < 0 || !hay.some((o) => o.i === id)) { id = hay.length ? hay[0].i : -1; previo = null; }
+          if (id < 0) return requestAnimationFrame(f);
+          const o = leer().find((q) => q.i === id);
+          tipo = o.tipo;
+          if (previo && ahora > previo.t) v = (o.x - previo.x) / ((ahora - previo.t) / 1000);
+          previo = { x: o.x, t: ahora };
+          const signo = v >= 0 ? 1 : -1;
+          const meta = o.x + v * 0.26 + signo * ${compensar};
+          apuntar(meta);
+          if (Math.abs(Number(E.dataset.garra) - meta) < 0.6) { pulsar(); bajado = true; }
+        } else {
+          if (E.dataset.resbala === 'si' && ${apretar} && !apretado) { apretado = true; [...document.querySelectorAll('button')].find((b) => b.textContent === 'Apretar').click(); }
+          if (fase === 'mueve') return ok(tipo);
+        }
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    })`);
+  await p.esperar(`${E}.dataset.fase === 'mueve'`, 8000, 'la garra lista');
+  // 1 · un peluche apenas rozado se resbala y se salva apretando a tiempo.
+  await intento(4.5, true);
+  // 2 · otro apenas rozado que se deja caer: vuelve a la cinta y la garra queda libre.
+  await intento(4.5, false);
+  // 3 · el resto, bien centrado, hasta completar el pedido.
+  const limite = Date.now() + 150000;
+  while (Date.now() < limite) {
+    const partida = await p.js<string>(`${E}.dataset.partida`);
+    if (partida === 'fin') break;
+    if (partida === 'perdido') {
+      await p.clic(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Otra vez')`);
+      await p.esperar(`${E}.dataset.partida === 'jugando'`, 3000, 'otra partida');
+      continue;
+    }
+    await intento(0, false);
+  }
+  await p.esperar(`${E}.dataset.partida === 'fin'`, 3000, `sacar los ${pedido} peluches del pedido`);
+  return 'ganado';
+}
+
 async function cielo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resultado> {
   const SALA = `document.querySelector('[data-parte]')`;
   const parte = (n: number, que: string) => p.esperar(`${SALA}.dataset.parte === '${n}'`, 15000, que);
@@ -828,6 +887,7 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   polluelo,
   combo,
   cielo,
+  peluchera,
   cancion,
   cesar,
   rascagana,

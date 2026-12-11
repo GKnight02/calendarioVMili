@@ -11,7 +11,6 @@ Días en espera: no se pueden ganar hasta completarlos.
 - [ ] **Día 5**: canción de Carlos Rivera, 3 opciones falsas, una pista y el audio de unos 5 s en `public/media/*.mp3`
 - [ ] **Día 11**: el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
 - [ ] **Día 12**: la frase bonita (inicio y final) y cuándo se la dijiste
-- [ ] **Día 14**: revisar las 5 afirmaciones de verdadero o falso
 - [ ] **Día 20**: 5 preguntas sobre ti con sus opciones y respuestas
 
 Textos personales:

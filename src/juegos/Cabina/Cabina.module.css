@@ -610,6 +610,17 @@
     var(--azul-noche);
 }
 
+/* Peluchera: chasis violeta de máquina de feria con estrellitas */
+[data-tema='peluchera'] {
+  --chasis: var(--violeta-claro);
+  --chasis-luz: var(--azul-claro);
+  --chasis-sombra: color-mix(in srgb, var(--violeta-claro) 55%, var(--noche));
+  background: repeating-linear-gradient(90deg, var(--violeta-claro) 0 20px, var(--fresa) 20px 40px);
+  --pantalla:
+    radial-gradient(circle, color-mix(in srgb, var(--hueso) 22%, transparent) 0 1px, transparent 1px) 0 0 / 34px 26px,
+    var(--violeta);
+}
+
 /* Taller: mesa de madera */
 [data-tema='taller'] {
   --chasis: var(--madera);

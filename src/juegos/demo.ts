@@ -268,6 +268,15 @@ export const DIAS_DEMO: DiaDemo[] = [
     premio_sprite: 'cena',
   },
   {
+    tipo: 'peluchera',
+    titulo: 'La peluchera',
+    config: { ambiente: 'peluchera', enunciado: 'Saca los peluches del pedido' },
+    puntaje_min: 4,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'osito',
+  },
+  {
     tipo: 'combo',
     titulo: 'Combo de cine',
     config: { ambiente: 'cine', enunciado: 'Prepara el pedido de la función', movimientos: 14, pedidos: { palomitas: 5, refresco: 4, boleto: 3 } },

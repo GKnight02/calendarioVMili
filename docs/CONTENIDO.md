@@ -76,7 +76,7 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
   (no se usa ningún personaje con derechos); día 9 pasa a `polluelo` (juego nuevo de plataformas); día 10 con `aviso`; día 11 pasa a `heladero` (juego nuevo, estilo Simón); día 12 pasa a `panqueques` y día 20 a `hamburguesa` (juegos nuevos); días 12 y 18
   con premios nuevos; día 13 pasa a `colorear` (juego nuevo) y, en la ronda siguiente, a `pizzeria` (juego nuevo de cuatro pasos: amasar, salsa, ingredientes y horno); día 15 con 4 palabras; día 16 pasa a `combo` (juego nuevo, estilo tres en raya en la dulcería del cine);
   día 18 pasa a sopa de letras; día 21 sin el jugo de papaya; día 22 más largo y sin video; día 23 con 8
-  diferencias sobre un dibujo; día 24 pasa a `cielo` (juego nuevo de cinco partes: "Cielo de cinco estrellas").
+  diferencias sobre un dibujo; día 24 pasa a `cielo` (juego nuevo de cinco partes: "Cielo de cinco estrellas"); día 14 pasa a `peluchera` (juego nuevo de máquina de garra, dificultad media) y su mensaje ya no habla de verdadero o falso.
 
 ## Ajustes técnicos que necesita este contenido
 
@@ -116,6 +116,7 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | ramo | ramos entregados | al entregar el último ramo |
 | polluelo | 1 | al llegar con mamá gallina |
 | combo | 1 | al cumplir el pedido dentro de los movimientos |
+| peluchera | peluches del pedido entregados (4) | al entregar el último peluche del pedido; si se acaban los intentos, "Otra vez" |
 | cielo | 5 (una por estrella) | al encender la quinta estrella; cada parte fallida solo se repite |
 | rascagana, ruleta, carta | 1 | al terminar de rascar, girar o leer |
 
@@ -138,7 +139,7 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 11 | heladero | Pedido de helados (8 rondas) | Vale por una tarde de helados |
 | 12 | panqueques | Panqueques al punto (8 panqueques) | Vale por un favor |
 | 13 | pizzeria | La pizzería de G (4 pasos) | Vale por una pizza |
-| 14 | pregunta | Verdadero o falso (en espera) | Vale por un peluche |
+| 14 | peluchera | La peluchera (4 peluches) | Vale por un peluche |
 | 15 | ahorcado | Letra por letra (4 palabras) | Vale por un ramo |
 | 16 | combo | Combo de cine (20 movimientos) | Vale por una salida al cine |
 | 17 | cesar | Mensaje secreto | Vale por un "sí" a lo que pidas |
@@ -530,30 +531,31 @@ Es de habilidad: `puntaje_min` es 1 (el navegador envía 1 al sacar la pizza en 
 }
 ```
 
-### Día 14 · pregunta (5 partes)
+### Día 14 · peluchera (juego nuevo)
+
+Una máquina de garra: una cinta lleva siete peluches hacia la salida, acelerando y frenando. Se mueve
+la garra (flechas, arrastrando el dedo o con el teclado), se baja y se lleva hasta la salida el peluche del
+pedido (osito, conejito, gatito y patito). Si cae casi al centro lo agarra firme; si apenas lo roza se
+resbala a mitad de camino y hay que apretar a tiempo. Con cada entrega la cinta acelera, y el osito dorado
+regala 2 intentos. Hay 9 intentos (dificultad media) y todo sale de la dificultad. Es de habilidad:
+`puntaje_min` es 4, uno por peluche del pedido. `pedido` (3 o 4) e `intentos` se pueden ajustar en `config`.
 
 ```json
 {
   "dia": 14,
-  "titulo": "Verdadero o falso",
-  "tipo": "pregunta",
+  "titulo": "La peluchera",
+  "tipo": "peluchera",
   "config": {
-    "ambiente": "pizarra",
-    "preguntas": [
-      { "enunciado": "Tu jugo favorito es el de naranja", "opciones": ["Verdadero", "Falso"] },
-      { "enunciado": "Tus chocolates favoritos son los Ferrero Rocher", "opciones": ["Verdadero", "Falso"] },
-      { "enunciado": "Tu cantante favorito es Carlos Rivera", "opciones": ["Verdadero", "Falso"] },
-      { "enunciado": "Prefieres el jugo de fresa mezclado con otras frutas", "opciones": ["Verdadero", "Falso"] },
-      { "enunciado": "Te gusta que te hablen bonito", "opciones": ["Verdadero", "Falso"] }
-    ]
+    "ambiente": "peluchera",
+    "enunciado": "Saca los peluches del pedido"
   },
-  "respuestas": ["Falso|Verdadero|Verdadero|Falso|Verdadero"],
-  "pistas": ["Hay 3 verdaderas y 2 falsas"],
-  "puntaje_min": null,
+  "respuestas": null,
+  "pistas": null,
+  "puntaje_min": 4,
   "premio": "Vale por un peluche",
   "premio_sprite": "osito",
   "media_premio": null,
-  "mensaje": "Verdadero: eres lo mejor que me ha pasado. Falso: que algún día deje de pensarte. Te mereces un peluche que te abrace cuando yo no pueda."
+  "mensaje": "Tú sí que sabes agarrar lo que quieres: a mí me agarraste el corazón de un solo intento. Te mereces un peluche que te abrace cuando yo no pueda."
 }
 ```
 
@@ -880,7 +882,6 @@ una foto de tu firma real y, si quieres, un audio tuyo leyéndola como `media_pr
 - [ ] Los 25 `mensaje` ya están escritos por el caballero G: léelos y ajústalos con tus palabras
 - [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
 - [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
-- [ ] Día 14 (en espera): revisar las 5 afirmaciones
 - [ ] Día 17 (opcional): cambiar "te quiero mucho" por otra frase
 - [ ] Día 25: la carta completa (8 a 15 líneas)
 - [ ] Revisar las pistas del día 1 ("Es una sola palabra", "Empieza con R") y del 7 ("Las amarillas fueron en otra ocasión")

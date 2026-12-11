@@ -51,6 +51,7 @@ export const AMBIENTES: Record<string, Ambiente> = {
   feria: { adornos: ['estrella', 'gomitas', 'regalo'], icono: 'ruleta' },
   girasol: { adornos: ['girasol', 'corazon', 'estrella'], icono: 'girasol' },
   detective: { adornos: ['estrella', 'postre', 'corazon'] },
+  peluchera: { adornos: ['osito', 'estrella', 'corazon'], icono: 'osito', rotulo: 'Peluchera' },
   estrellas: { adornos: ['girasol', 'estrella', 'luna'], icono: 'girasol', rotulo: 'Búho sabio' },
 };
 

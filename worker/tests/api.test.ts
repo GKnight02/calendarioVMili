@@ -153,14 +153,26 @@ describe('respuestas', () => {
   });
 
   it('las preguntas de varias partes se responden unidas por |', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-05' });
+    const cookie = await entrar();
+    const dia = await (await pedir('/api/dias/5', cookie)).json<any>();
+    expect(dia.config.preguntas).toHaveLength(3);
+    const mal = await (await pedir('/api/dias/5/responder', cookie, { respuesta: 'Te Esperaba|Cielo Rojo|Me Muero' })).json<any>();
+    expect(mal.correcto).toBe(false);
+    const bien = await (await pedir('/api/dias/5/responder', cookie, { respuesta: 'Que Lo Nuestro Se Quede Nuestro|Cielo Rojo|Me Muero' })).json<any>();
+    expect(bien.correcto).toBe(true);
+  });
+
+  it('la peluchera pide los cuatro peluches del pedido', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-14' });
     const cookie = await entrar();
     const dia = await (await pedir('/api/dias/14', cookie)).json<any>();
-    expect(dia.config.preguntas).toHaveLength(5);
-    const mal = await (await pedir('/api/dias/14/responder', cookie, { respuesta: 'Falso|Falso|Verdadero|Falso|Verdadero' })).json<any>();
-    expect(mal.correcto).toBe(false);
-    const bien = await (await pedir('/api/dias/14/responder', cookie, { respuesta: 'Falso|Verdadero|Verdadero|Falso|Verdadero' })).json<any>();
+    expect(dia.tipo).toBe('peluchera');
+    const pocos = await (await pedir('/api/dias/14/puntaje', cookie, { puntaje: 3 })).json<any>();
+    expect(pocos.correcto).toBe(false);
+    const bien = await (await pedir('/api/dias/14/puntaje', cookie, { puntaje: 4 })).json<any>();
     expect(bien.correcto).toBe(true);
+    expect(bien.vale.premio).toBe('Vale por un peluche');
   });
 
   it('completar dos veces no duplica el vale', async () => {
@@ -294,8 +306,8 @@ describe('admin', () => {
   it('previsualiza un día futuro sin tocar el progreso y marca entregado', async () => {
     const cookie = await entrarAdmin();
     const dia = await (await pedir('/api/admin/dias/14', cookie)).json<any>();
-    expect(dia.tipo).toBe('pregunta');
-    const r = await (await pedir('/api/admin/dias/14/responder', cookie, { respuesta: 'falso|verdadero|verdadero|falso|verdadero' })).json<any>();
+    expect(dia.tipo).toBe('peluchera');
+    const r = await (await pedir('/api/admin/dias/14/puntaje', cookie, { puntaje: 4 })).json<any>();
     expect(r.correcto).toBe(true);
     const ruleta = await (await pedir('/api/admin/dias/21/puntaje', cookie, { puntaje: 1 })).json<any>();
     expect(typeof ruleta.indice).toBe('number');
