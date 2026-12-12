@@ -68,7 +68,13 @@ describe('docs/CONTENIDO.md', () => {
 
   it('el revisor detecta ahorcados y películas mal armados', () => {
     const malos = structuredClone(dias);
-    (malos[14].config.pistas_palabras as string[]).pop();
+    // el revisor del ahorcado sigue ahí aunque ningún día lo use hoy
+    malos[14] = {
+      ...malos[14],
+      tipo: 'ahorcado',
+      config: { enunciado: 'x', pistas_palabras: ['una', 'dos'] },
+      respuestas: ['GIRASOL|FERRERO|CREPE'],
+    };
     // el revisor de películas sigue ahí aunque ningún día lo use hoy
     malos[15] = {
       ...malos[15],
@@ -83,6 +89,38 @@ describe('docs/CONTENIDO.md', () => {
     expect(errores.some((e) => e.startsWith('Día 16') && e.includes('3 partes'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 23') && e.includes('puntaje_min'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 23') && e.includes('demasiado juntos'))).toBe(true);
+  });
+
+  it('el revisor detecta crucigramas que no se pueden llenar', () => {
+    const malos = structuredClone(dias);
+    const palabras = malos[14].config.palabras as { col: number; largo: number }[];
+    // PIZZA → PIZZO: deja de cruzar bien con BRASA (A)
+    malos[14].respuestas = [malos[14].respuestas![0].replace('PIZZA', 'PIZZO')];
+    let errores = revisar(malos).errores.filter((e) => e.startsWith('Día 15'));
+    expect(errores.some((e) => e.includes('se cruzan'))).toBe(true);
+    // una palabra de otro largo y otra que se sale de la grilla
+    malos[14].respuestas = [dias[14].respuestas![0]];
+    palabras[0].largo = 7;
+    palabras[2].col = 10;
+    errores = revisar(malos).errores.filter((e) => e.startsWith('Día 15'));
+    expect(errores.some((e) => e.includes('"largo": 7'))).toBe(true);
+    expect(errores.some((e) => e.includes('se sale de la grilla'))).toBe(true);
+    // menos palabras en la respuesta que en la grilla
+    const otros = structuredClone(dias);
+    otros[14].respuestas = ['RIVERA|BONOBON'];
+    expect(revisar(otros).errores.some((e) => e.startsWith('Día 15') && e.includes('10 palabras'))).toBe(true);
+  });
+
+  it('el revisor pide el puntaje justo en la caja fuerte y la escapada', () => {
+    const malos = structuredClone(dias);
+    malos[16].puntaje_min = 2;
+    malos[17].puntaje_min = 1;
+    malos[17].config.antojos = ['pizza', 'helado'];
+    malos[16].config.simbolos = ['corazon', 'corazon', 'luna', 'nota'];
+    const { errores } = revisar(malos);
+    expect(errores.some((e) => e.startsWith('Día 17') && e.includes('"puntaje_min" debe ser 1'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 17') && e.includes('símbolos repetidos'))).toBe(true);
+    expect(errores.some((e) => e.startsWith('Día 18') && e.includes('"puntaje_min" debe ser 2'))).toBe(true);
   });
 
   it('el revisor detecta pedidos del combo con piezas que no existen', () => {

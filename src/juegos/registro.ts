@@ -27,6 +27,9 @@ import Polluelo from './Polluelo';
 import Combo from './Combo';
 import Cielo from './Cielo';
 import Peluchera from './Peluchera';
+import Crucigrama from './Crucigrama';
+import CajaFuerte from './CajaFuerte';
+import Escapada from './Escapada';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Juego = ComponentType<PropsJuego<any>>;
@@ -60,6 +63,9 @@ export const JUEGOS: Record<string, Juego> = {
   combo: Combo,
   cielo: Cielo,
   peluchera: Peluchera,
+  crucigrama: Crucigrama,
+  cajafuerte: CajaFuerte,
+  escapada: Escapada,
 };
 
 export const NOMBRES_JUEGO: Record<string, string> = {
@@ -90,6 +96,9 @@ export const NOMBRES_JUEGO: Record<string, string> = {
   combo: 'Combo de cine',
   cielo: 'Cielo de cinco estrellas',
   peluchera: 'Peluchera',
+  crucigrama: 'Crucigrama',
+  cajafuerte: 'Caja fuerte',
+  escapada: 'Escapada a la cocina',
 };
 
 /** Sprite y color de cartucho de cada tipo (sala de juegos y panel). */
@@ -121,4 +130,7 @@ export const CARTUCHOS: Record<string, { icono: string; color: string }> = {
   combo: { icono: 'palomitas', color: 'var(--fresa)' },
   cielo: { icono: 'estrella', color: 'var(--azul)' },
   peluchera: { icono: 'osito', color: 'var(--violeta-claro)' },
+  crucigrama: { icono: 'lapiz', color: 'var(--caramelo)' },
+  cajafuerte: { icono: 'candado', color: 'var(--azul-noche)' },
+  escapada: { icono: 'luna', color: 'var(--violeta)' },
 };

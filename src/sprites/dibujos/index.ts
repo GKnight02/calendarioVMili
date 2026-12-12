@@ -46,6 +46,7 @@ import { boleto, claqueta, palomitas, refresco } from './cine';
 import { casitaJardin, perroLunar } from './escenas';
 import { arbolito, arbolitoB, baston, calcetin, campana, muneco, nieve } from './navidad';
 import { CUADROS_CABALLERO } from './caballero';
+import { lapiz, perroDespierto, perroDormido, perroInquieto, refriAbierta, refriCerrada } from './medianoche';
 import { iconoIngrediente } from '../../juegos/Pizzeria/pizza';
 
 /** Sprites por nombre: así premio_sprite y las configs los piden como texto. */
@@ -142,6 +143,14 @@ export const SPRITES: Record<string, Dibujo> = {
   ...CUADROS_CABALLERO,
   caballero: CUADROS_CABALLERO.caballero_a,
   perro_lunar: perroLunar,
+  // escapada a la cocina (día 18)
+  perro_dormido: perroDormido,
+  perro_inquieto: perroInquieto,
+  perro_despierto: perroDespierto,
+  refri: refriCerrada,
+  refri_abierta: refriAbierta,
+  // crucigrama (día 15)
+  lapiz,
   casita_jardin: casitaJardin,
   // adornos navideños del estante
   arbolito,

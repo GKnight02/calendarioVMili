@@ -11,7 +11,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { leerContenido, type DiaContenido } from '../scripts/contenido';
-import { avanzar, generar as generarLaberinto, libre, type Punto } from '../src/juegos/Laberinto/mapa';
+import { armarMapa, avanzar, recorrido } from '../src/juegos/Laberinto/mapa';
+import { armarGrilla, type Palabra } from '../src/juegos/Crucigrama/grilla';
+import { comparar, proximoIntento, reglas as reglasCaja, todas, type Pista } from '../src/juegos/CajaFuerte/clave';
 import { mejorJugada } from '../src/juegos/Combo/bot';
 import { esJugada, LADO, PIEZAS, type Celda } from '../src/juegos/Combo/tablero';
 import { decidir } from '../src/juegos/Polluelo/bot';
@@ -772,25 +774,9 @@ async function ruleta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resu
 
 async function laberinto(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
   const lado = config.tamano ?? { facil: 7, medio: 9, dificil: 11 }[config.dificultad as string];
-  const muros = generarLaberinto(lado, lado, config.semilla ?? 7);
-  const meta = { x: muros[0].length - 2, y: muros.length - 2 };
-  // Camino más corto y, sobre él, qué dirección tomar en cada cruce.
-  const previo = new Map<string, Punto | null>([['1,1', null]]);
-  const cola: Punto[] = [{ x: 1, y: 1 }];
-  while (cola.length) {
-    const q = cola.shift()!;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const s = { x: q.x + dx, y: q.y + dy };
-      if (libre(muros, s.x, s.y) && !previo.has(`${s.x},${s.y}`)) {
-        previo.set(`${s.x},${s.y}`, q);
-        cola.push(s);
-      }
-    }
-  }
-  const camino: Punto[] = [];
-  for (let q: Punto | null = meta; q; q = previo.get(`${q.x},${q.y}`)!) camino.unshift(q);
-  const indice = new Map(camino.map((q, i) => [`${q.x},${q.y}`, i]));
-  let pos: Punto = { x: 1, y: 1 };
+  const mapa = armarMapa(lado, lado, config.semilla ?? 7, { llaves: config.llaves, ramas: config.ramas });
+  // Recorrido completo (salida → gotas → meta) y, sobre él, qué dirección tomar en cada cruce.
+  const ruta = recorrido(mapa);
   const NOMBRES: Record<string, [string, string]> = { '1,0': ['ArrowRight', 'Derecha'], '-1,0': ['ArrowLeft', 'Izquierda'], '0,1': ['ArrowDown', 'Abajo'], '0,-1': ['ArrowUp', 'Arriba'] };
   const lienzo = `document.querySelector('canvas[aria-label^="Laberinto"]')`;
   await p.esperar(`!!${lienzo}`, 5000, 'el laberinto');
@@ -798,8 +784,10 @@ async function laberinto(p: Pagina, _d: DiaContenido, config: Config): Promise<R
   await p.tecla('ArrowLeft');
   expect(await p.js(`document.body.innerText.match(/Movidas\\s*(\\d+)/i)?.[1]`)).toBe('0');
   let movida = 0;
-  while (pos.x !== meta.x || pos.y !== meta.y) {
-    const sig = camino[indice.get(`${pos.x},${pos.y}`)! + 1];
+  let i = 0;
+  while (i < ruta.length - 1) {
+    const pos = ruta[i];
+    const sig = ruta[i + 1];
     const dx = sig.x - pos.x;
     const dy = sig.y - pos.y;
     const [tecla, boton] = NOMBRES[`${dx},${dy}`];
@@ -809,13 +797,110 @@ async function laberinto(p: Pagina, _d: DiaContenido, config: Config): Promise<R
       const c = await p.centro(lienzo);
       await p.arrastrar([c, { x: c.x + dx * 40, y: c.y + dy * 40 }], 4, 10);
     } else await p.tecla(tecla);
-    const tramo = avanzar(muros, pos, dx, dy, meta);
-    pos = tramo[tramo.length - 1];
+    const tramo = avanzar(mapa.muros, pos, dx, dy, mapa.meta);
+    i += tramo.length;
     movida++;
     await p.esperar(`document.body.innerText.match(/Movidas\\s*(\\d+)/i)?.[1] === '${movida}'`, 2000, `la movida ${movida}`);
+    if (mapa.llaves.length && movida === 40) await p.captura(join(CAPTURAS, 'laberinto', `${String(_d.dia).padStart(2, '0')}-camara.png`));
   }
+  if (mapa.llaves.length) expect(await p.texto()).toMatch(new RegExp(`Gotas\\s*${mapa.llaves.length}/${mapa.llaves.length}`, "i"));
   await p.esperar(`/llegaste/i.test(document.body.innerText)`, 3000, 'llegar');
   return 'ganado';
+}
+
+async function crucigrama(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
+  const palabras = config.palabras as Palabra[];
+  const grilla = armarGrilla(palabras);
+  const buenas = d.respuestas![0].split('|').map((w) => N(w).replace(/[^a-z]/g, '').toUpperCase());
+  const casilla = (x: number, y: number) => `document.querySelector('button[aria-label^="Fila ${y + 1}, columna ${x + 1}:"]')`;
+  const fija = (x: number, y: number) => p.js<boolean>(`${casilla(x, y)}.className.includes('fija')`);
+  /** Toca la casilla y escribe la letra (si no quedó fija). */
+  const poner = async (x: number, y: number, letra: string) => {
+    if (await fija(x, y)) return;
+    await p.clic(casilla(x, y));
+    await p.tecla(letra.toLowerCase());
+    await p.esperar(`${casilla(x, y)}.getAttribute('aria-label').endsWith(': ${letra}')`, 2000, `la letra ${letra}`);
+  };
+  // Revisar está apagado hasta llenar la grilla.
+  expect(await p.js(`[...document.querySelectorAll('button')].some((b) => /^Faltan \\d+ letras$/.test(b.innerText.trim()) && b.disabled)`)).toBe(true);
+  // Una palabra con una letra mal, en una casilla que no se cruza con otra.
+  const mala = grilla.celdas.findIndex((cs) => cs.some((c) => grilla.casillas.get(`${c.x},${c.y}`)!.palabras.length === 1));
+  const k = grilla.celdas[mala].findIndex((c) => grilla.casillas.get(`${c.x},${c.y}`)!.palabras.length === 1);
+  for (const [i, cs] of grilla.celdas.entries())
+    for (const [j, c] of cs.entries()) await poner(c.x, c.y, i === mala && j === k ? (buenas[i][j] === 'Z' ? 'Y' : 'Z') : buenas[i][j]);
+  await conFallo(p, () => p.clicTexto('Revisar'), 'una palabra mal');
+  expect(await p.js<string>(AVISO)).toMatch(new RegExp(`${palabras.length - 1} de ${palabras.length}`));
+  const malas = await p.js<number>(`document.querySelectorAll('button[aria-label^="Fila"]:not([class*="fija"])').length`);
+  expect(malas, 'solo la palabra mal queda sin fijar').toBe(grilla.celdas[mala].filter((c) => grilla.casillas.get(`${c.x},${c.y}`)!.palabras.length === 1).length);
+  const c = grilla.celdas[mala][k];
+  await poner(c.x, c.y, buenas[mala][k]);
+  await p.clicTexto('Revisar');
+  return 'ganado';
+}
+
+async function cajafuerte(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
+  const { largo, simbolos, repetidos } = reglasCaja(config.dificultad, config);
+  const universo = todas(simbolos.length, largo, repetidos);
+  let historial: { intento: number[]; pista: Pista }[] = [];
+  expect(await p.js(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Girar la manija').disabled`)).toBe(true);
+  for (let vuelta = 0; vuelta < 30; vuelta++) {
+    const intento = proximoIntento(universo, historial);
+    for (const s of intento) await p.clic(`document.querySelector('button[data-simbolo="${s}"]')`);
+    const n = historial.length + 1;
+    await p.clicTexto('Girar la manija');
+    const etiqueta = await p.esperar(
+      `[...document.querySelectorAll('li[aria-label^="Intento ${n}:"]')].map((l) => l.getAttribute('aria-label'))[0]`,
+      3000,
+      `la pista del intento ${n}`,
+    );
+    const [, exactos, cerca] = etiqueta.match(/(\d+) en su lugar, (\d+) en otro/)!.map(Number);
+    if (exactos === largo) {
+      await p.esperar(`document.body.innerText.includes('Abierta')`, 3000, 'que se abra la caja');
+      return 'ganado';
+    }
+    expect(exactos + cerca).toBeLessThanOrEqual(largo);
+    historial.push({ intento, pista: { exactos, cerca } });
+    expect(universo.some((c) => historial.every((h) => { const q = comparar(c, h.intento); return q.exactos === h.pista.exactos && q.cerca === h.pista.cerca; })), 'las pistas son coherentes').toBe(true);
+    if (await p.js(`[...document.querySelectorAll('button')].some((b) => b.innerText.trim() === 'Otra vez')`)) {
+      await p.clicTexto('Otra vez');
+      historial = [];
+    }
+  }
+  throw new Error('no se abrió la caja');
+}
+
+async function escapada(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resultado> {
+  const escena = `document.querySelector('[data-perro]')`;
+  const boton = `document.querySelector('button[aria-label="Mantén para avanzar"]')`;
+  await p.esperar(`!!${escena}`, 5000, 'el pasillo');
+  const centro = await p.centro(boton);
+  let apretado = false;
+  const apretar = async (si: boolean) => {
+    if (si === apretado) return;
+    apretado = si;
+    await p.raton(si ? 'mousePressed' : 'mouseReleased', centro);
+  };
+  // Primero se deja descubrir una vez (sigue caminando con el perrito despierto).
+  let descubierta = false;
+  const inicio = Date.now();
+  while (Date.now() - inicio < 220000) {
+    const { perro, estado } = await p.js<{ perro: string; estado: string }>(`({ perro: ${escena}.dataset.perro, estado: ${escena}.dataset.estado })`);
+    if (estado === 'llego') {
+      await apretar(false);
+      expect(await p.texto()).toMatch(/Antojos\s*3\/3/i);
+      return 'ganado';
+    }
+    if (estado === 'susto') {
+      await apretar(false);
+      if (!descubierta) {
+        descubierta = true;
+        await p.captura(join(CAPTURAS, 'escapada', 'guau.png'));
+        expect(await p.texto()).toMatch(/Sustos\s*1/i);
+      }
+    } else await apretar(descubierta ? perro === 'dormido' : true);
+    await p.pausa(25);
+  }
+  throw new Error('no llegó a la refri');
 }
 
 async function diferencias(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
@@ -916,6 +1001,9 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   rascagana,
   ruleta,
   laberinto,
+  crucigrama,
+  cajafuerte,
+  escapada,
   diferencias,
   carta,
 };
@@ -1013,7 +1101,7 @@ for (const pantalla of PANTALLAS) {
           await p.esperar(botonCon('button', '/^Jugar$/'), 5000, 'volver a la pantalla de título');
         }
         expect(p.errores, 'errores en la página').toEqual([]);
-      }, d.tipo === 'peluchera' ? 360000 : 120000);
+      }, d.tipo === 'peluchera' ? 360000 : d.tipo === 'escapada' ? 260000 : 120000);
     }
   });
 }

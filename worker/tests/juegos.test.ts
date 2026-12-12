@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { leerContenido, type DiaContenido } from '../../scripts/contenido';
+import { leerContenido, letrasCrucigrama, revisarCrucigrama, type DiaContenido } from '../../scripts/contenido';
+import { armarGrilla, clave, respuestaDe, type Palabra } from '../../src/juegos/Crucigrama/grilla';
 import { aleatorio, barajar, semillaDe } from '../../src/juegos/azar';
 import { dificultadDe, type Dificultad } from '../../src/juegos/ambientes';
 import { descifrar } from '../../src/juegos/Cesar/clave';
-import { avanzar, generar as generarLaberinto, libre, type Punto } from '../../src/juegos/Laberinto/mapa';
+import { armarMapa, avanzar, generar as generarLaberinto, libre, recorrido, type Mapa, type Punto } from '../../src/juegos/Laberinto/mapa';
 import { anguloFinal, gajoBajo } from '../../src/juegos/Ruleta/giro';
 import { direccionesDe, generar as generarSopa, limpiar, linea, type Direccion } from '../../src/juegos/SopaLetras/tablero';
 import { prepararDibujo } from '../../src/juegos/Colorear/dibujo';
@@ -136,6 +137,32 @@ function bfs(muros: boolean[][], meta: Punto): Punto[] | null {
   return null;
 }
 
+/**
+ * Con gotas: sigue el recorrido completo (salida → gotas → meta) deslizando. Cada deslizamiento
+ * tiene que recorrer justo las baldosas que siguen en el recorrido (para en cruces y callejones).
+ */
+function jugarConLlaves(mapa: Mapa): number {
+  const ruta = recorrido(mapa);
+  const juntadas = new Set<string>();
+  let i = 0;
+  let movidas = 0;
+  while (i < ruta.length - 1) {
+    const pos = ruta[i];
+    const sig = ruta[i + 1];
+    const tramo = avanzar(mapa.muros, pos, sig.x - pos.x, sig.y - pos.y, mapa.meta);
+    expect(tramo.length).toBeGreaterThan(0);
+    tramo.forEach((t, k) => {
+      expect(t).toEqual(ruta[i + 1 + k]);
+      if (mapa.llaves.some((g) => g.x === t.x && g.y === t.y)) juntadas.add(`${t.x},${t.y}`);
+    });
+    i += tramo.length;
+    if (++movidas > 2000) throw new Error('no llega');
+  }
+  expect(ruta[ruta.length - 1]).toEqual(mapa.meta);
+  expect(juntadas.size).toBe(mapa.llaves.length);
+  return movidas;
+}
+
 /** Juega como ella: en cada cruce desliza hacia donde sigue el camino. Devuelve cuántos deslizamientos. */
 function resolver(muros: boolean[][], meta: Punto): number {
   const camino = bfs(muros, meta)!;
@@ -197,11 +224,51 @@ describe('laberinto', () => {
   for (const d of delTipo('laberinto')) {
     it(`día ${d.dia}: se puede llegar a la meta deslizando`, () => {
       const lado = (d.config.tamano as number) ?? { facil: 7, medio: 9, dificil: 11 }[nivelDe(d)];
-      const muros = generarLaberinto(lado, lado, (d.config.semilla as number) ?? 7);
-      const meta = { x: muros[0].length - 2, y: muros.length - 2 };
-      expect(resolver(muros, meta)).toBeGreaterThan(3);
+      const mapa = armarMapa(lado, lado, (d.config.semilla as number) ?? 7, {
+        llaves: d.config.llaves as number | undefined,
+        ramas: d.config.ramas as number | undefined,
+      });
+      expect(mapa.llaves).toHaveLength((d.config.llaves as number | undefined) ?? 0);
+      expect(jugarConLlaves(mapa)).toBeGreaterThan(3);
     });
   }
+
+  it('con ramas sigue siendo perfecto y tiene más cruces que sin ramas', () => {
+    const cruces = (m: boolean[][]) => {
+      let n = 0;
+      for (let y = 1; y < m.length; y += 2)
+        for (let x = 1; x < m[0].length; x += 2) if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !m[y + dy][x + dx]).length >= 3) n++;
+      return n;
+    };
+    for (const lado of [14, 24, 30]) {
+      const m = generarLaberinto(lado, lado, 315, 0.3);
+      let celdas = 0;
+      for (let y = 1; y < m.length; y += 2) for (let x = 1; x < m[0].length; x += 2) if (bfs(m, { x, y })) celdas++;
+      expect(celdas).toBe(lado * lado);
+      expect(cruces(m)).toBeGreaterThan(cruces(generarLaberinto(lado, lado, 315)));
+    }
+  });
+
+  it('sin ramas el laberinto es el mismo de antes (los días ya jugados no cambian)', () => {
+    expect(armarMapa(9, 9, 5).muros).toEqual(generarLaberinto(9, 9, 5));
+    expect(armarMapa(9, 9, 5).meta).toEqual({ x: 17, y: 17 });
+  });
+
+  it('las gotas van en callejones sin salida, separadas, y la meta queda lejos', () => {
+    for (let semilla = 1; semilla <= 15; semilla++) {
+      const m = armarMapa(24, 24, semilla, { llaves: 3, ramas: 0.3 });
+      expect(m.llaves).toHaveLength(3);
+      const claves = new Set(m.llaves.map((k) => `${k.x},${k.y}`));
+      expect(claves.size).toBe(3);
+      for (const k of m.llaves) {
+        const salidas = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => libre(m.muros, k.x + dx, k.y + dy)).length;
+        expect(salidas, 'callejón sin salida').toBe(1);
+        expect(`${k.x},${k.y}`).not.toBe(`${m.meta.x},${m.meta.y}`);
+      }
+      expect(m.meta.x + m.meta.y).toBeGreaterThan(4);
+      jugarConLlaves(m);
+    }
+  });
 
   it('también con los tamaños por dificultad y otras semillas', () => {
     for (const lado of [7, 9, 11])
@@ -333,4 +400,33 @@ describe('pizzeria', () => {
       }
     }
   });
+});
+
+describe('crucigrama', () => {
+  for (const d of delTipo('crucigrama')) {
+    it(`día ${d.dia}: las palabras caben, se cruzan bien y llenan la grilla`, () => {
+      const palabras = d.config.palabras as Palabra[];
+      expect(revisarCrucigrama(palabras, d.respuestas!)).toEqual([]);
+      const g = armarGrilla(palabras);
+      const partes = d.respuestas![0].split('|').map(letrasCrucigrama);
+      const letras: Record<string, string> = {};
+      g.celdas.forEach((cs, i) => cs.forEach((c, k) => (letras[clave(c.x, c.y)] = partes[i][k].toUpperCase())));
+      expect(respuestaDe(g, letras).toLowerCase()).toBe(partes.join('|'));
+      // todas las palabras se conectan (se puede llegar de una a otra por los cruces)
+      const vistas = new Set([0]);
+      for (let cambio = true; cambio; ) {
+        cambio = false;
+        for (const c of g.casillas.values())
+          if (c.palabras.some((p) => vistas.has(p)))
+            for (const p of c.palabras)
+              if (!vistas.has(p)) {
+                vistas.add(p);
+                cambio = true;
+              }
+      }
+      expect(vistas.size).toBe(palabras.length);
+      expect(g.ancho).toBeLessThanOrEqual(13);
+      expect(g.alto).toBeLessThanOrEqual(13);
+    });
+  }
 });

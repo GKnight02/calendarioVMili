@@ -194,3 +194,112 @@
     animation: none;
   }
 }
+
+/* ===== Jardín grande: la cámara sigue a la ficha ===== */
+.conCamara {
+  max-width: 460px;
+}
+
+/* bordes en bandas duras: se siente que el jardín sigue más allá */
+.vineta {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--noche) 55%, transparent) 0 6px, color-mix(in srgb, var(--noche) 25%, transparent) 6px 12px, transparent 12px calc(100% - 12px), color-mix(in srgb, var(--noche) 25%, transparent) calc(100% - 12px) calc(100% - 6px), color-mix(in srgb, var(--noche) 55%, transparent) calc(100% - 6px)),
+    linear-gradient(color-mix(in srgb, var(--noche) 55%, transparent) 0 6px, color-mix(in srgb, var(--noche) 25%, transparent) 6px 12px, transparent 12px calc(100% - 12px), color-mix(in srgb, var(--noche) 25%, transparent) calc(100% - 12px) calc(100% - 6px), color-mix(in srgb, var(--noche) 55%, transparent) calc(100% - 6px));
+}
+
+.cartelito {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  padding: var(--e1) var(--e3) 6px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  white-space: nowrap;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    inset 0 -4px 0 0 var(--crema),
+    0 0 0 3px var(--noche),
+    0 0 18px var(--luz-hueso);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: cartelito 1800ms var(--rebote) both;
+}
+
+@keyframes cartelito {
+  0% {
+    transform: translate(-50%, -14px) scale(0.6);
+    opacity: 0;
+  }
+  14%,
+  82% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -10px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* frasquitos que se llenan con cada gota */
+.frascos {
+  display: flex;
+  gap: var(--e2);
+}
+
+.frasco {
+  position: relative;
+  width: 20px;
+  height: 26px;
+  background: color-mix(in srgb, var(--azul-claro) 18%, var(--noche));
+  box-shadow:
+    inset 0 0 0 3px var(--noche),
+    inset 0 6px 0 0 var(--crema),
+    0 3px 0 0 var(--noche);
+}
+
+.frasco::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: 0;
+  background: var(--azul-claro);
+  box-shadow: inset 3px 0 0 0 var(--hueso);
+  transition: height 500ms var(--rebote);
+}
+
+.frasco.lleno {
+  animation: frasco 600ms var(--elastico);
+  box-shadow:
+    inset 0 0 0 3px var(--noche),
+    inset 0 6px 0 0 var(--crema),
+    0 3px 0 0 var(--noche),
+    0 0 14px color-mix(in srgb, var(--azul-claro) 70%, transparent);
+}
+
+.frasco.lleno::after {
+  height: 14px;
+}
+
+@keyframes frasco {
+  40% {
+    transform: translateY(-6px) rotate(-8deg) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartelito,
+  .frasco.lleno {
+    animation: none;
+  }
+  .frasco::after {
+    transition: none;
+  }
+}

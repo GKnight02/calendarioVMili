@@ -53,6 +53,8 @@ export const AMBIENTES: Record<string, Ambiente> = {
   detective: { adornos: ['estrella', 'postre', 'corazon'] },
   peluchera: { adornos: ['osito', 'estrella', 'corazon'], icono: 'osito', rotulo: 'Peluchera' },
   estrellas: { adornos: ['girasol', 'estrella', 'luna'], icono: 'girasol', rotulo: 'Búho sabio' },
+  cuaderno: { adornos: ['girasol', 'ferrero', 'crepe'], icono: 'lapiz' },
+  medianoche: { adornos: ['chocolate', 'palomitas', 'pizza'], icono: 'luna' },
 };
 
 export function ambienteDe(nombre: unknown): (Ambiente & { nombre: string }) | null {

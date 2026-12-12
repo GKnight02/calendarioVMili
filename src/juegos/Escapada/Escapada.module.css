@@ -1,0 +1,1041 @@
+.zona {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+}
+
+/*
+ * El pasillo mide 90 u de alto. Con 1 u = 3 px (celular) o 4 px (compu), cada píxel de sprite
+ * ocupa justo 1 u: escala entera, nítida.
+ */
+.escena {
+  --k: 3;
+  --u: calc(var(--k) * 1px);
+  --escala: var(--k);
+  --cam: 0;
+  position: relative;
+  width: 100%;
+  height: calc(90 * var(--u));
+  overflow: hidden;
+  background: var(--cielo-alto);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 0 0 2px color-mix(in srgb, var(--azul-claro) 25%, transparent);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (min-width: 700px) {
+  .escena {
+    --k: 4;
+  }
+}
+
+.mundo {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--largo) * var(--u));
+  will-change: transform;
+}
+
+/* ===== Pared, ventanas y luz de luna ===== */
+.pared {
+  position: absolute;
+  inset: 0 0 calc(24 * var(--u)) 0;
+  background:
+    linear-gradient(var(--madera) 0 calc(4 * var(--u)), var(--noche) calc(4 * var(--u)) calc(5 * var(--u)), transparent calc(5 * var(--u))),
+    linear-gradient(transparent 0 calc(48 * var(--u)), var(--noche) calc(48 * var(--u)) calc(49 * var(--u)), var(--madera) calc(49 * var(--u)) calc(51 * var(--u)), color-mix(in srgb, var(--madera) 70%, var(--noche)) calc(51 * var(--u))),
+    repeating-linear-gradient(90deg, var(--violeta) 0 calc(10 * var(--u)), color-mix(in srgb, var(--violeta) 75%, var(--azul-noche)) calc(10 * var(--u)) calc(12 * var(--u)));
+}
+
+/* zócalo con tablitas */
+.pared::after {
+  content: '';
+  position: absolute;
+  inset: calc(51 * var(--u)) 0 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(22 * var(--u)), color-mix(in srgb, var(--noche) 45%, transparent) calc(22 * var(--u)) calc(23 * var(--u)));
+}
+
+.ventana {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(11 * var(--u));
+  width: calc(32 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+.cielo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, var(--hueso) 0 1px, transparent 1.5px) calc(var(--cam) * var(--u) * 0.55) 0 / calc(9 * var(--u)) calc(7 * var(--u)),
+    radial-gradient(circle, var(--girasol) 0 1px, transparent 1.5px) calc(var(--cam) * var(--u) * 0.4 + 11px) 5px / calc(13 * var(--u)) calc(11 * var(--u)),
+    linear-gradient(var(--cielo-alto) 0 45%, var(--cielo-medio) 45% 75%, var(--violeta) 75%);
+}
+
+.luna {
+  position: absolute;
+  left: calc(6 * var(--u));
+  top: calc(4 * var(--u));
+  --escala: var(--k);
+  transform: translateX(calc((var(--cam) - var(--x) + 60) * var(--u) * 0.12));
+  filter: drop-shadow(0 0 10px var(--luz-hueso));
+}
+
+.marcoVentana {
+  position: absolute;
+  inset: calc(-2 * var(--u));
+  background:
+    linear-gradient(90deg, transparent calc(50% - var(--u)), var(--crema) calc(50% - var(--u)) calc(50% + var(--u)), transparent calc(50% + var(--u))),
+    linear-gradient(transparent calc(50% - var(--u)), var(--crema) calc(50% - var(--u)) calc(50% + var(--u)), transparent calc(50% + var(--u)));
+  box-shadow:
+    inset 0 0 0 calc(2 * var(--u)) var(--crema),
+    inset 0 0 0 calc(3 * var(--u)) var(--noche),
+    0 0 0 var(--u) var(--noche),
+    0 calc(3 * var(--u)) 0 0 var(--madera);
+}
+
+/* rayo de luna: dos bandas de corte duro que caen hasta el piso */
+.haz {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: calc(58 * var(--u));
+  height: calc(49 * var(--u));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--hueso) 9%, transparent) 0 55%, color-mix(in srgb, var(--hueso) 5%, transparent) 55%);
+  clip-path: polygon(0 0, 55% 0, 100% 100%, 40% 100%);
+  pointer-events: none;
+  animation: titila 5s var(--ola) infinite;
+}
+
+@keyframes titila {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.reloj {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(16 * var(--u));
+  padding: calc(1 * var(--u)) calc(3 * var(--u));
+  font-family: 'VT323', monospace;
+  font-size: calc(9 * var(--u));
+  line-height: 1;
+  color: var(--fresa);
+  background: var(--noche);
+  box-shadow:
+    0 0 0 var(--u) var(--madera),
+    0 0 0 calc(2 * var(--u)) var(--noche),
+    0 0 12px var(--luz-fresa);
+  text-shadow: 0 0 6px var(--luz-fresa);
+}
+
+.dosPuntos {
+  animation: dosPuntos 1s steps(2, jump-none) infinite;
+}
+
+@keyframes dosPuntos {
+  50% {
+    visibility: hidden;
+  }
+}
+
+.cuadro {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(14 * var(--u));
+  padding: calc(2 * var(--u));
+  background: var(--azul-noche);
+  box-shadow:
+    0 0 0 var(--u) var(--girasol-oscuro),
+    0 0 0 calc(2 * var(--u)) var(--noche),
+    calc(2 * var(--u)) calc(2 * var(--u)) 0 calc(2 * var(--u)) color-mix(in srgb, var(--noche) 40%, transparent);
+  transform: rotate(calc((var(--i) - 1) * 3deg));
+  --escala: var(--k);
+}
+
+.mueble {
+  position: absolute;
+  left: calc(var(--x) * var(--u) + 40 * var(--u));
+  bottom: calc(18 * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(16 * var(--u));
+  background:
+    linear-gradient(var(--caramelo) 0 calc(3 * var(--u)), var(--noche) calc(3 * var(--u)) calc(4 * var(--u)), var(--madera) calc(4 * var(--u)));
+  box-shadow: 0 0 0 var(--u) var(--noche);
+}
+
+.florero {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  --escala: var(--k);
+}
+
+/* ===== Piso ===== */
+.piso {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: calc(24 * var(--u));
+  background:
+    linear-gradient(var(--noche) 0 var(--u), transparent var(--u)),
+    repeating-linear-gradient(90deg, transparent 0 calc(13 * var(--u)), color-mix(in srgb, var(--noche) 50%, transparent) calc(13 * var(--u)) calc(14 * var(--u))),
+    repeating-linear-gradient(0deg, var(--madera) 0 calc(5 * var(--u)), color-mix(in srgb, var(--madera) 80%, var(--noche)) calc(5 * var(--u)) calc(6 * var(--u)));
+}
+
+.tabla {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  bottom: 0;
+  width: calc(var(--ancho) * var(--u) - var(--u));
+  height: calc(23 * var(--u));
+  background:
+    linear-gradient(115deg, transparent 0 42%, var(--noche) 42% 46%, transparent 46% 60%, var(--noche) 60% 63%, transparent 63%),
+    color-mix(in srgb, var(--madera) 55%, var(--noche));
+  transform-origin: 50% 100%;
+}
+
+.cruje {
+  animation: cruje 420ms var(--rebote);
+}
+
+@keyframes cruje {
+  30% {
+    transform: translateY(calc(1 * var(--u))) scaleY(0.94);
+    background-color: var(--fresa);
+  }
+}
+
+/* ===== Antojos, perrito, refri y caballero ===== */
+.antojo {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  bottom: calc(30 * var(--u));
+  transform: translateX(-50%);
+  animation: flotar 1.6s var(--ola) infinite;
+  animation-delay: calc(var(--i) * -0.4s);
+}
+
+@keyframes flotar {
+  50% {
+    transform: translate(-50%, calc(-3 * var(--u)));
+  }
+}
+
+.halo {
+  position: absolute;
+  inset: calc(-5 * var(--u));
+  background: radial-gradient(circle, color-mix(in srgb, var(--girasol) 35%, transparent) 0 40%, color-mix(in srgb, var(--girasol) 15%, transparent) 40% 62%, transparent 62%);
+}
+
+.recogido {
+  animation: recoger 520ms var(--elastico) forwards;
+}
+
+@keyframes recoger {
+  40% {
+    transform: translate(-50%, calc(-12 * var(--u))) scale(1.4);
+  }
+  100% {
+    transform: translate(-50%, calc(-30 * var(--u))) scale(0);
+  }
+}
+
+.perro {
+  --escala: calc(var(--k) * 2);
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  bottom: calc(16 * var(--u));
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+}
+
+.perro > canvas {
+  position: relative;
+}
+
+/* cojín donde duerme */
+.cojin {
+  position: absolute;
+  left: calc(-2 * var(--u));
+  right: calc(2 * var(--u));
+  bottom: calc(-2 * var(--u));
+  height: calc(9 * var(--u));
+  background:
+    linear-gradient(var(--noche) 0 var(--u), var(--fresa) var(--u) calc(5 * var(--u)), color-mix(in srgb, var(--fresa) 60%, var(--noche)) calc(5 * var(--u)) calc(8 * var(--u)), var(--noche) calc(8 * var(--u)));
+  box-shadow:
+    inset var(--u) 0 0 0 var(--noche),
+    inset calc(-1 * var(--u)) 0 0 0 var(--noche);
+}
+
+.cojin::after {
+  content: '';
+  position: absolute;
+  left: calc(3 * var(--u));
+  right: calc(3 * var(--u));
+  top: calc(3 * var(--u));
+  height: var(--u);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hueso) 70%, var(--fresa)) 0 calc(3 * var(--u)), transparent calc(3 * var(--u)) calc(5 * var(--u)));
+}
+
+/* cono de mirada: sale de los ojos hacia el pasillo cuando despierta */
+.vista {
+  position: absolute;
+  right: calc(100% - 9 * var(--u));
+  bottom: calc(-5 * var(--u));
+  width: calc(150 * var(--u));
+  height: calc(44 * var(--u));
+  clip-path: polygon(100% 44%, 0 0, 0 100%, 100% 60%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--fresa)) 6%, transparent) 0 35%, color-mix(in srgb, var(--c, var(--fresa)) 14%, transparent) 35% 70%, color-mix(in srgb, var(--c, var(--fresa)) 26%, transparent) 70%);
+  transform-origin: 100% 50%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.inquieto .vista {
+  --c: var(--girasol);
+  visibility: visible;
+  animation: vistaDuda 700ms steps(2, jump-none) infinite;
+}
+
+.despierto .vista {
+  --c: var(--fresa);
+  visibility: visible;
+  animation: vistaAbre 300ms var(--elastico) both;
+}
+
+@keyframes vistaDuda {
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes vistaAbre {
+  0% {
+    transform: scaleX(0.2) scaleY(0.4);
+  }
+}
+
+.dormido {
+  animation: respira 2.4s var(--ola) infinite;
+}
+
+@keyframes respira {
+  50% {
+    transform: translateX(-50%) scaleY(1.04);
+  }
+}
+
+.inquieto {
+  animation: inquieto 260ms var(--suave) infinite;
+}
+
+@keyframes inquieto {
+  50% {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+}
+
+.despierto {
+  animation: ladra 320ms var(--rebote) infinite;
+}
+
+@keyframes ladra {
+  50% {
+    transform: translateX(-50%) translateY(calc(-2 * var(--u)));
+  }
+}
+
+.burbuja {
+  position: absolute;
+  left: calc(4 * var(--u));
+  top: calc(22 * var(--u));
+  display: flex;
+  gap: var(--u);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: calc(14 * var(--u));
+  line-height: 1;
+  color: var(--hueso);
+  animation: burbuja 380ms var(--elastico) both;
+}
+
+.inquieto .burbuja {
+  color: var(--girasol);
+}
+
+.despierto .burbuja {
+  color: var(--fresa);
+  text-shadow: 0 0 8px var(--luz-fresa);
+}
+
+@keyframes burbuja {
+  0% {
+    transform: scale(0);
+  }
+}
+
+.burbuja i {
+  font-style: normal;
+  font-size: calc(5 * var(--u));
+  animation: zeta 2.4s var(--suave) infinite;
+}
+
+.burbuja i:nth-child(2) {
+  animation-delay: 0.8s;
+  font-size: calc(6 * var(--u));
+}
+
+.burbuja i:nth-child(3) {
+  animation-delay: 1.6s;
+  font-size: calc(8 * var(--u));
+}
+
+@keyframes zeta {
+  0% {
+    transform: translate(0, 0);
+    visibility: visible;
+  }
+  80% {
+    transform: translate(calc(3 * var(--u)), calc(-8 * var(--u)));
+    visibility: visible;
+  }
+  81%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+.refri {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  bottom: calc(16 * var(--u));
+  transform: translateX(-50%);
+  --escala: calc(var(--k) * 2);
+}
+
+.abierta {
+  animation: abrirRefri 600ms var(--rebote);
+}
+
+@keyframes abrirRefri {
+  30% {
+    transform: translateX(-50%) scale(1.06, 0.95);
+  }
+}
+
+.luzRefri {
+  position: absolute;
+  left: -60%;
+  right: -10%;
+  bottom: calc(-16 * var(--u));
+  height: 130%;
+  background: radial-gradient(ellipse at 60% 70%, color-mix(in srgb, var(--girasol) 40%, transparent) 0 30%, color-mix(in srgb, var(--girasol) 18%, transparent) 30% 55%, transparent 55%);
+  animation: luzRefri 700ms var(--suave) both;
+}
+
+@keyframes luzRefri {
+  0% {
+    transform: scale(0.3);
+  }
+}
+
+.helado {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  --escala: var(--k);
+  animation: sacarHelado 900ms var(--elastico) 300ms both;
+}
+
+@keyframes sacarHelado {
+  0% {
+    transform: translate(-50%, 40%) scale(0);
+  }
+  100% {
+    transform: translate(-130%, -110%) scale(1);
+  }
+}
+
+.caballero {
+  position: absolute;
+  left: 0;
+  bottom: calc(18 * var(--u));
+  filter: drop-shadow(0 var(--u) 0 color-mix(in srgb, var(--noche) 60%, transparent));
+}
+
+.anda {
+  animation: puntitas 340ms var(--ola) infinite;
+}
+
+@keyframes puntitas {
+  50% {
+    transform: translateY(calc(-2 * var(--u)));
+  }
+}
+
+.regresa {
+  transition: left 600ms var(--suave);
+}
+
+.asustado {
+  animation: susto 500ms var(--rebote);
+}
+
+@keyframes susto {
+  30% {
+    transform: translateY(calc(-8 * var(--u))) rotate(-6deg);
+  }
+}
+
+.sudor {
+  position: absolute;
+  right: calc(3 * var(--u));
+  top: calc(-2 * var(--u));
+  --escala: 1;
+  animation: sudor 900ms var(--suave) infinite;
+}
+
+@media (min-width: 700px) {
+  .sudor {
+    --escala: 2;
+  }
+}
+
+@keyframes sudor {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(calc(6 * var(--u)));
+  }
+}
+
+/* ===== El guardián: panel grande sobre el pasillo ===== */
+.guardian {
+  --tono: var(--hoja);
+  --esc: 3;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  padding: var(--e2) var(--e3);
+  color: var(--hueso);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--tono) 22%, var(--azul-noche)) 0 30%, var(--azul-noche) 30%);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 0 0 3px var(--tono),
+    inset 0 -6px 0 0 color-mix(in srgb, var(--noche) 50%, transparent);
+  transition: background 300ms var(--suave);
+}
+
+@media (min-width: 700px) {
+  .guardian {
+    --esc: 5;
+  }
+}
+
+.guardian_inquieto {
+  --tono: var(--girasol);
+  animation: alertaGuardian 520ms var(--ola) infinite;
+}
+
+.guardian_despierto {
+  --tono: var(--fresa);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 0 0 3px var(--tono),
+    inset 0 -6px 0 0 color-mix(in srgb, var(--noche) 50%, transparent),
+    0 0 26px -4px var(--luz-fresa);
+  animation: sacudeGuardian 300ms var(--rebote) infinite;
+}
+
+@keyframes alertaGuardian {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes sacudeGuardian {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* el retrato: el perrito en su cojín, a escala entera */
+.retrato {
+  position: relative;
+  width: calc(36px * var(--esc));
+  height: calc(17px * var(--esc));
+  overflow: hidden;
+  background: color-mix(in srgb, var(--noche) 55%, var(--azul-noche));
+  box-shadow: inset 0 0 0 2px var(--noche);
+}
+
+.cojinRetrato {
+  position: absolute;
+  left: calc(1px * var(--esc));
+  right: calc(1px * var(--esc));
+  bottom: 0;
+  height: calc(4px * var(--esc));
+  background: linear-gradient(var(--fresa) 0 50%, color-mix(in srgb, var(--fresa) 60%, var(--noche)) 50%);
+  box-shadow: 0 calc(-1px * var(--esc)) 0 0 var(--noche);
+}
+
+.perroRetrato {
+  --escala: var(--esc);
+  position: absolute;
+  left: calc(2px * var(--esc));
+  bottom: calc(1px * var(--esc));
+  transform-origin: 50% 100%;
+}
+
+.guardian_dormido .perroRetrato {
+  animation: respiraRetrato 2.4s var(--ola) infinite;
+}
+
+.guardian_inquieto .perroRetrato {
+  animation: orejaRetrato 260ms var(--suave) infinite;
+}
+
+.guardian_despierto .perroRetrato {
+  animation: ladraRetrato 320ms var(--rebote) infinite;
+}
+
+@keyframes respiraRetrato {
+  50% {
+    transform: scaleY(1.05);
+  }
+}
+
+@keyframes orejaRetrato {
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes ladraRetrato {
+  50% {
+    transform: translateY(calc(-2px * var(--esc)));
+  }
+}
+
+.burbujaRetrato {
+  position: absolute;
+  left: calc(4px * var(--esc));
+  top: calc(1px * var(--esc));
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: calc(7px * var(--esc));
+  line-height: 1;
+  color: var(--hueso);
+  animation: burbuja 380ms var(--elastico) both;
+}
+
+.guardian_inquieto .burbujaRetrato {
+  color: var(--girasol);
+}
+
+.guardian_despierto .burbujaRetrato {
+  color: var(--fresa);
+  text-shadow: 0 0 8px var(--luz-fresa);
+}
+
+.burbujaRetrato i {
+  font-style: normal;
+  font-size: calc(3px * var(--esc));
+  animation: zetaRetrato 2.4s var(--suave) infinite;
+}
+
+.burbujaRetrato i:nth-child(2) {
+  font-size: calc(4px * var(--esc));
+  animation-delay: 0.8s;
+}
+
+.burbujaRetrato i:nth-child(3) {
+  font-size: calc(5px * var(--esc));
+  animation-delay: 1.6s;
+}
+
+@keyframes zetaRetrato {
+  0% {
+    transform: translate(0, 0);
+    visibility: visible;
+  }
+  80% {
+    transform: translate(4px, -10px);
+    visibility: visible;
+  }
+  81%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+.textoGuardian {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.textoGuardian small {
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--azul-claro);
+}
+
+.textoGuardian strong {
+  font-family: var(--titulo);
+  font-size: var(--t-l);
+  line-height: 1.05;
+  color: var(--tono);
+  animation: cambiaEstado 380ms var(--elastico) both;
+}
+
+.textoGuardian span {
+  font-size: var(--t-s);
+  color: var(--crema);
+}
+
+@keyframes cambiaEstado {
+  0% {
+    transform: scale(0.7);
+  }
+}
+
+/* semáforo: rojo, amarillo, verde */
+.semaforo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  background: var(--noche);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--azul-claro) 40%, var(--noche));
+}
+
+.luz {
+  width: 16px;
+  height: 16px;
+  background: color-mix(in srgb, var(--c) 25%, var(--noche));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--noche) 60%, transparent);
+}
+
+.luzRoja {
+  --c: var(--fresa);
+  --brillo: var(--luz-fresa);
+}
+
+.luzAmarilla {
+  --c: var(--girasol);
+  --brillo: var(--luz-girasol);
+}
+
+.luzVerde {
+  --c: var(--hoja);
+  --brillo: color-mix(in srgb, var(--hoja) 70%, transparent);
+}
+
+.prendida {
+  background: var(--c);
+  box-shadow:
+    inset 3px 3px 0 0 color-mix(in srgb, var(--hueso) 45%, var(--c)),
+    0 0 14px var(--brillo);
+  animation: prender 300ms var(--elastico) both;
+}
+
+@keyframes prender {
+  0% {
+    transform: scale(0.6);
+  }
+}
+
+@media (max-width: 420px) {
+  .guardian {
+    gap: var(--e2);
+    padding: var(--e2);
+  }
+  .textoGuardian strong {
+    font-size: var(--t-m);
+  }
+  .textoGuardian span {
+    font-size: var(--t-xs);
+  }
+  .luz {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* luces prendidas: el perrito ladró */
+.luces::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--girasol) 22%, transparent);
+  pointer-events: none;
+  animation: luces 1.4s var(--suave) both;
+}
+
+@keyframes luces {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+}
+
+/* ojos abiertos: los bordes se tiñen de rojo */
+.peligro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 4px color-mix(in srgb, var(--fresa) 70%, transparent),
+    inset 0 0 0 10px color-mix(in srgb, var(--fresa) 25%, transparent);
+}
+
+.guau,
+.cartel {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 2;
+  padding: var(--e2) var(--e4) var(--e3);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-xl);
+  white-space: nowrap;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    inset 0 -5px 0 0 var(--crema),
+    0 0 0 var(--p) var(--noche);
+  transform: translate(-50%, -50%) rotate(-4deg);
+  animation: cartel 600ms var(--elastico) both;
+  pointer-events: none;
+}
+
+.cartel {
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -5px 0 0 var(--girasol-oscuro),
+    0 0 0 var(--p) var(--noche),
+    0 0 30px var(--luz-girasol);
+}
+
+@keyframes cartel {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-20deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-4deg);
+  }
+}
+
+.ayuda {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 2;
+  padding: 2px var(--e2);
+  font-size: var(--t-s);
+  white-space: nowrap;
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow: 0 0 0 2px var(--noche);
+  transform: translateX(-50%);
+  animation: ayuda 1.2s var(--ola) infinite;
+  pointer-events: none;
+}
+
+@keyframes ayuda {
+  50% {
+    transform: translate(-50%, -4px);
+  }
+}
+
+.mapa {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  z-index: 2;
+  height: 4px;
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+  pointer-events: none;
+}
+
+.marcaAntojo,
+.marcaRefri,
+.marcaCaballero {
+  position: absolute;
+  top: -3px;
+  width: 6px;
+  height: 10px;
+  margin-left: -3px;
+}
+
+.marcaAntojo {
+  background: var(--girasol-oscuro);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.marcaLista {
+  background: var(--girasol);
+}
+
+.marcaRefri {
+  right: -3px;
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.marcaCaballero {
+  left: 0;
+  width: 8px;
+  height: 12px;
+  margin-left: -4px;
+  top: -4px;
+  background: var(--azul-claro);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+/* ===== Botón para mantener ===== */
+.controles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e2);
+  width: 100%;
+}
+
+.botonAvanzar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e3);
+  width: min(100%, 380px);
+  min-height: 64px;
+  padding: var(--e2) var(--e4);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-l);
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 4px 0 0 color-mix(in srgb, var(--girasol) 50%, var(--hueso)),
+    inset 0 -8px 0 0 var(--girasol-oscuro),
+    0 0 0 var(--p) var(--noche),
+    0 0 26px -4px var(--luz-girasol);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.presionado {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 -3px 0 0 var(--girasol-oscuro),
+    0 0 0 var(--p) var(--noche),
+    0 0 34px var(--luz-girasol);
+}
+
+.botonAvanzar:disabled {
+  opacity: 0.6;
+}
+
+.flecha {
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 14px solid var(--noche);
+}
+
+.presionado .flecha {
+  animation: flecha 340ms var(--ola) infinite;
+}
+
+@keyframes flecha {
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.nota {
+  min-height: 1.4em;
+  font-size: var(--t-s);
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haz,
+  .dosPuntos,
+  .antojo,
+  .dormido,
+  .inquieto,
+  .despierto,
+  .burbuja,
+  .burbuja i,
+  .abierta,
+  .luzRefri,
+  .helado,
+  .anda,
+  .asustado,
+  .sudor,
+  .guardian_inquieto,
+  .guardian_despierto,
+  .perroRetrato,
+  .burbujaRetrato,
+  .burbujaRetrato i,
+  .textoGuardian strong,
+  .prendida,
+  .inquieto .vista,
+  .despierto .vista,
+  .luces::after,
+  .guau,
+  .cartel,
+  .ayuda,
+  .presionado .flecha,
+  .cruje {
+    animation: none;
+  }
+  .regresa {
+    transition: none;
+  }
+  .recogido {
+    animation: none;
+    visibility: hidden;
+  }
+  .helado {
+    transform: translate(-130%, -110%);
+  }
+}

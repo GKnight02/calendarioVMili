@@ -55,7 +55,10 @@ export const CAMPOS: Record<string, Campos> = {
   cesar: { obligatorios: ['enunciado', 'cifrado'], opcionales: ['desplazamiento', 'placeholder'], habilidad: false },
   rascagana: { obligatorios: ['enunciado'], opcionales: ['texto', 'sprite'], habilidad: true },
   ruleta: { obligatorios: ['enunciado', 'segmentos'], opcionales: [], habilidad: true },
-  laberinto: { obligatorios: ['enunciado'], opcionales: ['tamano', 'ancho', 'alto', 'semilla', 'niebla', 'meta'], habilidad: true },
+  laberinto: { obligatorios: ['enunciado'], opcionales: ['tamano', 'ancho', 'alto', 'semilla', 'niebla', 'meta', 'llaves', 'ramas'], habilidad: true },
+  crucigrama: { obligatorios: ['enunciado', 'palabras'], opcionales: [], habilidad: false },
+  cajafuerte: { obligatorios: ['enunciado'], opcionales: ['simbolos', 'largo', 'intentos', 'repetidos'], habilidad: true },
+  escapada: { obligatorios: ['enunciado'], opcionales: ['antojos', 'largo'], habilidad: true },
   diferencias: { obligatorios: ['enunciado'], opcionales: ['imagen_a', 'imagen_b', 'zonas', 'sprite', 'cambios'], habilidad: true },
   carta: { obligatorios: ['enunciado', 'lineas'], opcionales: ['firma', 'vinetas', 'revelacion'], habilidad: true },
 };
@@ -88,6 +91,62 @@ function cesar(texto: string, paso: number): string {
 
 function tieneTodo(valor: unknown): boolean {
   return JSON.stringify(valor ?? null).includes('TODO');
+}
+
+/** Los que usan los juegos si la config no trae los suyos (igual que sus componentes). */
+export const SIMBOLOS_CAJA = ['corazon', 'girasol', 'luna', 'nota', 'llave', 'tulipan'];
+export const ANTOJOS_ESCAPADA = ['chocolate', 'palomitas', 'pizza'];
+
+type PalabraCrucigrama = { pista?: unknown; fila?: unknown; col?: unknown; dir?: unknown; largo?: unknown };
+
+/** Letras de una respuesta del crucigrama tal como se escriben en la grilla. */
+export const letrasCrucigrama = (t: string) => comparable(t).replace(/[^a-z]/g, '');
+
+/**
+ * Cada palabra cabe en la grilla, mide lo que dice "largo", y donde dos palabras se cruzan
+ * ponen la misma letra. Si no, el crucigrama no se puede llenar.
+ */
+export function revisarCrucigrama(palabras: unknown, respuestas: string[]): string[] {
+  const errores: string[] = [];
+  if (!Array.isArray(palabras) || palabras.length < 2) return ['"palabras" necesita al menos 2 palabras'];
+  const ps = palabras as PalabraCrucigrama[];
+  ps.forEach((p, i) => {
+    if (typeof p.pista !== 'string' || !p.pista) errores.push(`la palabra ${i + 1} no tiene "pista"`);
+    if (p.dir !== 'h' && p.dir !== 'v') errores.push(`la palabra ${i + 1}: "dir" es "h" (horizontal) o "v" (vertical)`);
+    for (const k of ['fila', 'col', 'largo'] as const) {
+      if (!Number.isInteger(p[k]) || (p[k] as number) < (k === 'largo' ? 2 : 0)) errores.push(`la palabra ${i + 1}: "${k}" debe ser un número entero`);
+    }
+  });
+  if (errores.length) return errores;
+  ps.forEach((p, i) => {
+    const fin = ((p.dir === 'h' ? p.col : p.fila) as number) + (p.largo as number);
+    if (fin > 13) errores.push(`la palabra ${i + 1} se sale de la grilla (máximo 13 casillas por lado)`);
+  });
+  for (const r of respuestas) {
+    if (tieneTodo(r)) continue;
+    const partes = r.split('|').map(letrasCrucigrama);
+    if (partes.length !== ps.length) {
+      errores.push(`la respuesta debe tener ${ps.length} palabras unidas por |, en el orden de "palabras"`);
+      continue;
+    }
+    const grilla = new Map<string, { letra: string; palabra: number }>();
+    partes.forEach((w, i) => {
+      const p = ps[i];
+      if (w.length !== p.largo) errores.push(`"${w.toUpperCase()}" tiene ${w.length} letras, pero la palabra ${i + 1} dice "largo": ${p.largo}`);
+      for (let k = 0; k < Math.min(w.length, p.largo as number); k++) {
+        const x = (p.col as number) + (p.dir === 'h' ? k : 0);
+        const y = (p.fila as number) + (p.dir === 'v' ? k : 0);
+        const antes = grilla.get(`${x},${y}`);
+        if (antes && antes.letra !== w[k]) {
+          errores.push(`las palabras ${antes.palabra + 1} y ${i + 1} se cruzan en fila ${y}, col ${x} con letras distintas (${antes.letra.toUpperCase()} y ${w[k].toUpperCase()})`);
+        }
+        grilla.set(`${x},${y}`, { letra: w[k], palabra: i });
+      }
+    });
+  }
+  const inicios = ps.map((p) => `${p.fila},${p.col},${p.dir}`);
+  if (new Set(inicios).size !== inicios.length) errores.push('dos palabras empiezan en la misma casilla y dirección');
+  return errores;
 }
 
 /** Errores (impiden generar) y avisos (TODO pendientes, archivos que faltan). */
@@ -239,6 +298,29 @@ export function revisar(dias: DiaContenido[], raiz?: string): { errores: string[
       if (!Object.keys(pedidos).length) e('"pedidos" no puede estar vacío');
     }
     if (d.tipo === 'colorear' && typeof config.dibujo !== 'string') e('"dibujo" es el nombre de un sprite');
+    if (d.tipo === 'crucigrama') for (const m of revisarCrucigrama(config.palabras, d.respuestas ?? [])) e(m);
+    if (d.tipo === 'cajafuerte') {
+      const simbolos = (config.simbolos as unknown[] | undefined) ?? SIMBOLOS_CAJA;
+      const largo = (config.largo as number | undefined) ?? 4;
+      if (!Number.isInteger(largo) || largo < 3 || largo > 5) e('"largo" va de 3 a 5');
+      if (simbolos.length < 4 || simbolos.length > 8) e('"simbolos" necesita de 4 a 8 sprites');
+      if (new Set(simbolos).size !== simbolos.length) e('hay símbolos repetidos');
+      if (!config.repetidos && simbolos.length < largo) e('sin "repetidos" hacen falta al menos tantos símbolos como "largo"');
+      if (config.intentos !== undefined && (!Number.isInteger(config.intentos) || (config.intentos as number) < 5)) e('"intentos" debe ser 5 o más');
+      if (d.puntaje_min !== 1) e('"puntaje_min" debe ser 1 (se envía al abrir la caja)');
+    }
+    if (d.tipo === 'escapada') {
+      const antojos = (config.antojos as unknown[] | undefined) ?? ANTOJOS_ESCAPADA;
+      if (antojos.length < 1 || antojos.length > 5) e('"antojos" lleva de 1 a 5 sprites');
+      if (d.puntaje_min !== antojos.length) e(`"puntaje_min" debe ser ${antojos.length}, uno por antojo`);
+      if (config.largo !== undefined && (typeof config.largo !== 'number' || config.largo < 300 || config.largo > 1200)) e('"largo" va de 300 a 1200');
+    }
+    if (d.tipo === 'laberinto') {
+      const lado = Math.max(Number(config.tamano ?? 0), Number(config.ancho ?? 0), Number(config.alto ?? 0));
+      if (lado > 30) e('el laberinto llega hasta 30 celdas por lado');
+      if (config.llaves !== undefined && (!Number.isInteger(config.llaves) || (config.llaves as number) < 0 || (config.llaves as number) > 5)) e('"llaves" va de 0 a 5');
+      if (config.ramas !== undefined && (typeof config.ramas !== 'number' || config.ramas < 0 || config.ramas > 1)) e('"ramas" va de 0 a 1');
+    }
     if (d.tipo === 'sopaletras') {
       const limpias = (config.palabras as string[]).map((p) => comparable(p).replace(/[^a-z]/g, ''));
       if (new Set(limpias).size !== limpias.length) e('hay palabras repetidas');

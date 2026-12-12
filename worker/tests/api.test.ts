@@ -103,10 +103,11 @@ describe('respuestas', () => {
     }
     const dia1 = await (await pedir('/api/dias/1', cookie)).text();
     expect(dia1).not.toMatch(/rara/i);
-    const ahorcado = await (await pedir('/api/dias/15', cookie)).json<any>();
-    expect(ahorcado.config.mascara).toBe('_______ ______');
-    expect(ahorcado.config.mascaras).toEqual(['_______ ______', '_______', '_____ ________', '____ __ _____']);
-    expect(JSON.stringify(ahorcado)).not.toMatch(/rocher|girasol|volteada|fresa/i);
+    // el crucigrama manda dónde va cada palabra y su pista, nunca las letras
+    const crucigrama = await (await pedir('/api/dias/15', cookie)).json<any>();
+    expect(crucigrama.tipo).toBe('crucigrama');
+    expect(crucigrama.config.palabras).toHaveLength(10);
+    expect(JSON.stringify(crucigrama)).not.toMatch(/rivera|bonobon|brasa|polluelo|girasol|pizza|gomitas|princesa|peluche|helado/i);
     const ruleta = await (await pedir('/api/dias/21', cookie)).json<any>();
     expect(ruleta.config.segmentos).toHaveLength(6);
     expect(ruleta.config).not.toHaveProperty('gana');
@@ -203,18 +204,33 @@ describe('respuestas', () => {
     expect((await pedir('/api/dias/1/responder', cookie, { respuesta: 'rara' })).status).toBe(429);
   });
 
-  it('el ahorcado revela posiciones de una letra en cada palabra', async () => {
+  it('el crucigrama dice qué palabras están bien, sin decir cuáles son', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-15' });
     const cookie = await entrar();
-    const r = await (await pedir('/api/dias/15/letra', cookie, { letra: 'R' })).json<any>();
-    expect(r.posiciones).toEqual([2, 3, 5, 8, 13]);
-    const r2 = await (await pedir('/api/dias/15/letra', cookie, { letra: 'R', palabra: 1 })).json<any>();
-    expect(r2.posiciones).toEqual([2]);
-    expect((await pedir('/api/dias/15/letra', cookie, { letra: 'R', palabra: 9 })).status).toBe(400);
-    const sola = await (await pedir('/api/dias/15/responder', cookie, { respuesta: 'ferrero rocher' })).json<any>();
-    expect(sola.correcto).toBe(false);
-    const fin = await (await pedir('/api/dias/15/responder', cookie, { respuesta: 'ferrero rocher|girasol|crema volteada|jugo de fresa' })).json<any>();
+    const buenas = 'RIVERA|BONOBON|BRASA|POLLUELO|GIRASOL|PIZZA|GOMITAS|PRINCESA|PELUCHE|HELADO'.split('|');
+    const casi = [...buenas];
+    casi[1] = 'BONOBIN';
+    casi[7] = 'PRINCIPE';
+    const r = await (await pedir('/api/dias/15/responder', cookie, { respuesta: casi.join('|') })).json<any>();
+    expect(r.correcto).toBe(false);
+    expect(r.partes).toEqual(buenas.map((_, i) => i !== 1 && i !== 7));
+    expect(JSON.stringify(r)).not.toMatch(/bonobon|princesa/i);
+    // con menos palabras no hay ninguna buena (no se puede ir probando de a una)
+    const corta = await (await pedir('/api/dias/15/responder', cookie, { respuesta: buenas.slice(0, 3).join('|') })).json<any>();
+    expect(corta.partes.every((p: boolean) => !p)).toBe(true);
+    const fin = await (await pedir('/api/dias/15/responder', cookie, { respuesta: buenas.join('|').toLowerCase() })).json<any>();
     expect(fin.correcto).toBe(true);
+    expect(fin.partes).toBeUndefined();
+  });
+
+  it('la caja fuerte y la escapada son de habilidad', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-18' });
+    const cookie = await entrar();
+    expect((await (await pedir('/api/dias/17', cookie)).json<any>()).tipo).toBe('cajafuerte');
+    expect((await (await pedir('/api/dias/17/puntaje', cookie, { puntaje: 1 })).json<any>()).correcto).toBe(true);
+    expect((await (await pedir('/api/dias/18', cookie)).json<any>()).tipo).toBe('escapada');
+    expect((await (await pedir('/api/dias/18/puntaje', cookie, { puntaje: 2 })).json<any>()).correcto).toBe(false);
+    expect((await (await pedir('/api/dias/18/puntaje', cookie, { puntaje: 3 })).json<any>()).correcto).toBe(true);
   });
 
   it('el combo de cine es de habilidad: pide el puntaje mínimo y no manda el tablero', async () => {

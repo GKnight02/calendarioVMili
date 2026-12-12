@@ -1,0 +1,659 @@
+.zona {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e5);
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .zona {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+}
+
+.frente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+}
+
+/* ===== La bóveda: marco en la pared, interior y puerta que gira ===== */
+.boveda {
+  position: relative;
+  width: min(100%, 330px);
+  aspect-ratio: 1;
+  container-type: size;
+  perspective: 900px;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--azul-noche) 70%, var(--noche)) 0 18px, var(--noche) 18px 20px),
+    var(--noche);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 0 0 8px var(--azul),
+    inset 0 0 0 12px var(--noche),
+    0 18px 30px -14px color-mix(in srgb, var(--girasol) 40%, transparent);
+}
+
+.interior {
+  position: absolute;
+  inset: 12%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e1);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--girasol) 35%, var(--azul-noche)) 0 30%, color-mix(in srgb, var(--girasol) 15%, var(--azul-noche)) 30% 52%, var(--azul-noche) 52%);
+  box-shadow: inset 0 0 0 4px var(--noche);
+}
+
+.si {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: clamp(48px, 18cqw, 76px);
+  line-height: 1;
+  color: var(--girasol);
+  text-shadow:
+    4px 4px 0 var(--girasol-oscuro),
+    0 0 22px var(--luz-girasol);
+}
+
+.corazonDentro {
+  --escala: 3;
+}
+
+.textoDentro {
+  font-size: var(--t-s);
+  color: var(--hueso);
+}
+
+.brilla .si {
+  animation: latirSi 1.2s var(--ola) infinite;
+}
+
+.brilla .corazonDentro {
+  animation: latirSi 1.2s var(--ola) 0.15s infinite;
+}
+
+@keyframes latirSi {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12) translateY(-3px);
+  }
+}
+
+.puerta {
+  position: absolute;
+  inset: 5%;
+  background:
+    radial-gradient(circle at 50% 58%, transparent 0 21%, color-mix(in srgb, var(--azul-claro) 22%, var(--azul)) 21% 23%, transparent 23%),
+    linear-gradient(135deg, color-mix(in srgb, var(--azul-claro) 40%, var(--azul)) 0 30%, var(--azul) 30% 70%, color-mix(in srgb, var(--azul-noche) 60%, var(--azul)) 70%);
+  clip-path: polygon(22% 0, 78% 0, 100% 22%, 100% 78%, 78% 100%, 22% 100%, 0 78%, 0 22%);
+  container-type: size;
+  transform-origin: 0 50%;
+  transition: transform 1100ms var(--rebote) 550ms;
+}
+
+/* borde biselado de la puerta */
+.puerta::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  clip-path: polygon(22% 0, 78% 0, 100% 22%, 100% 78%, 78% 100%, 22% 100%, 0 78%, 0 22%);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--noche) 55%, transparent);
+  pointer-events: none;
+}
+
+.abre {
+  transform: rotateY(-108deg);
+}
+
+/* ya abierta: deja de tapar los clics del interior */
+.abiertaDel {
+  pointer-events: none;
+}
+
+.cerrojo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 22px;
+  margin: -11px 0 0 -7px;
+  background: var(--crema);
+  box-shadow:
+    inset 0 -4px 0 0 var(--caramelo),
+    0 0 0 3px var(--noche);
+  transform: rotate(var(--a)) translateY(-45cqh);
+  transition: transform 420ms var(--suave);
+  transition-delay: calc(var(--i) * 50ms);
+}
+
+.abre .cerrojo {
+  transform: rotate(var(--a)) translateY(-36cqh);
+}
+
+.rueda {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 34%;
+  aspect-ratio: 1;
+  margin: -17% 0 0 -17%;
+  background: radial-gradient(circle, var(--girasol) 0 16%, var(--noche) 16% 22%, transparent 22%);
+  transform: rotate(var(--giro));
+  transition: transform 520ms var(--rebote);
+}
+
+.abre .rueda {
+  transform: rotate(calc(var(--giro) + 720deg));
+  transition-duration: 900ms;
+}
+
+.rueda span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 10px;
+  height: 100%;
+  margin-left: -5px;
+  background:
+    linear-gradient(var(--girasol) 0 12px, var(--crema) 12px calc(100% - 12px), var(--girasol) calc(100% - 12px));
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+.rueda span:nth-child(2) {
+  transform: rotate(60deg);
+}
+
+.rueda span:nth-child(3) {
+  transform: rotate(120deg);
+}
+
+.ventana {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: var(--noche);
+  box-shadow:
+    0 0 0 3px var(--azul-claro),
+    inset 0 3px 0 0 color-mix(in srgb, var(--azul-claro) 25%, transparent);
+  transform: translateX(-50%);
+}
+
+.rodillo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 52px;
+  overflow: hidden;
+  background:
+    linear-gradient(color-mix(in srgb, var(--noche) 60%, transparent) 0 8px, transparent 8px calc(100% - 8px), color-mix(in srgb, var(--noche) 60%, transparent) calc(100% - 8px)),
+    var(--crema);
+  box-shadow: inset 0 0 0 2px var(--caramelo);
+}
+
+.rodillo:disabled {
+  cursor: default;
+}
+
+.siguiente {
+  animation: esperando 900ms var(--ola) infinite;
+}
+
+@keyframes esperando {
+  50% {
+    box-shadow:
+      inset 0 0 0 2px var(--caramelo),
+      inset 0 0 0 5px var(--girasol);
+  }
+}
+
+.simboloRodillo {
+  --escala: 2;
+  animation: rodar 380ms var(--rebote) both;
+}
+
+@keyframes rodar {
+  0% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.foco {
+  position: absolute;
+  right: 21%;
+  top: 9%;
+  width: 12px;
+  height: 12px;
+  background: var(--azul-noche);
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+.focoVerde {
+  background: var(--hoja);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 0 14px var(--hoja);
+}
+
+.focoRojo {
+  background: var(--fresa);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 0 16px var(--luz-fresa);
+  animation: sirena 400ms steps(2, jump-none) 6;
+}
+
+@keyframes sirena {
+  50% {
+    background: var(--azul-noche);
+    box-shadow: 0 0 0 3px var(--noche);
+  }
+}
+
+.alarma {
+  animation: alarma 1.6s var(--suave);
+}
+
+@keyframes alarma {
+  10%,
+  50% {
+    box-shadow:
+      0 0 0 var(--p) var(--noche),
+      inset 0 0 0 8px var(--fresa),
+      inset 0 0 0 12px var(--noche),
+      0 0 40px var(--luz-fresa);
+  }
+}
+
+/* ===== Teclado de símbolos ===== */
+.teclado {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 52px));
+  gap: var(--e2);
+  justify-content: center;
+}
+
+@media (max-width: 360px) {
+  .teclado {
+    grid-template-columns: repeat(3, 56px);
+  }
+}
+
+.simbolo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--crema);
+  box-shadow:
+    inset 0 3px 0 0 var(--hueso),
+    inset 0 -5px 0 0 var(--caramelo),
+    0 0 0 3px var(--noche);
+  animation: entrarSimbolo 420ms var(--rebote) both;
+  animation-delay: calc(var(--i) * 50ms);
+  transition: transform var(--rapido) var(--rebote);
+  touch-action: manipulation;
+}
+
+@keyframes entrarSimbolo {
+  0% {
+    transform: translateY(14px) scale(0.6);
+  }
+}
+
+.simbolo small {
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  font-size: 11px;
+  color: var(--madera);
+}
+
+.spriteSimbolo {
+  --escala: 2;
+}
+
+@media (hover: hover) {
+  .simbolo:hover:not(:disabled) {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+.simbolo:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.simbolo:disabled {
+  background: color-mix(in srgb, var(--crema) 45%, var(--azul-noche));
+  box-shadow:
+    inset 0 -2px 0 0 var(--noche),
+    0 0 0 3px var(--noche);
+}
+
+.simbolo:disabled .spriteSimbolo {
+  transform: scale(0.75);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.trabada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+  max-width: 34ch;
+  text-align: center;
+  font-size: var(--t-m);
+}
+
+/* ===== Último intento, en palabras ===== */
+.ultimoIntento {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px var(--e3);
+  min-height: 2.4em;
+  padding: var(--e1) var(--e3);
+  font-size: var(--t-s);
+  text-align: center;
+  color: var(--hueso);
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+  animation: ultimo 420ms var(--rebote) both;
+}
+
+@keyframes ultimo {
+  0% {
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+.parte {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* ===== Bitácora ===== */
+.bitacora {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    6px 6px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+}
+
+.bitacora h3 {
+  font-size: var(--t-m);
+}
+
+.leyenda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--e2);
+  list-style: none;
+  font-size: var(--t-xs);
+  line-height: 1.25;
+  background: color-mix(in srgb, var(--caramelo) 18%, var(--crema));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--caramelo) 45%, var(--crema));
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.ojo {
+  font-size: var(--t-xs);
+  color: var(--madera);
+}
+
+.filas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 24px auto 1fr;
+  align-items: center;
+  gap: var(--e2);
+  padding: 6px var(--e1);
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--caramelo) 45%, var(--crema));
+  animation: entrarFila 380ms var(--rebote) both;
+}
+
+@keyframes entrarFila {
+  0% {
+    transform: translateX(-10px);
+  }
+}
+
+.ultima {
+  box-shadow:
+    0 0 0 2px var(--noche),
+    3px 3px 0 0 var(--girasol);
+}
+
+.ahora {
+  background: color-mix(in srgb, var(--girasol) 30%, var(--crema));
+  box-shadow: 0 0 0 2px var(--girasol-oscuro);
+  animation: none;
+}
+
+.numeroFila {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: var(--t-s);
+  color: var(--hueso);
+  background: var(--azul);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.ahora .numeroFila {
+  color: var(--noche);
+  background: var(--girasol);
+}
+
+.miniCombinacion {
+  display: flex;
+  gap: 3px;
+}
+
+.casillaMini {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  background: var(--crema);
+  box-shadow: inset 0 0 0 2px var(--caramelo);
+}
+
+.casillaVacia {
+  background: color-mix(in srgb, var(--hueso) 60%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--girasol-oscuro) 60%, transparent);
+}
+
+.mini {
+  --escala: 2;
+  animation: rodar 300ms var(--rebote) both;
+  animation-delay: calc(var(--k, 0) * 60ms);
+}
+
+.resultado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.armando {
+  justify-self: end;
+  font-size: var(--t-xs);
+  color: var(--madera);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.resultado .chip {
+  animation: pin 420ms var(--elastico) both;
+  animation-delay: calc(200ms + var(--k) * 140ms);
+}
+
+.chipLugar {
+  color: var(--hueso);
+  background: color-mix(in srgb, var(--fresa) 75%, var(--noche));
+}
+
+.chipOtro {
+  color: var(--noche);
+  background: color-mix(in srgb, var(--girasol) 55%, var(--hueso));
+}
+
+.chipNo {
+  color: var(--hueso);
+  background: color-mix(in srgb, var(--azul) 70%, var(--noche));
+}
+
+/* un cero se apaga: lo que importa salta a la vista */
+.chipCero {
+  color: var(--madera);
+  background: color-mix(in srgb, var(--crema) 70%, var(--caramelo));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--caramelo) 70%, var(--crema));
+}
+
+.chipCero .pin {
+  transform: scale(0.75);
+}
+
+.pin {
+  --escala: 2;
+}
+
+@keyframes pin {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.vacia,
+.restan {
+  font-size: var(--t-xs);
+  color: var(--madera);
+  text-align: center;
+}
+
+.restan {
+  font-size: var(--t-s);
+  color: var(--noche);
+}
+
+/* celular angosto: el resultado baja debajo de los símbolos */
+@media (max-width: 420px) {
+  .fila {
+    grid-template-columns: 24px 1fr;
+    grid-template-areas: 'n c' 'n r';
+  }
+  .numeroFila {
+    grid-area: n;
+  }
+  .miniCombinacion {
+    grid-area: c;
+  }
+  .resultado,
+  .armando {
+    grid-area: r;
+    justify-content: flex-start;
+    justify-self: start;
+  }
+}
+
+/* en la columna de la compu la fila no alcanza para todo en una línea */
+@media (min-width: 760px) {
+  .fila {
+    grid-template-columns: 24px 1fr;
+    grid-template-areas: 'n c' 'n r';
+  }
+  .numeroFila {
+    grid-area: n;
+  }
+  .miniCombinacion {
+    grid-area: c;
+  }
+  .resultado,
+  .armando {
+    grid-area: r;
+    justify-content: flex-start;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puerta,
+  .cerrojo,
+  .rueda {
+    transition: none;
+  }
+  .brilla .si,
+  .brilla .corazonDentro,
+  .siguiente,
+  .simboloRodillo,
+  .focoRojo,
+  .alarma,
+  .simbolo,
+  .mini,
+  .fila,
+  .ultimoIntento,
+  .resultado .chip {
+    animation: none;
+  }
+}

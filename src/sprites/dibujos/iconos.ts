@@ -90,6 +90,18 @@ export const estrellaChica = [
   '........',
 ];
 
+/** Cruz de 8x8: "no va" en la bitácora de la caja fuerte. */
+export const cruzChica = [
+  'NN....NN',
+  'NCN..NCN',
+  '.NCNNCN.',
+  '..NCCN..',
+  '..NCCN..',
+  '.NCNNCN.',
+  'NCN..NCN',
+  'NN....NN',
+];
+
 /** Corazón de 8x8 para el laberinto. */
 export const corazonChico = [
   '........',
@@ -138,4 +150,28 @@ export const girasolChico = [
   'YYMMMMYY',
   '.YYYYYY.',
   '..Y..Y..',
+];
+
+/** Gota de 8x8: lo que se junta en el laberinto largo del día 22. */
+export const gotaChica = [
+  '...NN...',
+  '..NCCN..',
+  '.NCWCCN.',
+  '.NCWCCN.',
+  'NCCCCCBN',
+  'NCCCCBBN',
+  '.NBBBBN.',
+  '..NNNN..',
+];
+
+/** Candadito de 8x8: la meta del laberinto sigue cerrada mientras falten gotas. */
+export const candadoChico = [
+  '..NNNN..',
+  '.NN..NN.',
+  '.N....N.',
+  'NNNNNNNN',
+  'NYYYYYON',
+  'NYYNNYON',
+  'NOOOOOON',
+  'NNNNNNNN',
 ];

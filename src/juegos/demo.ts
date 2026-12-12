@@ -337,6 +337,45 @@ export const DIAS_DEMO: DiaDemo[] = [
   },
 ];
 
+
+DIAS_DEMO.push(
+  {
+    tipo: 'crucigrama',
+    titulo: 'Crucigrama de prueba',
+    config: {
+      ambiente: 'cuaderno',
+      enunciado: 'Un crucigrama chiquito para probar',
+      palabras: [
+        { pista: 'Donde se guardan los 25 regalos', fila: 1, col: 0, dir: 'h', largo: 7 },
+        { pista: 'Brilla en el cielo de noche', fila: 0, col: 1, dir: 'v', largo: 8 },
+        { pista: 'Se asoma por la ventana del día 18', fila: 5, col: 1, dir: 'h', largo: 4 },
+      ],
+    },
+    respuestas: ['ESTANTE|ESTRELLA|LUNA'],
+    pistas: ['Una de las tres tiene 4 letras'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'girasol',
+  },
+  {
+    tipo: 'cajafuerte',
+    titulo: 'Caja fuerte',
+    config: { ambiente: 'boveda', enunciado: 'Abre la caja fuerte' },
+    puntaje_min: 1,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'corazon',
+  },
+  {
+    tipo: 'escapada',
+    titulo: 'Escapada a la cocina',
+    config: { ambiente: 'medianoche', enunciado: 'Trae los antojos sin despertar al perrito', largo: 480 },
+    puntaje_min: 3,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'luna',
+  },
+);
+
 function normalizar(t: string) {
   return t
     .normalize('NFD')
@@ -391,8 +430,8 @@ export async function diaDemo(n: number): Promise<DiaDetalle> {
 export async function responderDemo(n: number, respuesta: string): Promise<Resultado> {
   await espera();
   const d = diaDe(n);
-  const pelis = d.config.peliculas as unknown[] | undefined;
-  if (d.tipo === 'emojis' && pelis && pelis.length > 1) {
+  const pelis = (d.tipo === 'crucigrama' ? d.config.palabras : d.config.peliculas) as unknown[] | undefined;
+  if ((d.tipo === 'emojis' || d.tipo === 'crucigrama') && pelis && pelis.length > 1) {
     // Igual que el servidor: cada película se revisa sola.
     const dadas = respuesta.split('|');
     const partes = pelis.map((_, i) => (d.respuestas ?? []).some((v) => normalizar(v.split('|')[i] ?? '') === normalizar(dadas[i] ?? '')));

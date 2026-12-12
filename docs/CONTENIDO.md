@@ -32,13 +32,16 @@ en la `config`. Lo que cambia con la dificultad:
 | colorear | el color equivocado no pinta | se pinta y hay que corregirlo | igual que media |
 | ahorcado | 8 errores | 6 errores | 4 errores |
 | laberinto | 7×7 sin niebla | 9×9 con niebla | 11×11 con niebla |
+| crucigrama | dice qué palabras están bien | igual que fácil | solo dice cuántas |
+| cajafuerte | 3 símbolos, 10 intentos | 4 símbolos, 8 intentos | 4 que pueden repetirse, 8 intentos |
+| escapada | aviso largo, pocas falsas alarmas | aviso corto | aviso cortísimo, más falsas alarmas |
 | cesar | marca el giro correcto | giro libre | hay que escribir el mensaje |
 | diferencias | sin castigo | sin castigo | cada fallo congela 2 s |
 | cancion | escucha sin límite | 5 escuchas | 3 escuchas |
 | acertijo (pistas visibles) | todas a la vista | todas a la vista | se destapan de a una |
 
 Los valores explícitos de la `config` (`direcciones`, `piezas`, `max_errores`, `tamano`...) ganan a la dificultad.
-`piezas` acepta 9, 16, 25 o 36; `tamano` del laberinto llega hasta 14.
+`piezas` acepta 9, 16, 25 o 36; `tamano` del laberinto llega hasta 30.
 
 ### Ambiente
 
@@ -77,6 +80,11 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
   con premios nuevos; día 13 pasa a `colorear` (juego nuevo) y, en la ronda siguiente, a `pizzeria` (juego nuevo de cuatro pasos: amasar, salsa, ingredientes y horno); día 15 con 4 palabras; día 16 pasa a `combo` (juego nuevo, estilo tres en raya en la dulcería del cine);
   día 18 pasa a sopa de letras; día 21 sin el jugo de papaya; día 22 más largo y sin video; día 23 con 8
   diferencias sobre un dibujo; día 24 pasa a `cielo` (juego nuevo de cinco partes: "Cielo de cinco estrellas"); día 14 pasa a `peluchera` (juego nuevo de máquina de garra, dificultad media) y su mensaje ya no habla de verdadero o falso.
+- **Ronda de cambios del 11 de diciembre**: día 15 pasa a `crucigrama` (juego nuevo de palabras, 10 palabras con
+  cruces, el servidor revisa palabra por palabra); día 17 pasa a `cajafuerte` (juego nuevo: descifrar la combinación
+  de la caja del "sí") y su mensaje ya no habla de descifrar un mensaje; día 18 pasa a `escapada` (juego nuevo de
+  sigilo: cruzar el pasillo sin despertar al perrito); día 22 crece a 24×24 con cámara, más cruces (`ramas`) y 3 gotas
+  que juntar antes de que se abra el corazón (`llaves`).
 
 ## Ajustes técnicos que necesita este contenido
 
@@ -118,6 +126,8 @@ ALTER TABLE vales ADD COLUMN premio TEXT;
 | combo | 1 | al cumplir el pedido dentro de los movimientos |
 | peluchera | peluches del pedido entregados (8) | al entregar el último peluche del pedido; si se acaban los intentos, "Otra vez" |
 | cielo | 5 (una por estrella) | al encender la quinta estrella; cada parte fallida solo se repite |
+| cajafuerte | 1 | al abrir la caja; si se acaban los intentos, la combinación cambia |
+| escapada | antojos recogidos (3) | al abrir la refri; si la descubren, vuelve al último antojo |
 | rascagana, ruleta, carta | 1 | al terminar de rascar, girar o leer |
 
 En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el navegador puede verlas. Es aceptable para un juego de habilidad.
@@ -140,14 +150,14 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 12 | panqueques | Panqueques al punto (8 panqueques) | Vale por un favor |
 | 13 | pizzeria | La pizzería de G (4 pasos) | Vale por una pizza |
 | 14 | peluchera | La peluchera (8 peluches) | Vale por un peluche |
-| 15 | ahorcado | Letra por letra (4 palabras) | Vale por un ramo |
+| 15 | crucigrama | Crucigrama de tus cosas (10 palabras) | Vale por un ramo |
 | 16 | combo | Combo de cine (20 movimientos) | Vale por una salida al cine |
-| 17 | cesar | Mensaje secreto | Vale por un "sí" a lo que pidas |
-| 18 | sopaletras | Antojos de medianoche | Vale por un antojo a medianoche |
+| 17 | cajafuerte | La caja del sí (4 símbolos, 8 intentos) | Vale por un "sí" a lo que pidas |
+| 18 | escapada | Antojos de medianoche (3 antojos) | Vale por un antojo a medianoche |
 | 19 | rascagana | Rasca y gana | Vale por ir a comer pollo a la brasa |
 | 20 | hamburguesa | Arma tu hamburguesa (8 pisos) | Vale por una hamburguesa |
 | 21 | ruleta | La ruleta de la suerte | Lo que salga en la ruleta |
-| 22 | laberinto | El camino del girasol (14×14) | Vale por una salida a donde tú elijas |
+| 22 | laberinto | El camino del girasol (24×24, 3 gotas) | Vale por una salida a donde tú elijas |
 | 23 | diferencias | Encuentra las 8 diferencias | Vale por un día de consentirte |
 | 24 | cielo | Cielo de cinco estrellas | Vale por una cena especial |
 | 25 | carta | Para ti | El regalo principal, entregado en persona |
@@ -560,26 +570,41 @@ peluche del pedido. `pedido` (3 a 12) e `intentos` se pueden ajustar en `config`
 }
 ```
 
-### Día 15 · ahorcado
+### Día 15 · crucigrama (juego nuevo)
 
-Cuatro palabras seguidas, unidas por `|` en `respuestas` (viven solo en el servidor: el navegador recibe
-las máscaras y pregunta letra por letra). Los 8 pétalos se comparten entre las cuatro: al adivinar
-una pasa a la siguiente con los que le queden, y si se caen todos vuelve a empezar desde la primera.
-`pistas_palabras` es el texto que se ve arriba de cada palabra.
+Un crucigrama de 10 palabras sobre ella (11×11 casillas, 10 cruces). Se escribe con el teclado del juego
+o el de la compu; tocar dos veces un cruce cambia entre horizontal y vertical. Cuando la grilla está llena,
+"Revisar" manda todo y el servidor responde qué palabras están bien: en fácil y media esas quedan fijas en
+verde; en difícil solo dice cuántas. Las letras viven solo en `respuestas` (el navegador recibe dónde va cada
+palabra, su largo y su pista, nunca las letras). Dificultad media.
+
+Cada palabra lleva `fila` y `col` de su primera casilla (desde 0), `dir` (`h` o `v`) y `largo`. La respuesta
+une las palabras con `|` **en el mismo orden que `palabras`**. Si cambias una palabra, revisa que los cruces
+sigan coincidiendo (el script avisa si no). Los números de la grilla se ponen solos.
 
 ```json
 {
   "dia": 15,
-  "titulo": "Letra por letra",
-  "tipo": "ahorcado",
+  "titulo": "Crucigrama de tus cosas",
+  "tipo": "crucigrama",
   "config": {
-    "ambiente": "jardin",
-    "enunciado": "Adivina las 4 palabras secretas",
-    "pistas_palabras": ["Tu chocolate favorito", "La flor de este calendario", "Tu postre favorito", "Tu jugo favorito"],
-    "max_errores": 8
+    "ambiente": "cuaderno",
+    "enunciado": "Llena el crucigrama: todas las respuestas son cosas tuyas y de este calendario",
+    "palabras": [
+      { "pista": "Carlos ___: el cantante de tus karaokes", "fila": 3, "col": 0, "dir": "h", "largo": 6 },
+      { "pista": "El chocolate que lo empezó todo", "fila": 3, "col": 10, "dir": "v", "largo": 7 },
+      { "pista": "El pollo más rico es a la...", "fila": 10, "col": 1, "dir": "h", "largo": 5 },
+      { "pista": "Lo llevaste saltando zanjas hasta su mamá gallina", "fila": 6, "col": 3, "dir": "h", "largo": 8 },
+      { "pista": "La flor que crece en la maceta con cada día que superas", "fila": 0, "col": 5, "dir": "v", "largo": 7 },
+      { "pista": "La amasaste, le pusiste salsa y la sacaste del horno en su punto", "fila": 6, "col": 3, "dir": "v", "largo": 5 },
+      { "pista": "Te ganaste una bolsa armando ramos a pedido", "fila": 0, "col": 1, "dir": "v", "largo": 7 },
+      { "pista": "El chocolate que pusiste primero en tu ranking dulce", "fila": 1, "col": 3, "dir": "h", "largo": 8 },
+      { "pista": "Lo que te ganaste ayer en la máquina de garra", "fila": 0, "col": 8, "dir": "v", "largo": 7 },
+      { "pista": "Repitiendo pedidos te ganaste una tarde de...", "fila": 8, "col": 5, "dir": "h", "largo": 6 }
+    ]
   },
-  "respuestas": ["FERRERO ROCHER|GIRASOL|CREMA VOLTEADA|JUGO DE FRESA"],
-  "pistas": null,
+  "respuestas": ["RIVERA|BONOBON|BRASA|POLLUELO|GIRASOL|PIZZA|GOMITAS|PRINCESA|PELUCHE|HELADO"],
+  "pistas": ["Casi todas las respuestas salieron de los días 1 al 14", "Si una se resiste, empieza por las letras de las palabras que la cruzan"],
   "puntaje_min": null,
   "premio": "Vale por un ramo",
   "premio_sprite": "girasoles",
@@ -622,52 +647,63 @@ pedido de 14 palomitas, 12 refrescos y 10 boletos.
 }
 ```
 
-### Día 17 · cesar
+### Día 17 · cajafuerte (juego nuevo)
 
-Cada letra está corrida un lugar (A→B, B→C...). Si cambias la frase, escribe solo la nueva en
-`respuestas`, sin ñ ni tildes, y recalcula `cifrado` (el script avisa si no coinciden).
+La caja fuerte del "sí": hay que adivinar una combinación de 4 símbolos (corazón, girasol, luna, nota, llave
+y tulipán, sin repetirse). Tras cada intento la bitácora marca un corazón por cada símbolo en su lugar y una
+estrellita por cada uno que está pero en otro lugar. Con la dificultad media son 8 intentos; si se acaban, la
+caja se traba, la combinación cambia y vuelve a empezar. Al acertar se retiran los cerrojos, gira la rueda y
+la puerta se abre en 3D mostrando el "Sí".
+
+Es de habilidad: la combinación sale al azar en el navegador y al abrir se envía 1 (`puntaje_min`: 1).
+Opcionales: `simbolos` (de 4 a 8 sprites), `largo` (3 a 5), `intentos` (5 o más) y `repetidos` (`true` para
+que un símbolo pueda salir dos veces, como en difícil). Ver `src/juegos/CajaFuerte/`.
 
 ```json
 {
   "dia": 17,
-  "titulo": "Mensaje secreto",
-  "tipo": "cesar",
+  "titulo": "La caja del sí",
+  "tipo": "cajafuerte",
   "config": {
     "ambiente": "boveda",
-    "enunciado": "Descifra el mensaje: cada letra se movió un lugar en el abecedario",
-    "cifrado": "UF RVJFSP NVDIP",
-    "desplazamiento": 1,
-    "placeholder": "el mensaje"
+    "enunciado": "Abre la caja fuerte: adentro te espera un sí"
   },
-  "respuestas": ["te quiero mucho"],
-  "pistas": ["La A se volvió B", "Son tres palabras"],
-  "puntaje_min": null,
+  "respuestas": null,
+  "pistas": null,
+  "puntaje_min": 1,
   "premio": "Vale por un \"sí\" a lo que pidas",
   "premio_sprite": "corazon",
   "media_premio": null,
-  "mensaje": "Descifraste mi mensaje, pero lo que siento por ti no necesita clave: es claro como el día. Pide lo que quieras y este caballero dirá que sí."
+  "mensaje": "Abriste la caja fuerte, pero lo que siento por ti no necesita clave: es claro como el día. Pide lo que quieras y este caballero dirá que sí."
 }
 ```
 
-### Día 18 · sopaletras
+### Día 18 · escapada (juego nuevo)
 
-Dificultad media: también hay palabras en diagonal.
+Escapada a la cocina: es medianoche y el caballero G cruza el pasillo de puntitas para traerle sus antojos
+(chocolate, palomitas y pizza) sin despertar al perrito que duerme junto a la cocina. Mientras ella mantiene
+apretado (la pantalla, el botón, la barra espaciadora o la flecha derecha), él camina; al soltar, se queda quieto.
+Cuando el perrito mueve la oreja está por despertar; si abre los ojos y el caballero se mueve, ladra, se
+prenden las luces y vuelve al último antojo que recogió. A veces es falsa alarma. Las tablas oscuras del piso
+crujen y lo despiertan a medias. Un monitor en la esquina muestra al perrito aunque esté fuera de pantalla.
+Al llegar se abre la refri y sale el helado.
+
+Es de habilidad: al abrir la refri se envía el número de antojos, así que `puntaje_min` es ese número (3).
+Opcionales: `antojos` (de 1 a 5 sprites) y `largo` del pasillo (300 a 1200; por defecto 720, poco más de un
+minuto con las esperas). Ver `src/juegos/Escapada/`.
 
 ```json
 {
   "dia": 18,
   "titulo": "Antojos de medianoche",
-  "tipo": "sopaletras",
+  "tipo": "escapada",
   "config": {
-    "ambiente": "estrellas",
-    "enunciado": "Encuentra los 8 antojos",
-    "tamano": 11,
-    "semilla": 18,
-    "palabras": ["PIZZA", "HELADO", "CANCHITA", "GALLETAS", "ALFAJOR", "PICARONES", "CHOCOLATE", "SALCHIPAPA"]
+    "ambiente": "medianoche",
+    "enunciado": "Trae los antojos sin despertar al perrito"
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 8,
+  "puntaje_min": 3,
   "premio": "Vale por un antojo a medianoche",
   "premio_sprite": "luna",
   "media_premio": null,
@@ -725,7 +761,7 @@ Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
 
 ## Días 21 a 25 · difícil
 
-La recta final sube la emoción: la ruleta, el laberinto más largo, las diferencias, el cielo de cinco estrellas y la carta del día 25.
+La recta final sube la emoción: la ruleta, el laberinto enorme con sus gotas, las diferencias, el cielo de cinco estrellas y la carta del día 25.
 
 ### Día 21 · ruleta
 
@@ -761,8 +797,11 @@ dispuesto a dar.
 
 ### Día 22 · laberinto
 
-14×14 con niebla. La semilla 72 da uno de los caminos más largos para ese tamaño (292 pasos;
-el de antes, 11×11, tenía 160).
+24×24 celdas (antes 14×14) con niebla, y ya no entra entero en la pantalla: la cámara sigue al girasol.
+`ramas: 0.3` le da muchos más cruces y callejones sin salida que antes (87 cruces), y `llaves: 3` esconde
+3 gotas en los callejones más lejanos: el corazón tiene candado hasta juntarlas todas, y pasa a la celda más
+lejana de la salida. Con la semilla 315 el recorrido completo pasa por 1103 baldosas (el de antes, 292).
+`tamano` llega hasta 30 y `llaves` hasta 5.
 
 ```json
 {
@@ -771,9 +810,11 @@ el de antes, 11×11, tenía 160).
   "tipo": "laberinto",
   "config": {
     "ambiente": "girasol",
-    "enunciado": "Lleva el girasol hasta el corazón",
-    "tamano": 14,
-    "semilla": 72
+    "enunciado": "Junta las 3 gotas y lleva el girasol hasta el corazón",
+    "tamano": 24,
+    "semilla": 315,
+    "llaves": 3,
+    "ramas": 0.3
   },
   "respuestas": null,
   "pistas": null,
@@ -901,10 +942,9 @@ de tu firma real (`media/...`) y, si quieres, un audio tuyo leyéndola como `med
 - [ ] Los 25 `mensaje` ya están escritos por el caballero G: léelos y ajústalos con tus palabras
 - [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
 - [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
-- [ ] Día 17 (opcional): cambiar "te quiero mucho" por otra frase
 - [ ] Día 25: revisar las dos frases de `revelacion.lineas` (las escribí yo para el telón)
 - [ ] Revisar las pistas del día 1 ("Es una sola palabra", "Empieza con R") y del 7 ("Las amarillas fueron en otra ocasión")
-- [ ] Revisar las palabras del día 15
+- [ ] Día 15: revisar las 10 pistas del crucigrama (las escribí con datos de este archivo) y las 2 pistas extra
 
 ### Archivos para `public/media`
 

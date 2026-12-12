@@ -100,15 +100,24 @@ export function indicePalabra(valor: unknown, total: number): number | null {
  */
 export function revisarRespuesta(fila: FilaDia, respuesta: string): { correcto: boolean; partes?: boolean[] } {
   const validas = leerJson<string[]>(fila.respuestas, []);
-  const peliculas = leerJson<{ peliculas?: unknown[] }>(fila.config, {}).peliculas;
-  if (fila.tipo !== 'emojis' || !Array.isArray(peliculas) || peliculas.length < 2) {
-    return { correcto: esCorrecta(respuesta, validas) };
-  }
+  const total = partesRevisables(fila);
+  if (!total) return { correcto: esCorrecta(respuesta, validas) };
   const dadas = respuesta.split('|');
-  const partes = peliculas.map((_, i) =>
-    dadas.length === peliculas.length && esCorrecta(dadas[i], validas.map((v) => v.split('|')[i] ?? '')),
+  const partes = Array.from({ length: total }, (_, i) =>
+    dadas.length === total && esCorrecta(dadas[i], validas.map((v) => v.split('|')[i] ?? '')),
   );
   return { correcto: partes.every(Boolean), partes };
+}
+
+/**
+ * Cuántas partes se revisan por separado (0 si la respuesta va entera):
+ * las películas de "emojis" y las palabras del crucigrama.
+ */
+function partesRevisables(fila: FilaDia): number {
+  const config = leerJson<{ peliculas?: unknown[]; palabras?: unknown[] }>(fila.config, {});
+  if (fila.tipo === 'emojis' && Array.isArray(config.peliculas) && config.peliculas.length >= 2) return config.peliculas.length;
+  if (fila.tipo === 'crucigrama' && Array.isArray(config.palabras)) return config.palabras.length;
+  return 0;
 }
 
 /** Fallos para ver la primera pista: antes en los días fáciles, después en los difíciles. */

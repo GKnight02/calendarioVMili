@@ -664,6 +664,28 @@
   --pantalla: var(--cielo-alto);
 }
 
+/* Cuaderno: escritorio de madera con lámpara (crucigrama) */
+[data-tema='cuaderno'] {
+  --chasis: var(--caramelo);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: var(--madera);
+  --acento: var(--girasol);
+  --pantalla:
+    radial-gradient(ellipse at 30% 0, color-mix(in srgb, var(--girasol) 14%, transparent) 0 50%, transparent 50%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--madera) 85%, var(--noche)) 0 34px, color-mix(in srgb, var(--madera) 70%, var(--noche)) 34px 36px);
+}
+
+/* Medianoche: pasillo a oscuras (escapada a la cocina) */
+[data-tema='medianoche'] {
+  --chasis: var(--violeta);
+  --chasis-luz: var(--violeta-claro);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    radial-gradient(circle, var(--hueso) 0 1px, transparent 1px) 0 0 / 29px 23px,
+    linear-gradient(var(--cielo-alto) 0 60%, var(--cielo-medio) 60%);
+}
+
 /* Detective: escritorio con lámpara */
 [data-tema='detective'] {
   --chasis: var(--azul-noche);

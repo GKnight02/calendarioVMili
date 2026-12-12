@@ -30,7 +30,9 @@ export type Tema =
   | 'boveda'
   | 'cine'
   | 'radio'
-  | 'peluchera';
+  | 'peluchera'
+  | 'cuaderno'
+  | 'medianoche';
 
 type Props = {
   tema: Tema;
