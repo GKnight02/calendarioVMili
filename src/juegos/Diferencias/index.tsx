@@ -104,8 +104,11 @@ export default function Diferencias({ config, enviarPuntaje, dia }: PropsJuego<C
     const r = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 100;
     const y = ((e.clientY - r.top) / r.height) * 100;
-    const holgura = conFotos ? 1.3 : 1.25;
-    const i = zonas.findIndex((z, j) => !halladas.includes(j) && Math.hypot(z.x - x, z.y - y) <= z.r * holgura + 4);
+    // En difícil hay que apuntar más fino: tocar "por la zona" ya no basta.
+    const dificil = dificultad === 'dificil';
+    const holgura = conFotos ? 1.3 : dificil ? 1.1 : 1.25;
+    const margen = dificil ? 2 : 4;
+    const i = zonas.findIndex((z, j) => !halladas.includes(j) && Math.hypot(z.x - x, z.y - y) <= z.r * holgura + margen);
     const m = mesa.current?.getBoundingClientRect();
     if (i >= 0) {
       tocar(halladas.length + 1 === total ? 'combo' : 'moneda');

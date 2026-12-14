@@ -45,6 +45,7 @@ export const CAMPOS: Record<string, Campos> = {
   ramo: { obligatorios: ['enunciado'], opcionales: ['ramos'], habilidad: true },
   peluchera: { obligatorios: ['enunciado'], opcionales: ['pedido', 'intentos'], habilidad: true },
   cielo: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
+  cena: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
   combo: { obligatorios: ['enunciado'], opcionales: ['movimientos', 'pedidos'], habilidad: true },
   heladero: { obligatorios: ['enunciado'], opcionales: ['rondas'], habilidad: true },
   pizzeria: { obligatorios: ['enunciado'], opcionales: ['pedido'], habilidad: true },
@@ -57,6 +58,9 @@ export const CAMPOS: Record<string, Campos> = {
   ruleta: { obligatorios: ['enunciado', 'segmentos'], opcionales: [], habilidad: true },
   laberinto: { obligatorios: ['enunciado'], opcionales: ['tamano', 'ancho', 'alto', 'semilla', 'niebla', 'meta', 'llaves', 'ramas'], habilidad: true },
   crucigrama: { obligatorios: ['enunciado', 'palabras'], opcionales: [], habilidad: false },
+  nonograma: { obligatorios: ['enunciado'], opcionales: ['nombres'], habilidad: false },
+  tuberias: { obligatorios: ['enunciado', 'partes'], opcionales: [], habilidad: false },
+  foto: { obligatorios: ['enunciado', 'escenas'], opcionales: [], habilidad: false },
   cajafuerte: { obligatorios: ['enunciado'], opcionales: ['simbolos', 'largo', 'intentos', 'repetidos'], habilidad: true },
   escapada: { obligatorios: ['enunciado'], opcionales: ['antojos', 'largo'], habilidad: true },
   diferencias: { obligatorios: ['enunciado'], opcionales: ['imagen_a', 'imagen_b', 'zonas', 'sprite', 'cambios'], habilidad: true },
@@ -146,6 +150,210 @@ export function revisarCrucigrama(palabras: unknown, respuestas: string[]): stri
   }
   const inicios = ps.map((p) => `${p.fila},${p.col},${p.dir}`);
   if (new Set(inicios).size !== inicios.length) errores.push('dos palabras empiezan en la misma casilla y dirección');
+  return errores;
+}
+
+/** Largo de cada tramo pintado de una línea: [1,1,0,1] → [2,1]. */
+function tramos(linea: number[]): number[] {
+  return linea.join('').split('0').filter(Boolean).map((t) => t.length);
+}
+
+/** Todas las formas de poner los tramos `pista` en una línea de `largo` casillas. */
+function colocaciones(pista: number[], largo: number): number[][] {
+  const salida: number[][] = [];
+  const poner = (i: number, desde: number, linea: number[]) => {
+    if (i === pista.length) {
+      salida.push([...linea, ...Array(largo - linea.length).fill(0)]);
+      return;
+    }
+    const resto = pista.slice(i + 1).reduce((s, n) => s + n + 1, 0);
+    for (let x = desde; x + pista[i] + resto <= largo; x++) {
+      const nueva = [...linea, ...Array(x - linea.length).fill(0), ...Array(pista[i]).fill(1)];
+      if (i < pista.length - 1) nueva.push(0);
+      poner(i + 1, nueva.length, nueva);
+    }
+  };
+  poner(0, 0, []);
+  return salida;
+}
+
+/**
+ * Resuelve un nonograma solo con lógica, línea por línea (sin adivinar), como lo haría ella.
+ * Devuelve cuántas casillas quedaron sin deducir (0 = se resuelve) y cuántas pasadas hicieron falta.
+ */
+export function resolverNonograma(dibujo: number[][]): { sinResolver: number; pasadas: number } {
+  const alto = dibujo.length;
+  const ancho = dibujo[0].length;
+  const filas = dibujo.map(tramos);
+  const columnas = dibujo[0].map((_, x) => tramos(dibujo.map((f) => f[x])));
+  const g = Array.from({ length: alto }, () => Array<number>(ancho).fill(-1));
+  let pasadas = 0;
+  for (let cambio = true; cambio; ) {
+    cambio = false;
+    pasadas++;
+    const lineas: [number[], number, boolean][] = [...filas.map((p, i) => [p, i, true] as [number[], number, boolean]), ...columnas.map((p, i) => [p, i, false] as [number[], number, boolean])];
+    for (const [pista, i, esFila] of lineas) {
+      const largo = esFila ? ancho : alto;
+      const leer = (j: number) => (esFila ? g[i][j] : g[j][i]);
+      const posibles = colocaciones(pista, largo).filter((l) => l.every((c, j) => leer(j) < 0 || leer(j) === c));
+      for (let j = 0; j < largo && posibles.length; j++) {
+        if (leer(j) >= 0 || !posibles.every((l) => l[j] === posibles[0][j])) continue;
+        if (esFila) g[i][j] = posibles[0][j];
+        else g[j][i] = posibles[0][j];
+        cambio = true;
+      }
+    }
+  }
+  return { sinResolver: g.flat().filter((c) => c < 0).length, pasadas };
+}
+
+/** Cada parte es una grilla de 0 y 1 ("0110/1001"), cabe en la pantalla y se resuelve con lógica. */
+export function revisarNonograma(config: Record<string, unknown>, respuestas: string[]): string[] {
+  if (respuestas.length !== 1) return ['el nonograma usa una sola respuesta: las partes van unidas por | en ella'];
+  if (tieneTodo(respuestas)) return [];
+  const errores: string[] = [];
+  const partes = respuestas[0].split('|');
+  if (partes.length < 1 || partes.length > 3) errores.push('el nonograma lleva de 1 a 3 partes');
+  if (respuestas[0].length > 300) errores.push('la respuesta pasa de 300 caracteres (usa partes más chicas)');
+  const nombres = config.nombres as unknown[] | undefined;
+  if (nombres && nombres.length !== partes.length) errores.push(`"nombres" debe tener ${partes.length} textos, uno por parte`);
+  partes.forEach((t, i) => {
+    const filas = t.split('/');
+    const ancho = filas[0].length;
+    if (!filas.every((f) => f.length === ancho && /^[01]+$/.test(f))) {
+      errores.push(`la parte ${i + 1} debe ser filas de 0 y 1 del mismo largo, separadas por /`);
+      return;
+    }
+    if (filas.length < 5 || filas.length > 10 || ancho < 5 || ancho > 10) errores.push(`la parte ${i + 1} mide ${ancho}×${filas.length}: va de 5×5 a 10×10`);
+    const dibujo = filas.map((f) => [...f].map(Number));
+    const { sinResolver } = resolverNonograma(dibujo);
+    if (sinResolver) errores.push(`la parte ${i + 1} no se puede resolver solo con lógica (${sinResolver} casillas quedan en duda): cambia el dibujo`);
+  });
+  return errores;
+}
+
+/** Tuberías: un cuarto de vuelta a la derecha de una pieza (bocas: arriba 1, derecha 2, abajo 4, izquierda 8). */
+const girarTubo = (m: number) => ((m << 1) | (m >> 3)) & 15;
+
+/** Cuartos de vuelta para pasar de la pieza `a` a la `b` (null si no es la misma pieza). */
+function cuartosDeVuelta(a: number, b: number): number | null {
+  for (let k = 0, m = a; k < 4; k++, m = girarTubo(m)) if (m === b) return k;
+  return null;
+}
+
+function tableroDe(texto: unknown): number[][] | null {
+  if (typeof texto !== 'string') return null;
+  const filas = texto.split('/');
+  if (!filas.every((f) => f.length === filas[0].length && /^[0-9a-f]+$/.test(f))) return null;
+  return filas.map((f) => [...f].map((c) => parseInt(c, 16)));
+}
+
+/** El gas que entra por la izquierda de la fila `gas` sale por la derecha de la fila `horno`. */
+function gasLlega(t: number[][], gas: number, horno: number): boolean {
+  const lados = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
+  if (!(t[gas][0] & 8)) return false;
+  const vistos = new Set([`0,${gas}`]);
+  const cola = [[0, gas]];
+  while (cola.length) {
+    const [x, y] = cola.shift()!;
+    if (x === t[0].length - 1 && y === horno && t[y][x] & 2) return true;
+    for (const [dx, dy, boca, recibe] of lados) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!(t[y][x] & boca) || !((t[ny]?.[nx] ?? 0) & recibe) || vistos.has(`${nx},${ny}`)) continue;
+      vistos.add(`${nx},${ny}`);
+      cola.push([nx, ny]);
+    }
+  }
+  return false;
+}
+
+/**
+ * Cada parte: el tablero revuelto (público), la fila del gas y la del horno. La respuesta son los
+ * mismos tableros resueltos: mismas piezas giradas, con el gas llegando; y con `giros`, que alcancen.
+ */
+export function revisarTuberias(config: Record<string, unknown>, respuestas: string[]): string[] {
+  if (respuestas.length !== 1) return ['tuberías usa una sola respuesta: los tableros resueltos unidos por |'];
+  const partes = config.partes as { tablero?: unknown; gas?: unknown; horno?: unknown; giros?: unknown }[] | undefined;
+  if (!Array.isArray(partes) || partes.length < 1 || partes.length > 3) return ['"partes" lleva de 1 a 3 tableros'];
+  if (tieneTodo(respuestas)) return [];
+  const errores: string[] = [];
+  const resueltos = respuestas[0].split('|');
+  if (respuestas[0].length > 300) errores.push('la respuesta pasa de 300 caracteres (usa tableros más chicos)');
+  if (resueltos.length !== partes.length) errores.push(`la respuesta debe tener ${partes.length} tableros unidos por |`);
+  partes.forEach((p, i) => {
+    const n = `la parte ${i + 1}`;
+    const t = tableroDe(p.tablero);
+    if (!t) return void errores.push(`${n}: "tablero" son filas de dígitos hex (0-9, a-f) del mismo largo, separadas por /`);
+    const alto = t.length;
+    const ancho = t[0].length;
+    if (alto < 4 || alto > 8 || ancho < 4 || ancho > 8) errores.push(`${n} mide ${ancho}×${alto}: va de 4×4 a 8×8`);
+    const fila = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < alto;
+    if (!fila(p.gas) || !fila(p.horno)) return void errores.push(`${n}: "gas" y "horno" son filas de 0 a ${alto - 1}`);
+    if (p.giros !== undefined && p.giros !== null && (!Number.isInteger(p.giros) || (p.giros as number) < 1)) errores.push(`${n}: "giros" es un número mayor que 0`);
+    if (gasLlega(t, p.gas as number, p.horno as number)) errores.push(`${n}: el tablero ya llega al horno sin girar nada: revuélvelo`);
+    const r = tableroDe(resueltos[i]);
+    if (!r || r.length !== alto || r[0].length !== ancho) return void errores.push(`${n}: la respuesta no tiene el tamaño del tablero`);
+    let cuartos = 0;
+    t.forEach((f, y) =>
+      f.forEach((m, x) => {
+        const k = cuartosDeVuelta(m, r[y][x]);
+        if (k === null) errores.push(`${n}: la pieza de fila ${y}, col ${x} de la respuesta no es la del tablero girada`);
+        else cuartos += k;
+      }),
+    );
+    if (!gasLlega(r, p.gas as number, p.horno as number)) errores.push(`${n}: en la respuesta el gas no llega al horno`);
+    if (typeof p.giros === 'number' && cuartos > p.giros) errores.push(`${n}: la respuesta necesita ${cuartos} giros y "giros" da ${p.giros}`);
+  });
+  return errores;
+}
+
+/**
+ * Foto en un parpadeo: cada escena se mira unos segundos y luego vienen sus preguntas.
+ * La respuesta de una escena son las opciones correctas en orden, unidas por " / ", y las escenas por "|".
+ */
+export function revisarFoto(config: Record<string, unknown>, respuestas: string[]): string[] {
+  if (respuestas.length !== 1) return ['la foto usa una sola respuesta: las escenas unidas por |'];
+  type Obj = { sprite?: unknown; x?: unknown; y?: unknown; tono?: unknown; aparece?: unknown; se_va?: unknown; mueve?: Record<string, unknown>; cambia?: Record<string, unknown> };
+  type Preg = { texto?: unknown; opciones?: unknown; colores?: unknown };
+  const escenas = config.escenas as { segundos?: unknown; objetos?: Obj[]; preguntas?: Preg[] }[] | undefined;
+  if (!Array.isArray(escenas) || escenas.length < 1 || escenas.length > 3) return ['"escenas" lleva de 1 a 3 escenas'];
+  const errores: string[] = [];
+  const partes = respuestas[0].split('|');
+  if (respuestas[0].length > 300) errores.push('la respuesta pasa de 300 caracteres (usa opciones más cortas)');
+  if (!tieneTodo(respuestas) && partes.length !== escenas.length) errores.push(`la respuesta debe tener ${escenas.length} partes unidas por |, una por escena`);
+  const enRango = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
+  escenas.forEach((e, i) => {
+    const n = `la escena ${i + 1}`;
+    if (!enRango(e.segundos, 4, 15)) errores.push(`${n}: "segundos" va de 4 a 15`);
+    const objetos = Array.isArray(e.objetos) ? e.objetos : [];
+    if (objetos.length < 3) errores.push(`${n}: necesita al menos 3 objetos`);
+    objetos.forEach((o, k) => {
+      const m = `${n}, objeto ${k + 1}`;
+      if (typeof o.sprite !== 'string') errores.push(`${m}: falta "sprite"`);
+      if (!enRango(o.x, -20, 120) || !enRango(o.y, 0, 100)) errores.push(`${m}: "x" va de -20 a 120 e "y" de 0 a 100 (% del escenario)`);
+      if (o.tono !== undefined && !(typeof o.tono === 'string' && /^[NABCMKEWYORH]$/.test(o.tono))) errores.push(`${m}: "tono" es una letra de la paleta`);
+      for (const t of [o.aparece, o.se_va]) if (t !== undefined && !enRango(t, 0, 15)) errores.push(`${m}: "aparece" y "se_va" van en segundos`);
+      if (o.mueve && !(enRango(o.mueve.x, -20, 120) && enRango(o.mueve.y, 0, 100) && enRango(o.mueve.desde, 0, 15) && enRango(o.mueve.dura, 0.1, 15)))
+        errores.push(`${m}: "mueve" lleva x, y (%) y desde, dura (segundos)`);
+      if (o.cambia && !(typeof o.cambia.sprite === 'string' && enRango(o.cambia.en, 0, 15))) errores.push(`${m}: "cambia" lleva sprite y en (segundos)`);
+    });
+    const preguntas = Array.isArray(e.preguntas) ? e.preguntas : [];
+    if (preguntas.length < 3 || preguntas.length > 6) errores.push(`${n}: lleva de 3 a 6 preguntas`);
+    const dadas = (partes[i] ?? '').split(' / ');
+    if (!tieneTodo(respuestas) && dadas.length !== preguntas.length) errores.push(`${n}: la respuesta tiene ${dadas.length} respuestas unidas por " / " y hay ${preguntas.length} preguntas`);
+    preguntas.forEach((p, k) => {
+      const m = `${n}, pregunta ${k + 1}`;
+      const ops = Array.isArray(p.opciones) ? (p.opciones as unknown[]) : [];
+      if (typeof p.texto !== 'string' || !p.texto) errores.push(`${m}: falta "texto"`);
+      if (ops.length < 2 || ops.length > 5 || !ops.every((o) => typeof o === 'string' && o)) errores.push(`${m}: "opciones" lleva de 2 a 5 textos`);
+      if (new Set(ops.map((o) => comparable(String(o)))).size !== ops.length) errores.push(`${m}: hay opciones que el servidor vería iguales`);
+      if (ops.some((o) => String(o).includes('/') || String(o).includes('|'))) errores.push(`${m}: las opciones no pueden llevar / ni |`);
+      if (p.colores !== undefined && (!Array.isArray(p.colores) || p.colores.length !== ops.length)) errores.push(`${m}: "colores" lleva una letra por opción`);
+      if (!tieneTodo(respuestas) && dadas[k] !== undefined && !ops.some((o) => comparable(String(o)) === comparable(dadas[k])))
+        errores.push(`${m}: la respuesta "${dadas[k]}" no es una de sus opciones`);
+    });
+  });
   return errores;
 }
 
@@ -299,6 +507,9 @@ export function revisar(dias: DiaContenido[], raiz?: string): { errores: string[
     }
     if (d.tipo === 'colorear' && typeof config.dibujo !== 'string') e('"dibujo" es el nombre de un sprite');
     if (d.tipo === 'crucigrama') for (const m of revisarCrucigrama(config.palabras, d.respuestas ?? [])) e(m);
+    if (d.tipo === 'nonograma') for (const m of revisarNonograma(config, d.respuestas ?? [])) e(m);
+    if (d.tipo === 'tuberias') for (const m of revisarTuberias(config, d.respuestas ?? [])) e(m);
+    if (d.tipo === 'foto') for (const m of revisarFoto(config, d.respuestas ?? [])) e(m);
     if (d.tipo === 'cajafuerte') {
       const simbolos = (config.simbolos as unknown[] | undefined) ?? SIMBOLOS_CAJA;
       const largo = (config.largo as number | undefined) ?? 4;

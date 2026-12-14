@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { leerContenido, letrasCrucigrama, revisarCrucigrama, type DiaContenido } from '../../scripts/contenido';
+import { leerContenido, letrasCrucigrama, resolverNonograma, revisarCrucigrama, type DiaContenido } from '../../scripts/contenido';
+import { leerGrilla, pistasDe, revisarNonograma } from '../nonograma';
+import { leerTablero as leerTableroServidor, llegaAlHorno, revisarTuberias, type ParteTuberias } from '../tuberias';
+import { girada, girosHasta, leerTablero, recorrerGas, aTexto as tableroATexto } from '../../src/juegos/Tuberias/tablero';
+import { DIAS_DEMO } from '../../src/juegos/demo';
+import { envioDe, estadoEn, respuestaDe as respuestaFoto, segundosDe, type Escena } from '../../src/juegos/Foto/escena';
+import { revisarRespuesta } from '../juego';
+import { aTexto, bloques as bloquesNavegador, lineaLista, lineasMal, numeros as numerosNonograma, type Celda } from '../../src/juegos/Nonograma/tablero';
 import { armarGrilla, clave, respuestaDe, type Palabra } from '../../src/juegos/Crucigrama/grilla';
 import { aleatorio, barajar, semillaDe } from '../../src/juegos/azar';
 import { dificultadDe, type Dificultad } from '../../src/juegos/ambientes';
@@ -429,4 +436,157 @@ describe('crucigrama', () => {
       expect(g.alto).toBeLessThanOrEqual(13);
     });
   }
+});
+
+/** Días de un tipo del contenido real y de la sala de demostración. */
+const conDemo = (tipo: string) => [
+  ...delTipo(tipo).map((d) => ({ nombre: `día ${d.dia}`, config: d.config, respuestas: d.respuestas! })),
+  ...DIAS_DEMO.filter((d) => d.tipo === tipo).map((d) => ({ nombre: `demo "${d.titulo}"`, config: d.config, respuestas: d.respuestas! })),
+];
+
+describe('nonograma', () => {
+  for (const d of conDemo('nonograma')) {
+    it(`${d.nombre}: cada dibujo se resuelve con lógica y el navegador calcula los mismos números`, () => {
+      const dibujos = d.respuestas![0].split('|');
+      expect(dibujos.length).toBeGreaterThanOrEqual(1);
+      if (d.config.nombres) expect(d.config.nombres).toHaveLength(dibujos.length);
+      for (const t of dibujos) {
+        const g = leerGrilla(t)!;
+        expect(g).not.toBeNull();
+        expect(resolverNonograma(g).sinResolver).toBe(0);
+        // los números del servidor y los del navegador coinciden
+        const p = pistasDe(g);
+        const enNavegador = g as Celda[][];
+        expect(lineasMal(enNavegador, p)).toEqual({ filas: [], columnas: [] });
+        expect(aTexto(enNavegador)).toBe(t);
+      }
+      // el servidor acepta las partes buenas y rechaza una casilla cambiada
+      expect(revisarNonograma(d.respuestas![0], d.respuestas![0])).toEqual(dibujos.map(() => true));
+      const cambiada = dibujos.map((t, i) => (i === 0 ? (t[0] === '0' ? '1' : '0') + t.slice(1) : t)).join('|');
+      expect(revisarNonograma(d.respuestas![0], cambiada)[0]).toBe(false);
+      expect(revisarNonograma(d.respuestas![0], 'respuesta equivocada').every((p) => !p)).toBe(true);
+    });
+  }
+
+  it('acepta cualquier grilla que cumpla los números, aunque no sea el mismo dibujo', () => {
+    // 10/01 y 01/10 tienen los mismos números: los dos valen
+    expect(revisarNonograma('10/01', '01/10')).toEqual([true]);
+    expect(revisarNonograma('10/01', '11/00')).toEqual([false]);
+    expect(revisarNonograma('10/01|11/11', '10/01|')).toEqual([true, false]);
+  });
+
+  it('las X cuentan como vacías y una línea vacía muestra 0', () => {
+    expect(bloquesNavegador([1, 1, 2, 1, 0, 1])).toEqual([2, 1, 1]);
+    expect(lineaLista([2, 0, 2], [])).toBe(true);
+    expect(numerosNonograma([])).toEqual([0]);
+    expect(aTexto([[1, 2], [0, 1]])).toBe('10/01');
+  });
+});
+
+describe('tuberías', () => {
+  const real = delTipo('tuberias');
+  it('el día 19 es de tuberías', () => expect(real.map((d) => d.dia)).toEqual([19]));
+
+  for (const d of conDemo('tuberias')) {
+    it(`${d.nombre}: cada tablero se resuelve girando sus piezas y los giros alcanzan`, () => {
+      const partes = d.config.partes as ParteTuberias[];
+      const resueltos = d.respuestas[0].split('|');
+      expect(resueltos).toHaveLength(partes.length);
+      partes.forEach((p, i) => {
+        const inicio = leerTablero(p.tablero);
+        const fin = leerTablero(resueltos[i]);
+        // revuelto no llega; resuelto sí, y servidor y navegador opinan igual
+        expect(recorrerGas(inicio, p.gas, p.horno).llega).toBe(false);
+        expect(recorrerGas(fin, p.gas, p.horno).llega).toBe(true);
+        expect(llegaAlHorno(leerTableroServidor(resueltos[i])!, p.gas, p.horno)).toBe(true);
+        expect(tableroATexto(fin)).toBe(resueltos[i]);
+        const cuartos = inicio.flatMap((f, y) => f.map((m, x) => girosHasta(m, fin[y][x])));
+        expect(cuartos.every((k) => k !== null)).toBe(true);
+        if (p.giros) expect(cuartos.reduce<number>((s, k) => s + k!, 0)).toBeLessThanOrEqual(p.giros);
+      });
+      expect(revisarTuberias(partes, d.respuestas[0])).toEqual(partes.map(() => true));
+      expect(revisarTuberias(partes, partes.map((p) => p.tablero).join('|')).every((ok) => !ok)).toBe(true);
+      expect(revisarTuberias(partes, 'respuesta equivocada').every((ok) => !ok)).toBe(true);
+      expect(revisarTuberias(partes, resueltos[0])).toEqual(partes.map((_, i) => i === 0));
+    });
+
+    it(`${d.nombre}: servidor y navegador ven el mismo gas con giros al azar`, () => {
+      const partes = d.config.partes as ParteTuberias[];
+      const azar = aleatorio(7);
+      for (const p of partes) {
+        const inicio = leerTablero(p.tablero);
+        for (let n = 0; n < 200; n++) {
+          const t = inicio.map((f) => f.map((m) => girada(m, Math.floor(azar() * 4))));
+          const texto = tableroATexto(t);
+          expect(llegaAlHorno(leerTableroServidor(texto)!, p.gas, p.horno)).toBe(recorrerGas(t, p.gas, p.horno).llega);
+          expect(revisarTuberias([p], texto)[0]).toBe(recorrerGas(t, p.gas, p.horno).llega);
+        }
+      }
+    });
+  }
+
+  it('girar da la vuelta completa y una pieza distinta no vale', () => {
+    expect([3, 6, 12, 9].map((m) => girada(m, 1))).toEqual([6, 12, 9, 3]);
+    expect(girada(5, 2)).toBe(5);
+    expect(girada(7, -1)).toBe(girada(7, 3));
+    expect(girosHasta(3, 9)).toBe(3);
+    expect(girosHasta(3, 5)).toBeNull();
+    // └─ de 2×1: el gas entra por la izquierda de la fila 0 y sale por la derecha
+    const p: ParteTuberias = { tablero: '5a', gas: 0, horno: 0 };
+    expect(revisarTuberias([p], 'aa')).toEqual([true]);
+    expect(revisarTuberias([p], 'a5')).toEqual([false]);
+    expect(revisarTuberias([p], 'ab')).toEqual([false]);
+    expect(revisarTuberias([p], 'aa/aa')).toEqual([false]);
+  });
+});
+
+describe('foto en un parpadeo', () => {
+  it('el día 23 es de foto', () => expect(delTipo('foto').map((d) => d.dia)).toEqual([23]));
+
+  for (const d of conDemo('foto')) {
+    it(`${d.nombre}: los sprites existen y cada respuesta es una de sus opciones`, () => {
+      const escenas = d.config.escenas as Escena[];
+      const partes = d.respuestas[0].split('|');
+      expect(partes).toHaveLength(escenas.length);
+      escenas.forEach((e, i) => {
+        for (const o of e.objetos) {
+          expect(SPRITES[o.sprite], `sprite ${o.sprite}`).toBeDefined();
+          if (o.cambia) expect(SPRITES[o.cambia.sprite], `sprite ${o.cambia.sprite}`).toBeDefined();
+          if (o.tono) expect(o.tono in PALETA).toBe(true);
+        }
+        const dadas = partes[i].split(' / ');
+        expect(dadas).toHaveLength(e.preguntas.length);
+        e.preguntas.forEach((p, k) => expect(p.opciones, p.texto).toContain(dadas[k]));
+      });
+    });
+
+    it(`${d.nombre}: el servidor revisa escena por escena lo que manda el navegador`, () => {
+      const escenas = d.config.escenas as Escena[];
+      const partes = d.respuestas[0].split('|');
+      const fila = { dia: 23, tipo: 'foto', config: JSON.stringify(d.config), respuestas: JSON.stringify(d.respuestas) } as never;
+      const primera = envioDe(escenas.length, [], partes[0]);
+      expect(revisarRespuesta(fila, primera).partes).toEqual(escenas.map((_, i) => i === 0));
+      expect(revisarRespuesta(fila, envioDe(escenas.length, partes.slice(0, -1), partes.at(-1)!)).correcto).toBe(true);
+      // la primera opción de cada pregunta: alguna falla
+      const alAzar = escenas.map((e) => respuestaFoto(e.preguntas.map((p) => p.opciones[0]))).join('|');
+      expect(revisarRespuesta(fila, alAzar).correcto).toBe(false);
+    });
+  }
+
+  it('los objetos aparecen, se mueven y cambian a su tiempo', () => {
+    const vela = { sprite: 'vela', x: 10, y: 90, cambia: { sprite: 'vela_apagada', en: 3 } };
+    expect(estadoEn(vela, 2.9).sprite).toBe('vela');
+    expect(estadoEn(vela, 3).sprite).toBe('vela_apagada');
+    const gato = { sprite: 'gato', x: 100, y: 90, mueve: { x: 60, y: 90, desde: 2, dura: 4 } };
+    expect(estadoEn(gato, 0).x).toBe(100);
+    expect(estadoEn(gato, 4).x).toBe(80);
+    expect(estadoEn(gato, 4).moviendo).toBe(true);
+    expect(estadoEn(gato, 9).x).toBe(60);
+    expect(estadoEn(gato, 1).voltea).toBe(true);
+    const luna = { sprite: 'luna', x: 70, y: 30, aparece: 4, se_va: 8 };
+    expect([3, 4, 7.9, 8].map((t) => estadoEn(luna, t).visible)).toEqual([false, true, true, false]);
+    expect(envioDe(3, ['a'], 'b')).toBe('a|b|');
+    const escena = { segundos: 8, objetos: [], preguntas: [] };
+    expect([segundosDe(escena, 'dificil'), segundosDe(escena, 'medio'), segundosDe(escena, 'facil')]).toEqual([8, 10, 12]);
+  });
 });

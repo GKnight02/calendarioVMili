@@ -85,6 +85,13 @@ Hechos al implementar, para respetar las reglas de CLAUDE.md o el pedido de difi
   de la caja del "sí") y su mensaje ya no habla de descifrar un mensaje; día 18 pasa a `escapada` (juego nuevo de
   sigilo: cruzar el pasillo sin despertar al perrito); día 22 crece a 24×24 con cámara, más cruces (`ramas`) y 3 gotas
   que juntar antes de que se abra el corazón (`llaves`).
+- **Ronda de cambios del 13 de diciembre**: día 19 pasa de `rascagana` a `tuberias` (juego nuevo, "Enciende la
+  brasa": girar tubos para llevar el gas al horno; 5×5 y 6×6 con giros contados), con dificultad forzada a difícil
+  y mensaje nuevo. Primero se probó un `nonograma`, pero era muy complicado; ese juego queda en la sala (`/sala`).
+  Día 23 pasa de `diferencias` a `foto` (juego nuevo, "Foto en un parpadeo": mirar una escena de spa que se
+  mueve unos segundos y responder sus detalles; 2 fotos, difícil).
+- **Ronda de cambios del 14 de diciembre**: día 24 pasa de `cielo` a `cena` (juego nuevo, "La cena de cinco
+  tiempos": cinco retos distintos, uno por tiempo) con mensaje nuevo. El cielo de cinco estrellas queda en la sala.
 
 ## Ajustes técnicos que necesita este contenido
 
@@ -154,12 +161,12 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 16 | combo | Combo de cine (20 movimientos) | Vale por una salida al cine |
 | 17 | cajafuerte | La caja del sí (4 símbolos, 8 intentos) | Vale por un "sí" a lo que pidas |
 | 18 | escapada | Antojos de medianoche (3 antojos) | Vale por un antojo a medianoche |
-| 19 | rascagana | Rasca y gana | Vale por ir a comer pollo a la brasa |
+| 19 | tuberias | Enciende la brasa (2 partes, difícil) | Vale por ir a comer pollo a la brasa |
 | 20 | hamburguesa | Arma tu hamburguesa (8 pisos) | Vale por una hamburguesa |
 | 21 | ruleta | La ruleta de la suerte | Lo que salga en la ruleta |
 | 22 | laberinto | El camino del girasol (24×24, 3 gotas) | Vale por una salida a donde tú elijas |
-| 23 | diferencias | Encuentra las 8 diferencias | Vale por un día de consentirte |
-| 24 | cielo | Cielo de cinco estrellas | Vale por una cena especial |
+| 23 | foto | Foto en un parpadeo (2 fotos, difícil) | Vale por un día de consentirte |
+| 24 | cena | La cena de cinco tiempos (5 tiempos, difícil) | Vale por una cena especial |
 | 25 | carta | Para ti | El regalo principal, entregado en persona |
 
 ## Días 1 a 10 · fácil
@@ -711,24 +718,70 @@ minuto con las esperas). Ver `src/juegos/Escapada/`.
 }
 ```
 
-### Día 19 · rascagana
+### Día 19 · tuberias (juego nuevo)
+
+"Enciende la brasa": un tablero de azulejos con piezas de tubo revueltas. El gas sale de un balón a la
+izquierda y tiene que llegar al horno de la derecha. Tocar una pieza la gira un cuarto de vuelta, y los tubos
+con gas se encienden a medida que el camino avanza, así que siempre se ve hasta dónde llegó. Cuando el gas
+llega al horno se manda el tablero y el servidor lo revisa. Si está bien, la brasa se prende y se pasa al
+segundo horno. Unos 5 a 10 minutos.
+
+- **Parte 1:** un tablero de 5×5, sin límite.
+- **Parte 2:** un tablero de 6×6 con 32 giros contados. Cualquier camino que funcione pasa por 21 piezas
+  y necesita al menos 21 giros. Si se acaban los giros, el tablero vuelve como al inicio, sin castigo.
+  El límite solo se aplica en difícil, y la dificultad está forzada a difícil.
+
+`config.partes` lleva cada tablero ya revuelto. Es público: no dice cómo se resuelve. Cada casilla es un
+dígito hex con sus bocas: arriba 1, derecha 2, abajo 4, izquierda 8. Por ejemplo, `5` es │, `a` es ─, `3` es
+└ y `7` es ├. Las filas van separadas por `/`. `gas` es la fila por donde entra el gas (izquierda) y `horno`
+la fila por donde sale (derecha), ambas contadas desde 0. `giros` es opcional.
+
+`respuestas` guarda los tableros resueltos, unidos por `|`. Gana cualquier tablero que tenga las mismas
+piezas giradas y por el que el gas llegue al horno. El script revisa varias cosas:
+
+- que la respuesta use las piezas del tablero;
+- que el gas llegue al horno;
+- que el tablero revuelto no llegue ya al horno sin girar nada;
+- que los giros alcancen.
+
+```
+Parte 1 revuelta           Parte 1 resuelta
+     ─││┘┐                      │──└└
+gas ═┘─││─                 gas ═┐───│
+     │┬┐┘└                      │├┌┐┘
+     ─┘│─┐═ horno               │┐││┌═ horno
+     ┐│┐┐┐                      └─┘└┘
+
+Parte 2 revuelta           Parte 2 resuelta (21 giros)
+     ┬┌└─└─                     ┬┐└─└─
+     │─┘┬┐└═ horno              ││┘┬┐┌═ horno
+     ─┌┘┘┐─                     │└┐┘┐│
+     ─├┐│└─                     │├┘│└│
+gas ═┐┬┤─┐│                gas ═┘┴┤─┐│
+     ─┤┘│─┌                     ─┤└──┘
+```
 
 ```json
 {
   "dia": 19,
-  "titulo": "Rasca y gana",
-  "tipo": "rascagana",
+  "titulo": "Enciende la brasa",
+  "tipo": "tuberias",
   "config": {
-    "ambiente": "raspadita",
-    "enunciado": "Hoy no hay reto: rasca la tarjeta"
+    "ambiente": "polleria",
+    "dificultad": "dificil",
+    "enunciado": "Gira los tubos para que el gas llegue del balón al horno y se prenda la brasa",
+    "partes": [
+      { "tablero": "a559c/9a55a/5ec93/a95ac/c5ccc", "gas": 1, "horno": 3 },
+      { "tablero": "e63a3a/5a9ec3/a699ca/a7c53a/cedac5/ad95a6", "gas": 4, "horno": 1, "giros": 32 }
+    ]
   },
-  "respuestas": null,
-  "pistas": null,
-  "puntaje_min": 1,
+  "respuestas": ["5aa33/caaa5/576c9/5c556/3a939|ec3a3a/559ec6/53c9c5/579535/9bdac5/ad3aa9"],
+  "pistas": ["Empieza por las piezas de las orillas: solo sirven si miran hacia adentro del tablero", "Si un tubo no se enciende, el problema está en la pieza de antes: gírala hasta que el gas pase"],
+  "puntaje_min": null,
   "premio": "Vale por ir a comer pollo a la brasa",
   "premio_sprite": "pollo",
   "media_premio": null,
-  "mensaje": "No necesito rascar ningún boleto para saber que gané: te encontré a ti. El pollo a la brasa va por mi cuenta, mi reina."
+  "mensaje": "Giraste cada tubito hasta que llegó el gas y se prendió la brasa, igual que tú encendiste mis días. El pollo a la brasa va por mi cuenta, mi reina."
 }
 ```
 
@@ -826,61 +879,131 @@ lejana de la salida. Con la semilla 315 el recorrido completo pasa por 1103 bald
 }
 ```
 
-### Día 23 · diferencias
+### Día 23 · foto (juego nuevo)
 
-Dos versiones de un dibujo pixel art (`casita_jardin`, 32×32). Cada cambio pinta un bloque desde
-(`x`, `y`) de `w`×`h` píxeles (1 si no se pone) con la letra `c` de la paleta: unos se notan
-(la ventanita del techo, la chimenea) y otros son de un solo píxel (el pomo de la puerta, una estrella).
-`dificultad: medio` para que tocar mal no congele la mesa.
+"Foto en un parpadeo": aparece una foto de un rincón de spa por unos segundos, con visor de cámara y una
+barra que se acaba. Mientras se mira, pasan cosas: una vela se apaga, una mariposa cruza, un gatito camina,
+la luna se asoma por la ventana. Al acabarse el tiempo suena el clic de la cámara, la foto desaparece y
+vienen las preguntas, una por una, con opciones; las de color muestran la muestra de color. Al responder
+la última, el servidor revisa la escena entera. Si alguna está mal no dice cuál: se vuelve a mirar la
+misma foto y se responde todo otra vez. Son 2 fotos, unos 5 a 8 minutos.
+
+- **Foto 1:** 8 segundos y 4 preguntas.
+- **Foto 2:** 9 segundos, más cosas y más movimiento, y 5 preguntas más finas: cuántas velas quedaban
+  prendidas *al final*, hacia dónde iba el gatito y dónde se posó la mariposa.
+
+En difícil se mira el tiempo exacto. En media son 2 segundos más y en fácil, 4.
+
+Cada objeto es un sprite en (`x`, `y`): el centro de su base, en % del escenario. La pared va hasta el 72 %,
+la repisa queda a la altura del 40 % y el piso empieza en el 72 %. Los objetos pueden llevar estas opciones:
+
+- `tono`: la letra de la paleta que reemplaza al fresa de la toalla, el frasco o la mariposa.
+- `aparece` y `se_va`: en segundos.
+- `mueve`: `{ x, y, desde, dura }`, hacia dónde se mueve y cuándo.
+- `cambia`: `{ sprite, en }`; la vela que se apaga pasa a `vela_apagada`.
+- `flota`: se mece suave.
+- `grande`: tamaño doble.
+
+Las preguntas llevan `texto`, `opciones` y, si son de color, `colores`. `respuestas` guarda las opciones
+correctas de cada escena, en orden, unidas por ` / `, y las escenas unidas por `|`.
 
 ```json
 {
   "dia": 23,
-  "titulo": "Encuentra las 8 diferencias",
-  "tipo": "diferencias",
+  "titulo": "Foto en un parpadeo",
+  "tipo": "foto",
   "config": {
-    "ambiente": "detective",
-    "enunciado": "Encuentra las 8 diferencias",
-    "dificultad": "medio",
-    "sprite": "casita_jardin",
-    "cambios": [
-      { "x": 18, "y": 6, "c": "K", "w": 2, "h": 2 },
-      { "x": 14, "y": 10, "c": "Y", "w": 2, "h": 2 },
-      { "x": 18, "y": 18, "c": "Y", "w": 3 },
-      { "x": 15, "y": 22, "c": "M" },
-      { "x": 1, "y": 12, "c": "H" },
-      { "x": 27, "y": 22, "c": "H", "h": 4 },
-      { "x": 6, "y": 3, "c": "Y" },
-      { "x": 5, "y": 27, "c": "Y" }
+    "ambiente": "spa",
+    "enunciado": "Mira bien la foto del spa: luego desaparece y te pregunto los detalles",
+    "escenas": [
+      {
+        "segundos": 8,
+        "objetos": [
+          { "sprite": "frasco", "x": 10, "y": 40, "tono": "B" },
+          { "sprite": "frasco", "x": 20, "y": 40, "tono": "H" },
+          { "sprite": "toalla", "x": 36, "y": 40, "tono": "R" },
+          { "sprite": "vela", "x": 10, "y": 92 },
+          { "sprite": "vela", "x": 20, "y": 92, "cambia": { "sprite": "vela_apagada", "en": 5 } },
+          { "sprite": "vela", "x": 30, "y": 92 },
+          { "sprite": "taza", "x": 48, "y": 92 },
+          { "sprite": "tulipan", "x": 64, "y": 92 },
+          { "sprite": "margarita", "x": 80, "y": 92 },
+          { "sprite": "mariposa", "x": -8, "y": 24, "tono": "Y", "flota": true, "mueve": { "x": 108, "y": 18, "desde": 1.5, "dura": 4.5 } }
+        ],
+        "preguntas": [
+          { "texto": "¿Cuántas velas había en el piso?", "opciones": ["2", "3", "4", "5"] },
+          { "texto": "¿De qué color era la toalla de la repisa?", "opciones": ["Roja", "Azul", "Verde", "Amarilla"], "colores": ["R", "B", "H", "Y"] },
+          { "texto": "¿Qué le pasó a una de las velas?", "opciones": ["Se apagó", "Se cayó", "Se encendió", "Nada"] },
+          { "texto": "¿Qué pasó volando?", "opciones": ["Una mariposa", "Un pajarito", "Una hoja", "Nada"] }
+        ]
+      },
+      {
+        "segundos": 9,
+        "objetos": [
+          { "sprite": "frasco", "x": 8, "y": 40, "tono": "B" },
+          { "sprite": "frasco", "x": 17, "y": 40, "tono": "Y" },
+          { "sprite": "frasco", "x": 26, "y": 40, "tono": "B" },
+          { "sprite": "frasco", "x": 35, "y": 40, "tono": "H" },
+          { "sprite": "toalla", "x": 46, "y": 40, "tono": "Y" },
+          { "sprite": "luna", "x": 76, "y": 30, "aparece": 4.5 },
+          { "sprite": "vela", "x": 8, "y": 92, "cambia": { "sprite": "vela_apagada", "en": 3 } },
+          { "sprite": "vela", "x": 18, "y": 92 },
+          { "sprite": "vela", "x": 28, "y": 92, "cambia": { "sprite": "vela_apagada", "en": 6.5 } },
+          { "sprite": "vela", "x": 38, "y": 92 },
+          { "sprite": "margarita", "x": 52, "y": 92 },
+          { "sprite": "taza", "x": 66, "y": 92 },
+          { "sprite": "rosa", "x": 80, "y": 92 },
+          { "sprite": "gato", "x": 108, "y": 99, "mueve": { "x": 60, "y": 99, "desde": 2, "dura": 4 } },
+          { "sprite": "mariposa", "x": -8, "y": 20, "tono": "B", "flota": true, "mueve": { "x": 52, "y": 80, "desde": 3, "dura": 3 } }
+        ],
+        "preguntas": [
+          { "texto": "¿Cuántos frascos azules había en la repisa?", "opciones": ["1", "2", "3", "4"] },
+          { "texto": "¿Cuántas velas seguían prendidas al final?", "opciones": ["1", "2", "3", "4"] },
+          { "texto": "¿Hacia dónde caminaba el gatito?", "opciones": ["Hacia la izquierda", "Hacia la derecha", "No se movió", "No había gatito"] },
+          { "texto": "¿Dónde se posó la mariposa?", "opciones": ["En la margarita", "En la rosa", "En la taza", "En la repisa"] },
+          { "texto": "¿De qué color era la mariposa?", "opciones": ["Roja", "Azul", "Verde", "Amarilla"], "colores": ["R", "B", "H", "Y"] }
+        ]
+      }
     ]
   },
-  "respuestas": null,
-  "pistas": null,
-  "puntaje_min": 8,
+  "respuestas": ["3 / Roja / Se apagó / Una mariposa|2 / 2 / Hacia la izquierda / En la margarita / Azul"],
+  "pistas": ["Cuenta las cosas apenas aparezca la foto y deja los colores para el final", "Lo que pasa durante la foto también cuenta: mira qué se mueve y qué cambia"],
+  "puntaje_min": null,
   "premio": "Vale por un día de consentirte",
   "premio_sprite": "girasol",
   "media_premio": null,
-  "mensaje": "Encontraste las ocho diferencias, pero entre mis sueños y tú no hay ninguna. Un día entero para consentirte, mi reina."
+  "mensaje": "Te fijaste en cada detallito de la foto, igual que yo me fijo en cada detalle tuyo. Un día entero para consentirte, mi reina."
 }
 ```
 
-### Día 24 · cielo (juego nuevo)
+### Día 24 · cena (juego nuevo)
 
-Cinco retos cortos y distintos; cada uno que se supera enciende una estrella del cielo, y con las cinco
-se arma un corazón. Un fallo solo repite esa parte. Las partes: 1) luces que cantan (repetir una
-secuencia), 2) luna en el punto (detenerla en la zona dorada, 3 veces), 3) une los puntos (estrellas
-numeradas contra reloj), 4) linterna (hallar 5 estrellas escondidas en la oscuridad) y 5) el brindis
-(tocar al ritmo del latido, 5 seguidos). Todo sale de la dificultad (aquí difícil). Es de habilidad:
-`puntaje_min` es 5, uno por estrella.
+Cinco tiempos, cinco retos distintos; cada uno que se supera deja algo servido en la mesa (pan, copa, vela, plato
+y servilleta) y con los cinco la mesa queda lista para dos. Un fallo solo repite ese tiempo. Los tiempos:
+
+1. **El pan**: deslizar el cuchillo para cortarlo en dos mitades iguales. El pan es más gordo de un lado, así que
+   la mitad no está en el centro; al cortar se ve el porcentaje de cada lado (en difícil, 2 panes entre 46% y 54%).
+2. **La bandeja**: poner cada cosa (copa, vela, taza, pan, postre, jarra, plato) en la bandeja del mozo, en el
+   orden en que llegan. Cada cosa tiene su peso; si se tuerce demasiado se cae todo, y al final tiene que quedar
+   derechita (en difícil, 5 cosas).
+3. **El candelabro**: un anillo de velas que gira despacio; tocar una prende o apaga esa y sus dos vecinas. Hay que
+   dejarlas todas prendidas, y de vez en cuando la brisa apaga una (en difícil, 8 velas).
+4. **La salsa**: decorar el plato uniendo los puntos de un solo trazo, sin levantar el dedo ni repetir líneas
+   (en difícil, "un sobre con techito" y "dos casitas", que obligan a empezar en la esquina correcta).
+5. **La servilleta**: mirar cómo se dobla dos veces y se perfora, y elegir cuál de cuatro servilletas abiertas
+   es la que queda (en difícil, 2 servilletas; la segunda con dos golpes).
+
+Todo sale de la dificultad (aquí difícil) y cada partida es distinta: no hay respuestas fijas que guardar.
+Es de habilidad: `puntaje_min` es 5, uno por tiempo.
 
 ```json
 {
   "dia": 24,
-  "titulo": "Cielo de cinco estrellas",
-  "tipo": "cielo",
+  "titulo": "La cena de cinco tiempos",
+  "tipo": "cena",
   "config": {
-    "ambiente": "estrellas",
-    "enunciado": "Enciende las cinco estrellas"
+    "ambiente": "cena",
+    "enunciado": "Sirve la cena en cinco tiempos"
   },
   "respuestas": null,
   "pistas": null,
@@ -888,7 +1011,7 @@ numeradas contra reloj), 4) linterna (hallar 5 estrellas escondidas en la oscuri
   "premio": "Vale por una cena especial",
   "premio_sprite": "cena",
   "media_premio": null,
-  "mensaje": "Encendiste cinco estrellas y aun así ninguna brilla tanto como tú. Esta cena es para que el cielo nos vea juntos."
+  "mensaje": "Serviste los cinco tiempos sin que se te caiga nada. Ahora me toca a mí: una cena especial, tú y yo, con velas de verdad."
 }
 ```
 

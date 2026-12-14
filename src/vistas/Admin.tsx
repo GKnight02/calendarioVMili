@@ -5,6 +5,7 @@ import { Cargando, ErrorPixel } from '../componentes/Estados/Estados';
 import { MarcoPixel } from '../componentes/MarcoPixel/MarcoPixel';
 import { Sprite } from '../sprites/Sprite';
 import { NOMBRES_JUEGO } from '../juegos/registro';
+import { AdminMensajes } from './AdminMensajes';
 import comun from './vistas.module.css';
 import estilos from './Admin.module.css';
 
@@ -28,6 +29,7 @@ export function Admin({ onProbar, onSalir }: Props) {
   const [clave, setClave] = useState('');
   const [errorLogin, setErrorLogin] = useState<string | null>(null);
   const [entregando, setEntregando] = useState<number | null>(null);
+  const [pestana, setPestana] = useState<'progreso' | 'mensajes'>('progreso');
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -64,6 +66,10 @@ export function Admin({ onProbar, onSalir }: Props) {
     } finally {
       setEntregando(null);
     }
+  }
+
+  function mensajeGuardado(dia: number, mensaje: string | null) {
+    setResumen((r) => r && { ...r, dias: r.dias.map((d) => (d.dia === dia ? { ...d, mensaje } : d)) });
   }
 
   if (necesitaClave) {
@@ -113,79 +119,102 @@ export function Admin({ onProbar, onSalir }: Props) {
         </BotonPixel>
       </header>
 
-      <div className={estilos.cifras}>
-        <MarcoPixel variante="noche" relleno="chico">
-          <p className={estilos.cifra}>{completados}/25</p>
-          <p>días completados</p>
-        </MarcoPixel>
-        <MarcoPixel variante="noche" relleno="chico">
-          <p className={estilos.cifra}>{intentos}</p>
-          <p>intentos en total</p>
-        </MarcoPixel>
-        <MarcoPixel variante={pedidos.length ? 'papel' : 'noche'} relleno="chico">
-          <p className={estilos.cifra}>{pedidos.length}</p>
-          <p>vales por entregar</p>
-        </MarcoPixel>
-      </div>
+      <nav className={estilos.pestanas} aria-label="Secciones del panel">
+        {(['progreso', 'mensajes'] as const).map((p) => (
+          <BotonPixel
+            key={p}
+            tamano="chico"
+            variante={pestana === p ? 'primario' : 'noche'}
+            aria-pressed={pestana === p}
+            onClick={() => setPestana(p)}
+          >
+            {p === 'progreso' ? 'Progreso' : 'Mensajes'}
+          </BotonPixel>
+        ))}
+      </nav>
 
-      <h2 className={estilos.seccion}>Los 25 días</h2>
-      <ul className={estilos.dias}>
-        {resumen.dias.map((d) => {
-          const abierto = resumen.hoy >= d.abre;
-          return (
-            <li key={d.dia} className={`${estilos.dia} ${d.completado_en ? estilos.hecho : abierto ? estilos.abierto : ''}`}>
-              <Sprite dibujo={d.premio_sprite} className={estilos.sprite} />
-              <div className={estilos.info}>
-                <p className={estilos.nombre}>
-                  <strong>Día {d.dia}</strong> · {d.titulo}
-                </p>
-                <p className={estilos.meta}>
-                  {NOMBRES_JUEGO[d.tipo] ?? d.tipo} · abre {fechaCorta(d.abre)} · {d.intentos ?? 0} intentos
-                </p>
-                <p className={estilos.meta}>
-                  {d.completado_en ? `Completado ${fechaHora(d.completado_en)}` : d.abierto_en ? `Lo vio ${fechaHora(d.abierto_en)}` : abierto ? 'Aún no lo abre' : 'Cerrado'}
-                  {d.vale_estado && ` · vale ${d.vale_estado}`}
-                </p>
-              </div>
-              <div className={estilos.botones}>
-                <BotonPixel tamano="chico" variante="secundario" onClick={() => onProbar(d.dia)}>
-                  Probar
-                </BotonPixel>
-                {(d.vale_estado === 'pedido' || d.vale_estado === 'disponible') && (
-                  <BotonPixel
-                    tamano="chico"
-                    variante={d.vale_estado === 'pedido' ? 'primario' : 'noche'}
-                    disabled={entregando === d.dia}
-                    onClick={() => entregar(d.dia)}
-                  >
-                    Entregar
-                  </BotonPixel>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {pestana === 'mensajes' ? (
+        <>
+          <h2 className={estilos.seccion}>Mensajes de los vales</h2>
+          <AdminMensajes dias={resumen.dias} onGuardado={mensajeGuardado} />
+        </>
+      ) : (
+        <>
+          <div className={estilos.cifras}>
+            <MarcoPixel variante="noche" relleno="chico">
+              <p className={estilos.cifra}>{completados}/25</p>
+              <p>días completados</p>
+            </MarcoPixel>
+            <MarcoPixel variante="noche" relleno="chico">
+              <p className={estilos.cifra}>{intentos}</p>
+              <p>intentos en total</p>
+            </MarcoPixel>
+            <MarcoPixel variante={pedidos.length ? 'papel' : 'noche'} relleno="chico">
+              <p className={estilos.cifra}>{pedidos.length}</p>
+              <p>vales por entregar</p>
+            </MarcoPixel>
+          </div>
 
-      <h2 className={estilos.seccion}>Últimos movimientos</h2>
-      <MarcoPixel variante="noche" relleno="chico">
-        {resumen.eventos.length === 0 ? (
-          <p>Todavía nada.</p>
-        ) : (
-          <ul className={estilos.eventos}>
-            {resumen.eventos.map((e) => (
-              <li key={e.id}>
-                <span className={estilos.hora}>{fechaHora(e.creado_en)}</span>
-                <span>
-                  {EVENTOS[e.tipo] ?? e.tipo}
-                  {e.dia ? ` · día ${e.dia}` : ''}
-                  {e.detalle ? ` · “${e.detalle}”` : ''}
-                </span>
-              </li>
-            ))}
+          <h2 className={estilos.seccion}>Los 25 días</h2>
+          <ul className={estilos.dias}>
+            {resumen.dias.map((d) => {
+              const abierto = resumen.hoy >= d.abre;
+              return (
+                <li key={d.dia} className={`${estilos.dia} ${d.completado_en ? estilos.hecho : abierto ? estilos.abierto : ''}`}>
+                  <Sprite dibujo={d.premio_sprite} className={estilos.sprite} />
+                  <div className={estilos.info}>
+                    <p className={estilos.nombre}>
+                      <strong>Día {d.dia}</strong> · {d.titulo}
+                    </p>
+                    <p className={estilos.meta}>
+                      {NOMBRES_JUEGO[d.tipo] ?? d.tipo} · abre {fechaCorta(d.abre)} · {d.intentos ?? 0} intentos
+                    </p>
+                    <p className={estilos.meta}>
+                      {d.completado_en ? `Completado ${fechaHora(d.completado_en)}` : d.abierto_en ? `Lo vio ${fechaHora(d.abierto_en)}` : abierto ? 'Aún no lo abre' : 'Cerrado'}
+                      {d.vale_estado && ` · vale ${d.vale_estado}`}
+                    </p>
+                  </div>
+                  <div className={estilos.botones}>
+                    <BotonPixel tamano="chico" variante="secundario" onClick={() => onProbar(d.dia)}>
+                      Probar
+                    </BotonPixel>
+                    {(d.vale_estado === 'pedido' || d.vale_estado === 'disponible') && (
+                      <BotonPixel
+                        tamano="chico"
+                        variante={d.vale_estado === 'pedido' ? 'primario' : 'noche'}
+                        disabled={entregando === d.dia}
+                        onClick={() => entregar(d.dia)}
+                      >
+                        Entregar
+                      </BotonPixel>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-        )}
-      </MarcoPixel>
+
+          <h2 className={estilos.seccion}>Últimos movimientos</h2>
+          <MarcoPixel variante="noche" relleno="chico">
+            {resumen.eventos.length === 0 ? (
+              <p>Todavía nada.</p>
+            ) : (
+              <ul className={estilos.eventos}>
+                {resumen.eventos.map((e) => (
+                  <li key={e.id}>
+                    <span className={estilos.hora}>{fechaHora(e.creado_en)}</span>
+                    <span>
+                      {EVENTOS[e.tipo] ?? e.tipo}
+                      {e.dia ? ` · día ${e.dia}` : ''}
+                      {e.detalle ? ` · “${e.detalle}”` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </MarcoPixel>
+        </>
+      )}
     </main>
   );
 }

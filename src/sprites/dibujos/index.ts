@@ -46,6 +46,9 @@ import { boleto, claqueta, palomitas, refresco } from './cine';
 import { casitaJardin, perroLunar } from './escenas';
 import { arbolito, arbolitoB, baston, calcetin, campana, muneco, nieve } from './navidad';
 import { CUADROS_CABALLERO } from './caballero';
+import { frasco, mariposa, toalla, vela, velaApagada } from './spa';
+import { copa, cuchillo, jarra, mano, pan, salsero, servilleta } from './cena';
+import { balonGas, hornoApagado, hornoEncendido, llama } from './polleria';
 import { lapiz, perroDespierto, perroDormido, perroInquieto, refriAbierta, refriCerrada } from './medianoche';
 import { iconoIngrediente } from '../../juegos/Pizzeria/pizza';
 
@@ -151,6 +154,23 @@ export const SPRITES: Record<string, Dibujo> = {
   refri_abierta: refriAbierta,
   // crucigrama (día 15)
   lapiz,
+  balon_gas: balonGas,
+  horno: hornoApagado,
+  horno_encendido: hornoEncendido,
+  llama,
+  vela,
+  vela_apagada: velaApagada,
+  toalla,
+  frasco,
+  mariposa,
+  // la cena de cinco tiempos (día 24)
+  pan,
+  copa,
+  jarra,
+  servilleta,
+  cuchillo,
+  salsero,
+  mano,
   casita_jardin: casitaJardin,
   // adornos navideños del estante
   arbolito,

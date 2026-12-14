@@ -56,6 +56,8 @@ export const api = {
   adminEntrar: (frase: string, clave: string) => pedir<{ ok: true }>('/admin/entrar', { frase, clave }),
   adminResumen: () => pedir<ResumenAdmin>('/admin/resumen'),
   entregar: (n: number) => pedir<{ ok: true }>(`/admin/vales/${n}/entregar`, {}),
+  guardarMensaje: (n: number, mensaje: string) =>
+    pedir<{ ok: true; mensaje: string | null }>(`/admin/dias/${n}/mensaje`, { mensaje }),
 };
 
 export type FilaAdmin = {
@@ -64,6 +66,7 @@ export type FilaAdmin = {
   tipo: string;
   premio: string;
   premio_sprite: string;
+  mensaje: string | null;
   abre: string;
   intentos: number | null;
   abierto_en: string | null;
@@ -95,6 +98,8 @@ export function mensajeDeError(e: unknown): string {
       return 'Mmm, esa no es. Prueba otra vez.';
     case 'credenciales':
       return 'Frase o clave incorrecta.';
+    case 'mensaje_largo':
+      return 'El mensaje es muy largo (máximo 600 letras).';
     case 'sin_sesion':
       return 'Tu sesión terminó. Vuelve a entrar.';
     default:

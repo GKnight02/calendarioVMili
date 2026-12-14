@@ -4,6 +4,16 @@
  * las respuestas reales viven solo en D1 y nunca llegan aquí.
  */
 import type { DiaDetalle, Resultado, Vale } from '../tipos';
+import { bloques, type Celda } from './Nonograma/tablero';
+import { girosHasta, leerTablero, recorrerGas } from './Tuberias/tablero';
+
+/** "01/10" → números de filas y columnas, como los calcula el servidor. */
+function pistasNonograma(dibujo: string) {
+  const g = dibujo.split('/').map((f) => [...f].map(Number) as Celda[]);
+  return { filas: g.map(bloques), columnas: g[0].map((_, x) => bloques(g.map((f) => f[x]))) };
+}
+
+const DIBUJOS_DEMO = ['01010/11111/11111/01110/00100', '00100/01110/11111/00100/00100'];
 
 type DiaDemo = {
   tipo: string;
@@ -268,6 +278,15 @@ export const DIAS_DEMO: DiaDemo[] = [
     premio_sprite: 'cena',
   },
   {
+    tipo: 'cena',
+    titulo: 'La cena de cinco tiempos',
+    config: { ambiente: 'cena', enunciado: 'Sirve la cena en cinco tiempos' },
+    puntaje_min: 5,
+    pistas: [],
+    premio: 'Vale de prueba',
+    premio_sprite: 'copa',
+  },
+  {
     tipo: 'peluchera',
     titulo: 'La peluchera',
     config: { ambiente: 'peluchera', enunciado: 'Saca los peluches del pedido' },
@@ -366,6 +385,80 @@ DIAS_DEMO.push(
     premio_sprite: 'corazon',
   },
   {
+    tipo: 'nonograma',
+    titulo: 'Dibujos escondidos',
+    config: {
+      ambiente: 'polleria',
+      enunciado: 'Dos dibujos chiquitos para probar',
+      nombres: ['¡Un corazón!', '¡Un arbolito!'],
+      partes: DIBUJOS_DEMO.map(pistasNonograma),
+    },
+    respuestas: [DIBUJOS_DEMO.join('|')],
+    pistas: ['El primero es un corazón'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'pollo',
+  },
+  {
+    tipo: 'tuberias',
+    titulo: 'Enciende la brasa',
+    config: {
+      ambiente: 'polleria',
+      dificultad: 'dificil',
+      enunciado: 'Dos hornos chiquitos para probar',
+      partes: [
+        { tablero: '5a73/5ca5/3ac3/95aa', gas: 0, horno: 3 },
+        { tablero: '6359/6655/5bca/aa6c', gas: 0, horno: 3, giros: 20 },
+      ],
+    },
+    respuestas: ['aae6/5355/6a9c/3aaa|c6ac/3955/5bc5/aa63'],
+    pistas: ['En el segundo, el gas da una vuelta por arriba'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'pollo',
+  },
+  {
+    tipo: 'foto',
+    titulo: 'Foto en un parpadeo',
+    config: {
+      ambiente: 'spa',
+      dificultad: 'dificil',
+      enunciado: 'Dos fotos cortitas para probar',
+      escenas: [
+        {
+          segundos: 5,
+          objetos: [
+            { sprite: 'toalla', x: 20, y: 40, tono: 'B' },
+            { sprite: 'vela', x: 15, y: 92 },
+            { sprite: 'vela', x: 28, y: 92 },
+            { sprite: 'taza', x: 50, y: 92 },
+          ],
+          preguntas: [
+            { texto: '¿Cuántas velas había?', opciones: ['1', '2', '3'] },
+            { texto: '¿De qué color era la toalla?', opciones: ['Roja', 'Azul', 'Verde'], colores: ['R', 'B', 'H'] },
+            { texto: '¿Qué había junto a las velas?', opciones: ['Una taza', 'Una rosa', 'Un gatito'] },
+          ],
+        },
+        {
+          segundos: 6,
+          objetos: [
+            { sprite: 'frasco', x: 12, y: 40, tono: 'H' },
+            { sprite: 'vela', x: 20, y: 92, cambia: { sprite: 'vela_apagada', en: 3 } },
+            { sprite: 'rosa', x: 40, y: 92 },
+            { sprite: 'gato', x: -8, y: 99, mueve: { x: 70, y: 99, desde: 1, dura: 3 } },
+          ],
+          preguntas: [
+            { texto: '¿Qué le pasó a la vela?', opciones: ['Se apagó', 'Nada', 'Se cayó'] },
+            { texto: '¿Hacia dónde caminó el gatito?', opciones: ['Hacia la derecha', 'Hacia la izquierda', 'No se movió'] },
+            { texto: '¿De qué color era el frasco?', opciones: ['Azul', 'Verde', 'Amarillo'], colores: ['B', 'H', 'Y'] },
+          ],
+        },
+      ],
+    },
+    respuestas: ['2 / Azul / Una taza|Se apagó / Hacia la derecha / Verde'],
+    pistas: ['La toalla era del color del cielo'],
+    premio: 'Vale de prueba',
+    premio_sprite: 'camara',
+  },
+  {
     tipo: 'escapada',
     titulo: 'Escapada a la cocina',
     config: { ambiente: 'medianoche', enunciado: 'Trae los antojos sin despertar al perrito', largo: 480 },
@@ -435,6 +528,36 @@ export async function responderDemo(n: number, respuesta: string): Promise<Resul
     // Igual que el servidor: cada película se revisa sola.
     const dadas = respuesta.split('|');
     const partes = pelis.map((_, i) => (d.respuestas ?? []).some((v) => normalizar(v.split('|')[i] ?? '') === normalizar(dadas[i] ?? '')));
+    const r = evaluar(n, partes.every(Boolean));
+    return r.correcto ? r : { ...r, partes };
+  }
+  if (d.tipo === 'nonograma') {
+    // Igual que el servidor: cada parte se revisa contra sus números.
+    const dadas = respuesta.split('|');
+    const partes = (d.config.partes as ReturnType<typeof pistasNonograma>[]).map((p, i) => {
+      if (!/^[01]+(\/[01]+)*$/.test(dadas[i] ?? '')) return false;
+      return JSON.stringify(pistasNonograma(dadas[i])) === JSON.stringify(p);
+    });
+    const r = evaluar(n, partes.every(Boolean));
+    return r.correcto ? r : { ...r, partes };
+  }
+  if (d.tipo === 'foto') {
+    // Igual que el servidor: cada escena se revisa entera.
+    const dadas = respuesta.split('|');
+    const buenas = (d.respuestas?.[0] ?? '').split('|');
+    const partes = buenas.map((b, i) => !!normalizar(dadas[i] ?? '') && normalizar(dadas[i] ?? '') === normalizar(b));
+    const r = evaluar(n, partes.every(Boolean));
+    return r.correcto ? r : { ...r, partes };
+  }
+  if (d.tipo === 'tuberias') {
+    // Igual que el servidor: las mismas piezas, giradas, y el gas tiene que llegar al horno.
+    const dadas = respuesta.split('|');
+    const partes = (d.config.partes as { tablero: string; gas: number; horno: number }[]).map((p, i) => {
+      const original = leerTablero(p.tablero);
+      const dada = leerTablero(dadas[i] ?? '');
+      const mismas = dada.length === original.length && original.every((f, y) => f.length === dada[y].length && f.every((m, x) => girosHasta(m, dada[y][x]) !== null));
+      return mismas && recorrerGas(dada, p.gas, p.horno).llega;
+    });
     const r = evaluar(n, partes.every(Boolean));
     return r.correcto ? r : { ...r, partes };
   }

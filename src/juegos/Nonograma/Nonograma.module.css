@@ -1,0 +1,361 @@
+.zona {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e4);
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .zona {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+/* ===== La mesa: hoja de papel cuadriculado sobre el mantel ===== */
+.mesa {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3);
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 -6px 0 0 var(--crema),
+    8px 8px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+  animation: mesa 600ms var(--rebote) both;
+}
+
+@keyframes mesa {
+  0% {
+    transform: perspective(700px) rotateX(22deg) translateY(16px);
+    opacity: 0;
+  }
+}
+
+.titulo,
+.revelado {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  text-align: center;
+}
+
+.titulo {
+  color: var(--madera);
+}
+
+.revelado {
+  padding: var(--e1) var(--e3);
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -4px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche);
+  animation: revelado 520ms var(--elastico) both;
+}
+
+@keyframes revelado {
+  0% {
+    transform: scale(0.3) rotate(-6deg);
+  }
+}
+
+/* ===== El tablero: números arriba y a la izquierda, casillas al centro ===== */
+.tablero {
+  /* La celda se achica con la hoja, pero nunca baja de 20 px ni pasa de 34 px. */
+  --c: clamp(20px, calc((100cqi - var(--np) * 1.15em - 1.5em) / var(--cols)), 34px);
+  --linea: color-mix(in srgb, var(--azul) 35%, var(--hueso));
+  display: grid;
+  grid-template-columns: max-content repeat(var(--cols), var(--c));
+  grid-template-rows: max-content repeat(var(--filas), var(--c));
+  font-size: var(--t-xs);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: 0 0 0 3px var(--noche);
+  background: var(--crema);
+}
+
+.esquina {
+  background:
+    repeating-linear-gradient(45deg, var(--crema) 0 6px, color-mix(in srgb, var(--caramelo) 25%, var(--crema)) 6px 12px);
+}
+
+.pistaColumna,
+.pistaFila {
+  display: flex;
+  gap: 2px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  line-height: 1;
+  background: var(--crema);
+}
+
+.pistaColumna {
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: var(--e1) 0 3px;
+  box-shadow: inset -1px 0 0 0 var(--linea);
+}
+
+.pistaFila {
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 5px 0 var(--e2);
+  box-shadow: inset 0 -1px 0 0 var(--linea);
+}
+
+.pistaColumna.corteX {
+  box-shadow: inset -3px 0 0 0 var(--noche);
+}
+
+.pistaFila.corteY {
+  box-shadow: inset 0 -3px 0 0 var(--noche);
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  min-width: 1.05em;
+  min-height: 1.1em;
+  padding: 0 1px;
+  font: inherit;
+  color: var(--noche);
+  background: none;
+  transition:
+    color var(--rapido) var(--suave),
+    transform var(--rapido) var(--rebote);
+}
+
+button.numero {
+  cursor: pointer;
+}
+
+button.numero:hover {
+  transform: translateY(-2px);
+  color: var(--madera);
+}
+
+.tachado {
+  color: color-mix(in srgb, var(--caramelo) 60%, var(--crema));
+  text-decoration: line-through 2px var(--fresa);
+}
+
+.mal {
+  background: color-mix(in srgb, var(--fresa) 28%, var(--crema));
+  animation: temblar 380ms var(--suave);
+}
+
+.mal .numero {
+  color: var(--fresa);
+}
+
+@keyframes temblar {
+  20% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+
+/* ===== Casillas ===== */
+.celda {
+  position: relative;
+  width: var(--c);
+  height: var(--c);
+  padding: 0;
+  background: var(--hueso);
+  box-shadow: inset -1px -1px 0 0 var(--linea);
+  cursor: pointer;
+  touch-action: none;
+  animation: entrar 420ms var(--rebote) both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+
+@keyframes entrar {
+  0% {
+    transform: scale(0);
+  }
+}
+
+.celda.corteX {
+  box-shadow: inset -3px -1px 0 0 var(--noche);
+}
+
+.celda.corteY {
+  box-shadow: inset -1px -3px 0 0 var(--noche);
+}
+
+.celda.corteX.corteY {
+  box-shadow: inset -3px -3px 0 0 var(--noche);
+}
+
+.celda:hover {
+  background: color-mix(in srgb, var(--girasol) 30%, var(--hueso));
+}
+
+.marcando .celda:hover {
+  background: color-mix(in srgb, var(--fresa) 18%, var(--hueso));
+}
+
+.celda:focus-visible {
+  outline: 3px solid var(--girasol-oscuro);
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+.pintada,
+.pintada:hover {
+  background: var(--noche);
+  animation: pintar 220ms var(--rebote);
+}
+
+@keyframes pintar {
+  0% {
+    transform: scale(0.55);
+  }
+}
+
+/* La X: dos diagonales de corte duro. */
+.marcada::after {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1.5px), var(--fresa) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 1.5px), var(--fresa) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  animation: pintar 200ms var(--rebote);
+}
+
+/* ===== Dibujo resuelto: aparece a color en ola ===== */
+.resuelto .celda {
+  cursor: default;
+  background: var(--hueso);
+  box-shadow: none;
+}
+
+.resuelto .marcada::after {
+  content: none;
+}
+
+.resuelto .pintada {
+  background: var(--tono);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, var(--tono) 70%, var(--noche)),
+    inset 3px 0 0 0 color-mix(in srgb, var(--tono) 60%, var(--hueso));
+  animation: brillar 520ms var(--rebote) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes brillar {
+  0% {
+    background: var(--noche);
+    transform: none;
+  }
+  40% {
+    transform: translateY(-4px) scale(1.15);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ===== Herramientas y botones ===== */
+.lado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.herramientas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e2);
+}
+
+.herramienta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-height: 48px;
+  padding: var(--e2);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--crema);
+  background: var(--azul-noche);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 -4px 0 0 color-mix(in srgb, var(--azul-noche) 60%, var(--noche));
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.herramienta:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.herramienta.elegida {
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 -4px 0 0 var(--girasol-oscuro),
+    0 0 14px 2px var(--luz-girasol);
+}
+
+.muestra {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  background: var(--hueso);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.pintar .muestra {
+  background: var(--noche);
+  box-shadow: 0 0 0 2px var(--hueso);
+}
+
+.marcar .muestra::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1.5px), var(--fresa) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 1.5px), var(--fresa) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+
+.pistaExtra {
+  padding: var(--e2) var(--e3);
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesa,
+  .revelado,
+  .celda,
+  .pintada,
+  .marcada::after,
+  .mal,
+  .resuelto .pintada {
+    animation: none;
+  }
+
+  .numero,
+  .herramienta {
+    transition: none;
+  }
+}

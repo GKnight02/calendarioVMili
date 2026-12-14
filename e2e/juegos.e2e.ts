@@ -19,6 +19,7 @@ import { esJugada, LADO, PIEZAS, type Celda } from '../src/juegos/Combo/tablero'
 import { decidir } from '../src/juegos/Polluelo/bot';
 import { construirNivel, parametrosDe, type Pollo } from '../src/juegos/Polluelo/nivel';
 import { centroRebanada, PEDIDO_BASE } from '../src/juegos/Pizzeria/pizza';
+import { FIGURAS, caminoSalsa, desdoblar, patron, resolverBandeja, solucionVelas, type Doblez } from '../src/juegos/Cena/cena';
 import { PALETA } from '../src/sprites/paleta';
 import { spritePorNombre } from '../src/sprites/dibujos';
 import { botonCon, Navegador, type Pagina } from './navegador';
@@ -720,6 +721,149 @@ async function cielo(p: Pagina, _d: DiaContenido, _config: Config): Promise<Resu
   return 'ganado';
 }
 
+async function cena(p: Pagina, d: DiaContenido): Promise<Resultado> {
+  const SALA = `document.querySelector('[data-tiempo]')`;
+  const tiempo = (n: number, que: string) => p.esperar(`${SALA}.dataset.tiempo === '${n}'`, 15000, que);
+  const foto = (nombre: string) => p.captura(join(CAPTURAS, 'cena', `${String(d.dia).padStart(2, '0')}-${nombre}.png`));
+  const texto = (t: string) => `document.body.innerText.includes(${JSON.stringify(t)})`;
+
+  // 1 · el pan: se lee el dibujo del pan (canvas) para hallar la columna de la mitad y se corta de arriba abajo.
+  await tiempo(0, 'el pan');
+  const PAN = `document.querySelector('[data-pan]')`;
+  const cortar = async (dondeMitad: boolean) => {
+    await p.esperar(`${PAN}.dataset.mitad === '' && !!document.querySelector('[data-hogaza] canvas')`, 6000, 'un pan entero');
+    await p.pausa(750); // que termine de llegar
+    const c = await p.js<{ x: number; y: number; ancho: number; alto: number; mitad: number }>(`(() => {
+      const lienzo = document.querySelector('[data-hogaza] canvas');
+      const caja = lienzo.getBoundingClientRect();
+      const datos = lienzo.getContext('2d').getImageData(0, 0, lienzo.width, lienzo.height).data;
+      const col = Array.from({ length: lienzo.width }, (_, x) => { let n = 0; for (let y = 0; y < lienzo.height; y++) if (datos[(y * lienzo.width + x) * 4 + 3] > 0) n++; return n; });
+      const total = col.reduce((s, n) => s + n, 0);
+      let suma = 0, mitad = lienzo.width / 2;
+      for (let x = 0; x < col.length; x++) { if (suma + col[x] >= total / 2) { mitad = x + (total / 2 - suma) / col[x]; break; } suma += col[x]; }
+      return { x: caja.left, y: caja.top, ancho: caja.width, alto: caja.height, mitad: mitad / lienzo.width };
+    })()`);
+    const x = c.x + c.ancho * (dondeMitad ? c.mitad : 0.22);
+    await p.arrastrar([{ x, y: c.y - 16 }, { x, y: c.y + c.alto + 12 }], 8, 10);
+  };
+  await cortar(false);
+  await p.esperar(texto('Otro pan'), 3000, 'que un corte chueco no valga');
+  await foto('pan');
+  const panes = await p.js<number>(`Number(${PAN}.dataset.panes)`);
+  for (let i = 0; i < panes; i++) {
+    await cortar(true);
+    await p.esperar(texto('Parejitas'), 3000, `el pan ${i + 1} en mitades iguales`);
+  }
+
+  // 2 · la bandeja: primero una que se cae, luego la solución que nunca se tuerce de más.
+  await tiempo(1, 'la bandeja');
+  const BANDEJA = `document.querySelector('[data-pesos]')`;
+  await p.esperar(`!!${BANDEJA}`, 5000, 'la bandeja');
+  const pesos = await p.js<number[]>(`${BANDEJA}.dataset.pesos.split(',').map(Number)`);
+  const limite = await p.js<number>(`Number(${BANDEJA}.dataset.limite)`);
+  /** Primer toque: prueba el lugar (la bandeja se inclina). Segundo toque: suelta la cosa. */
+  const soltar = async (r: number) => {
+    await p.clic(`document.querySelector('[data-ranura="${r}"]')`);
+    await p.esperar(`${BANDEJA}.dataset.probando === '${r}'`, 2000, `probar el lugar ${r}`);
+    await p.pausa(250);
+    await p.clic(`document.querySelector('[data-ranura="${r}"]')`);
+  };
+  if (4 * pesos[0] > limite) {
+    await p.clic(`document.querySelector('[data-ranura="4"]')`);
+    await p.esperar(texto('¡Ahí se cae!'), 2000, 'el aviso de que ahí se cae');
+    await p.clic(`document.querySelector('[data-ranura="4"]')`);
+    await p.esperar(texto('Se cae todo'), 3000, 'que se caiga la bandeja');
+    await p.esperar(`${BANDEJA}.dataset.fase === 'jugando' && ${BANDEJA}.dataset.puestas === '0'`, 4000, 'otra vez la bandeja');
+  }
+  const ranuras = resolverBandeja(pesos, limite)!;
+  for (const [i, r] of ranuras.entries()) {
+    if (i === 2) {
+      await p.clic(`document.querySelector('[data-ranura="${r}"]')`);
+      await p.pausa(700);
+      await foto('bandeja');
+      await p.clic(`document.querySelector('[data-ranura="${r}"]')`);
+    } else await soltar(r);
+    await p.esperar(`${BANDEJA}.dataset.puestas === '${i + 1}'`, 3000, `poner la cosa ${i + 1}`);
+    if (i === 0) {
+      // Quitar la última y volver a ponerla.
+      await p.clicTexto('Quitar la última');
+      await p.esperar(`${BANDEJA}.dataset.puestas === '0'`, 2000, 'quitar la última');
+      await soltar(r);
+      await p.esperar(`${BANDEJA}.dataset.puestas === '1'`, 3000, 'volver a ponerla');
+    }
+    await p.pausa(300);
+  }
+
+  // 3 · el candelabro: se resuelve desde lo que se ve (la brisa puede apagar una en cualquier momento).
+  await tiempo(2, 'el candelabro');
+  const CANDELABRO = `document.querySelector('[data-velas]')`;
+  await p.esperar(`!!${CANDELABRO}`, 5000, 'el candelabro');
+  await foto('candelabro');
+  for (let vuelta = 0; vuelta < 60; vuelta++) {
+    if (await p.js<boolean>(`!${CANDELABRO} || ${CANDELABRO}.dataset.listo === 'si'`)) break;
+    const velas = await p.js<string>(`${CANDELABRO}.dataset.velas`);
+    const toques = solucionVelas([...velas].map((v) => v === '1'))!;
+    if (!toques.length) break;
+    await p.js(`document.querySelector('[data-vela="${toques[0]}"]').click()`);
+    await p.pausa(220);
+  }
+
+  // 4 · la salsa: un trazo cortado a propósito, y luego cada dibujo de un solo trazo.
+  await tiempo(3, 'la salsa');
+  const SALSA = `document.querySelector('[data-figura]')`;
+  const centro = (i: number) => p.centro(`document.querySelector('[data-nodo="${i}"]')`);
+  const trazar = async (camino: number[]) => {
+    const puntos = [];
+    for (const i of camino) puntos.push(await centro(i));
+    await p.arrastrar(puntos, 8, 6);
+  };
+  for (let k = 0; k < 4; k++) {
+    await p.esperar(`!${SALSA} || ${SALSA}.dataset.fase === 'jugando'`, 5000, 'un plato limpio');
+    if (await p.js<boolean>(`!${SALSA}`)) break;
+    const figura = FIGURAS[await p.js<string>(`${SALSA}.dataset.figura`)];
+    const camino = caminoSalsa(figura)!;
+    if (k === 0) {
+      await trazar(camino.slice(0, 3));
+      await p.esperar(texto('Se cortó la salsa'), 3000, 'que levantar el dedo corte la salsa');
+      await p.esperar(`${SALSA}.dataset.fase === 'jugando' && ${SALSA}.dataset.pintadas === '0'`, 3000, 'el plato limpio');
+    }
+    await trazar(camino);
+    await p.esperar(`${SALSA}.dataset.fase === 'lista'`, 3000, `el dibujo ${figura.nombre}`);
+    await foto(`salsa-${k + 1}`);
+    await p.esperar(`!${SALSA} || ${SALSA}.dataset.fase === 'jugando'`, 5000, 'el siguiente plato');
+  }
+
+  // 5 · la servilleta: una mala a propósito (sale otra servilleta) y luego la buena en cada ronda.
+  await tiempo(4, 'la servilleta');
+  const SERVILLETA = `document.querySelector('[data-dobleces]')`;
+  let fallo = false;
+  for (let k = 0; k < 6; k++) {
+    if (await p.js<boolean>(`${SALA}.dataset.servidos === '5'`)) break;
+    await p.esperar(`${SERVILLETA}?.dataset.paso === '2'`, 6000, 'que se doble la servilleta');
+    if (k === 0) await foto('servilleta-doblando');
+    await p.esperar(`${SERVILLETA}?.dataset.paso === '4'`, 6000, 'las servilletas abiertas');
+    const dobleces = (await p.js<string>(`${SERVILLETA}.dataset.dobleces`)).split(',') as Doblez[];
+    const golpes = (await p.js<string>(`${SERVILLETA}.dataset.golpes`)).split(';').map((g) => ({ x: Number(g.split(',')[0]), y: Number(g.split(',')[1]) }));
+    const buena = patron(desdoblar(dobleces, golpes));
+    if (k === 0) await foto('servilleta-opciones');
+    if (!fallo) {
+      fallo = true;
+      await p.clic(`[...document.querySelectorAll('[data-patron]')].find((b) => b.dataset.patron !== ${JSON.stringify(buena)})`);
+      await p.esperar(texto('No era esa'), 3000, 'que una servilleta mala no valga');
+      await p.esperar(`${SERVILLETA}?.dataset.paso !== '4'`, 4000, 'otra servilleta');
+      continue;
+    }
+    const ronda = await p.js<string>(`${SERVILLETA}.dataset.ronda`);
+    await p.clic(`[...document.querySelectorAll('[data-patron]')].find((b) => b.dataset.patron === ${JSON.stringify(buena)})`);
+    await p.esperar(texto('Así mismo quedó'), 3000, 'la servilleta buena');
+    await p.esperar(`${SALA}.dataset.servidos === '5' || ${SERVILLETA}?.dataset.ronda !== '${ronda}'`, 4000, 'la siguiente servilleta');
+  }
+  await p.esperar(`${SALA}.dataset.fin === 'si'`, 8000, 'la mesa servida');
+  await p.pausa(900);
+  await foto('mesa-servida');
+  return 'ganado';
+}
+
 async function textoLibre(p: Pagina, d: DiaContenido): Promise<Resultado> {
   await conFallo(p, () => escribirYProbar(p, 'zzz no es'), 'respuesta mala');
   await escribirYProbar(p, d.respuestas![0]);
@@ -838,6 +982,151 @@ async function crucigrama(p: Pagina, d: DiaContenido, config: Config): Promise<R
   return 'ganado';
 }
 
+async function nonograma(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
+  const dibujos = d.respuestas![0].split('|').map((t) => t.split('/').map((f) => [...f].map(Number)));
+  const nombres: string[] = config.nombres ?? [];
+  const celda = (x: number, y: number) => `document.querySelector('[data-celda="${x},${y}"]')`;
+  const estado = (x: number, y: number) => p.js<string>(`${celda(x, y)}.getAttribute('aria-label').split(': ')[1]`);
+  const pintadas = () => p.js<number>(`document.querySelectorAll('[data-celda][aria-label$=": pintada"]').length`);
+  /** Pinta un dibujo: los tramos largos arrastrando, los de una casilla con un clic. Se salta `menos`. */
+  const pintar = async (g: number[][], menos?: [number, number]) => {
+    for (const [y, f] of g.entries()) {
+      for (let x = 0; x < f.length; x++) {
+        if (!f[x]) continue;
+        let fin = x;
+        while (f[fin + 1]) fin++;
+        const salta = menos && menos[1] === y && menos[0] >= x && menos[0] <= fin;
+        if (fin > x && !salta) await p.arrastrar([await p.centro(celda(x, y)), await p.centro(celda(fin, y))], 3, 8);
+        else for (let k = x; k <= fin; k++) if (!(menos && menos[0] === k && menos[1] === y)) await p.clic(celda(k, y));
+        x = fin;
+      }
+    }
+  };
+
+  for (const [i, g] of dibujos.entries()) {
+    const total = g.flat().filter(Boolean).length;
+    await p.esperar(`document.body.innerText.includes('Dibujo ${i + 1} de ${dibujos.length}')`, 4000, `el dibujo ${i + 1}`);
+    expect(await p.js(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Revisar').disabled`), 'Revisar apagado con la grilla vacía').toBe(true);
+    if (i === 0) {
+      // Marcar X en una casilla vacía y quitarla; tachar un número a mano (difícil).
+      const vacia = g.flatMap((f, y) => f.flatMap((c, x) => (c ? [] : [[x, y] as [number, number]])))[0];
+      await p.clicTexto('Marcar X');
+      await p.clic(celda(...vacia));
+      expect(await estado(...vacia)).toBe('marcada');
+      await p.clic(celda(...vacia));
+      expect(await estado(...vacia)).toBe('vacía');
+      await p.clicTexto('Pintar');
+      if (config.dificultad === 'dificil') {
+        const numero = `document.querySelector('[class*="pistaFila"] button')`;
+        await p.clic(numero);
+        expect(await p.js(`${numero}.getAttribute('aria-pressed')`)).toBe('true');
+      }
+      // Un intento con una casilla de menos: no cuadra.
+      const ultima = g.flatMap((f, y) => f.flatMap((c, x) => (c ? [[x, y] as [number, number]] : []))).at(-1)!;
+      await pintar(g, ultima);
+      expect(await pintadas()).toBe(total - 1);
+      await conFallo(p, () => p.clicTexto('Revisar'), 'una casilla de menos');
+      await p.clic(celda(...ultima));
+    } else await pintar(g);
+    expect(await pintadas(), `casillas pintadas del dibujo ${i + 1}`).toBe(total);
+    await p.clicTexto('Revisar');
+    if (i < dibujos.length - 1) {
+      await p.esperar(`document.body.innerText.includes(${JSON.stringify(nombres[i] ?? '¡Lo encontraste!')})`, 6000, `revelar el dibujo ${i + 1}`);
+      await p.pausa(900);
+      await p.captura(join(CAPTURAS, 'nonograma', `${String(d.dia).padStart(2, '0')}-dibujo-${i + 1}.png`));
+      await p.clicTexto('Siguiente dibujo');
+    }
+  }
+  return 'ganado';
+}
+
+async function tuberias(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
+  const partes: { tablero: string; gas: number; horno: number; giros?: number }[] = config.partes;
+  const resueltos = d.respuestas![0].split('|');
+  const leer = (t: string) => t.split('/').map((f) => [...f].map((c) => parseInt(c, 16)));
+  const girar = (m: number) => ((m << 1) | (m >> 3)) & 15;
+  const cuartos = (a: number, b: number) => [0, 1, 2, 3].find((k) => [...Array(k)].reduce((m) => girar(m), a) === b)!;
+  const celda = (x: number, y: number) => `document.querySelector('[data-celda="${x},${y}"]')`;
+  const texto = (t: string) => `document.body.innerText.includes(${JSON.stringify(t)})`;
+
+  for (const [i, parte] of partes.entries()) {
+    await p.esperar(texto(`Horno ${i + 1} de ${partes.length}`), 4000, `el horno ${i + 1}`);
+    const inicio = leer(parte.tablero);
+    const fin = leer(resueltos[i]);
+    const limite = config.dificultad === 'dificil' ? parte.giros : undefined;
+    // Una pieza que la solución no toca: para gastar giros sin acercarse al horno.
+    const quieta = inicio.flatMap((f, y) => f.flatMap((m, x) => (cuartos(m, fin[y][x]) === 0 && m !== 5 && m !== 10 ? [[x, y] as const] : [])))[0] ?? ([0, 0] as const);
+    if (i === 0) {
+      // Girar una pieza y empezar de nuevo devuelve el tablero como estaba.
+      await p.clic(celda(...quieta));
+      await p.esperar(`${celda(...quieta)}.firstElementChild.style.getPropertyValue('--giro') === '1'`, 2000, 'la pieza gira');
+      await p.clicTexto('Empezar de nuevo');
+      await p.esperar(`${celda(...quieta)}.firstElementChild.style.getPropertyValue('--giro') === '0'`, 2000, 'el tablero vuelve a empezar');
+    }
+    if (limite) {
+      // Gastar todos los giros sin prender el horno: se acaba el gas y vuelve a empezar.
+      expect(await p.js<boolean>(texto(`0/${limite}`)), 'el marcador muestra los giros contados').toBe(true);
+      await conFallo(
+        p,
+        async () => {
+          for (let k = 0; k < limite; k++) await p.clic(celda(...quieta));
+        },
+        'se acabaron los giros',
+      );
+      expect(await p.js<boolean>(texto('Se acabaron'))).toBe(true);
+      await p.clicTexto('Otra vez');
+      await p.esperar(texto(`0/${limite}`), 2000, 'los giros vuelven a cero');
+    }
+    for (const [y, f] of inicio.entries()) for (const [x, m] of f.entries()) for (let k = cuartos(m, fin[y][x]); k > 0; k--) await p.clic(celda(x, y));
+    await p.esperar(texto('¡Se prendió la brasa!'), 6000, `prender el horno ${i + 1}`);
+    await p.pausa(900);
+    await p.captura(join(CAPTURAS, 'tuberias', `${String(d.dia).padStart(2, '0')}-horno-${i + 1}.png`));
+    if (i < partes.length - 1) await p.clicTexto('Siguiente horno');
+  }
+  return 'ganado';
+}
+
+async function foto(p: Pagina, d: DiaContenido, config: Config): Promise<Resultado> {
+  const escenas: { segundos: number; preguntas: { texto: string; opciones: string[] }[] }[] = config.escenas;
+  const respuestas = d.respuestas![0].split('|').map((r) => r.split(' / '));
+  const texto = (t: string) => `document.body.innerText.includes(${JSON.stringify(t)})`;
+  const extra = config.dificultad === 'dificil' ? 0 : config.dificultad === 'medio' ? 2 : 4;
+  /** Mira la escena (cuenta regresiva + segundos) hasta que llega la primera pregunta. */
+  const mirar = async (boton: string, i: number, capturar: boolean) => {
+    await p.clicTexto(boton);
+    const ms = (escenas[i].segundos + extra) * 1000;
+    if (capturar) {
+      await p.esperar(texto('REC'), 4000, 'que empiece la foto');
+      await p.pausa(Math.min(ms - 800, 4000));
+      await p.captura(join(CAPTURAS, 'foto', `${String(d.dia).padStart(2, '0')}-escena-${i + 1}.png`));
+    }
+    await p.esperar(texto('Pregunta 1 de'), ms + 5000, `las preguntas de la foto ${i + 1}`);
+  };
+  const responder = async (i: number, elegidas: string[]) => {
+    for (const [k, r] of elegidas.entries()) {
+      await p.esperar(texto(`Pregunta ${k + 1} de ${escenas[i].preguntas.length}`), 3000, `la pregunta ${k + 1}`);
+      await p.esperar(texto(escenas[i].preguntas[k].texto), 3000, `el texto de la pregunta ${k + 1}`);
+      await p.clicTexto(r);
+    }
+  };
+
+  for (const [i, e] of escenas.entries()) {
+    await p.esperar(texto(`Foto ${i + 1} de ${escenas.length}`), 4000, `la foto ${i + 1}`);
+    await mirar('¡Lista!', i, true);
+    if (i === 0) {
+      // Una respuesta mal: no dice cuál, y se vuelve a mirar la misma foto.
+      const malas = [...respuestas[i]];
+      malas[0] = e.preguntas[0].opciones.find((o) => o !== malas[0])!;
+      await conFallo(p, () => responder(i, malas), 'una respuesta mal');
+      await mirar('Mirar otra vez', i, false);
+    }
+    await responder(i, respuestas[i]);
+    await p.esperar(texto(i < escenas.length - 1 ? 'Siguiente foto' : '¡Memoria de fotógrafa!'), 6000, `acertar la foto ${i + 1}`);
+    if (i < escenas.length - 1) await p.clicTexto('Siguiente foto');
+  }
+  return 'ganado';
+}
+
 async function cajafuerte(p: Pagina, _d: DiaContenido, config: Config): Promise<Resultado> {
   const { largo, simbolos, repetidos } = reglasCaja(config.dificultad, config);
   const universo = todas(simbolos.length, largo, repetidos);
@@ -921,7 +1210,7 @@ async function diferencias(p: Pagina, d: DiaContenido, config: Config): Promise<
   } else zonas = config.zonas.map((z: { x: number; y: number }) => ({ x: z.x / 100, y: z.y / 100 }));
   // Un toque en falso: en difícil congela la mesa.
   // dentro de la foto (está girada) y lejos de las zonas
-  const lejos = zonas.some((z) => Math.hypot(z.x - 0.08, z.y - 0.4) < 0.15) ? { x: 0.5, y: 0.92 } : { x: 0.08, y: 0.4 };
+  const lejos = [{ x: 0.08, y: 0.4 }, { x: 0.5, y: 0.92 }, { x: 0.19, y: 0.19 }].find((l) => zonas.every((z) => Math.hypot(z.x - l.x, z.y - l.y) > 0.15))!;
   expect(zonas.every((z) => Math.hypot(z.x - lejos.x, z.y - lejos.y) > 0.15), 'el toque en falso cae lejos').toBe(true);
   await p.clicEn(await p.puntoEn(foto, lejos.x, lejos.y));
   if (config.dificultad === 'dificil') {
@@ -995,6 +1284,7 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   polluelo,
   combo,
   cielo,
+  cena,
   peluchera,
   cancion,
   cesar,
@@ -1002,6 +1292,9 @@ const JUGAR: Record<string, (p: Pagina, d: DiaContenido, c: Config) => Promise<R
   ruleta,
   laberinto,
   crucigrama,
+  nonograma,
+  tuberias,
+  foto,
   cajafuerte,
   escapada,
   diferencias,

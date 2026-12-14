@@ -55,12 +55,12 @@ export const DISENOS_VALE: Diseno[] = [
   { modelo: 'polaroid', rotulo: 'Entrada de cine', papel: CREMA, talon: 'var(--azul-noche)', acento: 'var(--fresa)', cinta: 'var(--girasol)', textura: 'rayas', adorno: 'pelicula' },
   { modelo: 'sobre', rotulo: 'Mensaje secreto', papel: mezcla('var(--azul-claro)', 45), talon: 'var(--azul-noche)', acento: 'var(--azul)', cinta: 'var(--girasol)', textura: 'ninguna', adorno: 'candado' },
   { modelo: 'pergamino', rotulo: 'Antojo nocturno', papel: CREMA, talon: 'var(--azul-noche)', acento: 'var(--girasol-oscuro)', cinta: 'var(--azul-claro)', textura: 'estrellas', adorno: 'luna' },
-  { modelo: 'boleto', rotulo: 'Rasca y gana', papel: mezcla('var(--girasol)', 30), talon: 'var(--azul)', acento: 'var(--fresa)', cinta: 'var(--azul-claro)', textura: 'diagonal', adorno: 'vale' },
+  { modelo: 'boleto', rotulo: 'A la brasa', papel: CREMA, talon: 'var(--fresa)', acento: 'var(--fresa)', cinta: 'var(--girasol)', textura: 'cruces', adorno: 'pollo' },
   { modelo: 'cupon', rotulo: 'Cupón hamburguesero', papel: HUESO, talon: 'var(--caramelo)', acento: 'var(--fresa)', cinta: 'var(--girasol)', textura: 'puntos', adorno: 'hamburguesa' },
   { modelo: 'postal', rotulo: 'Postal de feria', papel: HUESO, talon: 'var(--fresa)', acento: 'var(--azul)', cinta: 'var(--girasol)', textura: 'cuadros', adorno: 'ruleta' },
   { modelo: 'polaroid', rotulo: 'Mapa del tesoro', papel: CREMA, talon: 'var(--caramelo)', acento: 'var(--madera)', cinta: 'var(--hoja)', textura: 'ladrillos', adorno: 'mapa' },
-  { modelo: 'sobre', rotulo: 'Sobre del detective', papel: CREMA, talon: 'var(--madera)', acento: 'var(--madera)', cinta: 'var(--azul-claro)', textura: 'rayas', adorno: 'camara' },
-  { modelo: 'pergamino', rotulo: 'Cielo de estrellas', papel: mezcla('var(--azul-claro)', 35), talon: 'var(--azul-noche)', acento: 'var(--girasol-oscuro)', cinta: 'var(--girasol)', textura: 'estrellas', adorno: 'estrella' },
+  { modelo: 'sobre', rotulo: 'Revelado al instante', papel: CREMA, talon: 'var(--madera)', acento: 'var(--madera)', cinta: 'var(--azul-claro)', textura: 'rayas', adorno: 'camara' },
+  { modelo: 'pergamino', rotulo: 'Mesa para dos', papel: mezcla('var(--fresa)', 18), talon: 'var(--madera)', acento: 'var(--fresa)', cinta: 'var(--girasol)', textura: 'cuadros', adorno: 'copa' },
   { modelo: 'pergamino', rotulo: 'Decreto real', papel: mezcla('var(--girasol)', 28), talon: 'var(--girasol)', acento: 'var(--fresa)', cinta: 'var(--fresa)', textura: 'cruces', adorno: 'regalo' },
 ];
 

@@ -1,0 +1,1532 @@
+/* La cena de cinco tiempos: una mesa que se va sirviendo y cinco escenas, una por tiempo */
+.sala {
+  --e: 4;
+  --celda: 40px;
+  --celda-mini: 22px;
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto var(--e3);
+}
+
+/* ─────────── la mesa: mantel con encaje y cinco puestos ─────────── */
+.mesa {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: var(--e2);
+  width: 100%;
+  margin: 0;
+  padding: 8px 8px 14px;
+  list-style: none;
+  background:
+    linear-gradient(135deg, var(--hueso) 25%, transparent 25%) 0 100% / 12px 8px repeat-x,
+    linear-gradient(225deg, var(--hueso) 25%, transparent 25%) 0 100% / 12px 8px repeat-x,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fresa) 14%, var(--crema)) 0 4px, var(--crema) 4px 16px);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 6px 0 0 color-mix(in srgb, var(--madera) 80%, var(--noche)),
+    0 6px 0 3px var(--noche);
+}
+
+.puesto {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 42px;
+  height: 40px;
+  transition: transform var(--medio) var(--rebote);
+}
+
+/* El lugar de cada cosa: un individual a cuadritos */
+.puesto::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: -4px;
+  height: 8px;
+  background: color-mix(in srgb, var(--caramelo) 45%, var(--crema));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--madera) 50%, transparent);
+}
+
+.puestoSprite {
+  --escala: 2;
+  position: relative;
+  filter: brightness(0.18) saturate(0);
+}
+
+.servido .puestoSprite {
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--madera) 70%, transparent));
+  animation: aterriza 620ms var(--rebote) both;
+}
+
+.actual {
+  animation: espera 1300ms var(--ola) infinite;
+}
+
+.actual::before {
+  background: color-mix(in srgb, var(--girasol) 70%, var(--crema));
+  box-shadow:
+    0 0 0 2px var(--girasol-oscuro),
+    0 0 12px var(--luz-girasol);
+}
+
+.titulo {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-l);
+  color: var(--girasol);
+  text-shadow: 0 2px 0 var(--noche);
+  line-height: 1.1;
+}
+
+.titulo small {
+  font-size: var(--t-xs);
+  color: var(--crema);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* La escena: un marco de madera; cada tiempo pone su propio fondo */
+.escena {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: var(--e3) var(--e2);
+  background: color-mix(in srgb, var(--fresa) 22%, var(--noche));
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--caramelo) 55%, var(--noche)),
+    0 0 0 3px var(--madera),
+    0 0 0 6px var(--noche),
+    0 12px 0 0 color-mix(in srgb, var(--noche) 55%, transparent);
+}
+
+.escena[data-escena='0'] {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--crema) 14%, transparent) 0 2px, transparent 2px) 0 0 / 28px 28px,
+    linear-gradient(color-mix(in srgb, var(--crema) 14%, transparent) 0 2px, transparent 2px) 0 0 / 28px 28px,
+    color-mix(in srgb, var(--azul) 30%, var(--azul-noche));
+}
+
+.escena[data-escena='1'] {
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--violeta-claro) 22%, transparent) 0 3px, transparent 3px 26px),
+    var(--violeta);
+}
+
+.escena[data-escena='2'] {
+  background: var(--cielo-alto);
+}
+
+.escena[data-escena='3'],
+.escena[data-escena='4'] {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--fresa) 40%, transparent) 50%, transparent 50%) 0 0 / 24px 24px,
+    linear-gradient(color-mix(in srgb, var(--fresa) 40%, transparent) 50%, transparent 50%) 0 0 / 24px 24px,
+    color-mix(in srgb, var(--fresa) 55%, var(--noche));
+}
+
+.guia {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--crema);
+  text-align: center;
+  animation: aparece 260ms var(--suave);
+}
+
+.cuenta {
+  margin: 0;
+  padding: 2px 10px;
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--crema);
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.ayuda {
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: color-mix(in srgb, var(--crema) 85%, var(--azul-claro));
+  text-align: center;
+}
+
+/* ─────────── entre tiempos: la campana sube y deja lo servido ─────────── */
+.sirve {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  background: color-mix(in srgb, var(--noche) 80%, transparent);
+  font-family: var(--titulo);
+  font-size: var(--t-l);
+  color: var(--girasol);
+}
+
+.sirve p {
+  margin: 0;
+  animation: aparece 400ms 300ms var(--suave) both;
+}
+
+.campana {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 110px;
+}
+
+/* La campana de metal se levanta y deja ver lo servido */
+.campana::before {
+  content: '';
+  position: absolute;
+  inset: 8px 10px 14px;
+  background:
+    linear-gradient(90deg, transparent 20%, var(--hueso) 20% 28%, transparent 28%),
+    var(--azul-claro);
+  clip-path: polygon(10% 100%, 10% 55%, 22% 30%, 40% 18%, 46% 18%, 46% 8%, 54% 8%, 54% 18%, 60% 18%, 78% 30%, 90% 55%, 90% 100%);
+  animation: levanta 900ms var(--suave) both;
+}
+
+.campana::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 10px;
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 6px 0 0 var(--azul-claro);
+}
+
+.sirveSprite {
+  --escala: 5;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 0 14px var(--luz-girasol));
+  animation: brota 700ms 350ms var(--rebote) both;
+}
+
+/* ─────────── el final: la mesa servida ─────────── */
+.servida {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--girasol) 22%, transparent) 0 30%, color-mix(in srgb, var(--girasol) 10%, transparent) 30% 46%, transparent 46%),
+    color-mix(in srgb, var(--noche) 86%, transparent);
+  font-family: var(--titulo);
+  font-size: var(--t-l);
+  color: var(--girasol);
+  animation: aparece 500ms var(--suave);
+}
+
+.servida p {
+  margin: 0;
+  text-shadow: 0 2px 0 var(--noche);
+}
+
+.mantelFinal {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 10px 14px 18px;
+  background:
+    linear-gradient(135deg, var(--hueso) 25%, transparent 25%) 0 100% / 12px 8px repeat-x,
+    linear-gradient(225deg, var(--hueso) 25%, transparent 25%) 0 100% / 12px 8px repeat-x,
+    var(--crema);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 8px 0 0 var(--madera),
+    0 8px 0 3px var(--noche);
+}
+
+.finalCosa {
+  position: relative;
+  animation: aterriza 640ms calc(var(--i) * 140ms) var(--rebote) both;
+}
+
+.finalSprite {
+  --escala: 3;
+  position: relative;
+}
+
+.corazonSube {
+  animation: flota 2400ms var(--ola) infinite;
+}
+
+.corazonSprite {
+  --escala: 5;
+  filter: drop-shadow(0 0 16px var(--luz-fresa));
+  animation: late 1100ms var(--ola) infinite;
+}
+
+/* Halo de vela (también en el candelabro): bandas duras que titilan */
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 56px;
+  height: 56px;
+  translate: -50% -50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--girasol) 45%, transparent) 0 22%, color-mix(in srgb, var(--girasol) 20%, transparent) 22% 45%, transparent 45%);
+  pointer-events: none;
+  animation: titila 900ms var(--ola) infinite alternate;
+}
+
+/* ─────────── 1 · el pan ─────────── */
+.panEscena,
+.bandejaEscena,
+.candelabroEscena,
+.salsaEscena,
+.servilletaEscena {
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  width: 100%;
+}
+
+.tabla {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 300px);
+  height: 190px;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+
+/* La tabla de picar: madera con vetas, asa y esquinas mordidas */
+.tabla::before {
+  content: '';
+  position: absolute;
+  inset: 34px 0 18px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, color-mix(in srgb, var(--madera) 55%, transparent) 9px 11px),
+    var(--caramelo);
+  box-shadow:
+    inset 0 -6px 0 0 color-mix(in srgb, var(--madera) 70%, var(--caramelo)),
+    0 0 0 3px var(--noche),
+    0 8px 0 0 color-mix(in srgb, var(--noche) 50%, transparent);
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+
+.hogaza {
+  position: relative;
+  display: grid;
+  margin-top: 12px;
+  animation: llega 700ms var(--rebote) both;
+}
+
+.hogaza > canvas {
+  grid-area: 1 / 1;
+}
+
+.panSprite {
+  --escala: 5;
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--madera) 80%, var(--noche)));
+}
+
+/* Al cortar, cada mitad se aparta hacia su lado y se inclina un poquito */
+.mitad {
+  animation: aparta 520ms var(--rebote) both;
+}
+
+.porcentaje {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  padding: 0 6px;
+  font-family: var(--titulo);
+  font-size: var(--t-m);
+  color: var(--hueso);
+  background: var(--fresa);
+  box-shadow: 0 0 0 2px var(--noche);
+  animation: brota 420ms 260ms var(--rebote) both;
+}
+
+.parejo {
+  background: var(--hoja);
+}
+
+.miga {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--crema);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--caramelo) 60%, transparent);
+  animation: salta 700ms calc(var(--i) * 18ms) var(--suave) both;
+}
+
+/* Vapor del pan recién horneado */
+.vapor {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  display: flex;
+  gap: 22px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.vapor i {
+  width: 6px;
+  height: 6px;
+  background: color-mix(in srgb, var(--hueso) 70%, transparent);
+  animation: humea 2200ms var(--ola) infinite;
+}
+
+.vapor i:nth-child(2) {
+  animation-delay: 700ms;
+}
+
+.vapor i:nth-child(3) {
+  animation-delay: 1400ms;
+}
+
+.filo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.filo line {
+  stroke: var(--hueso);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  filter: drop-shadow(0 0 4px var(--luz-hueso));
+}
+
+.cuchillo {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -94%;
+  pointer-events: none;
+}
+
+.cuchilloSprite {
+  --escala: 3;
+  filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--noche) 60%, transparent));
+}
+
+/* ─────────── 2 · la bandeja ─────────── */
+.cola {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: 4px 10px;
+  background: color-mix(in srgb, var(--noche) 65%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.colaTitulo {
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: var(--girasol);
+}
+
+.ahora {
+  display: grid;
+  justify-items: center;
+  animation: flota 1600ms var(--ola) infinite;
+}
+
+.ahoraSprite {
+  --escala: 3;
+  filter: drop-shadow(0 0 8px var(--luz-girasol));
+}
+
+.luego {
+  display: flex;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 2px dashed color-mix(in srgb, var(--crema) 35%, transparent);
+}
+
+.luegoCosa {
+  display: grid;
+  justify-items: center;
+  filter: saturate(0.5) brightness(0.8);
+}
+
+.luegoSprite {
+  --escala: 2;
+}
+
+.pesas {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.pesas i {
+  width: 5px;
+  height: 5px;
+  background: var(--girasol);
+  box-shadow: 0 0 0 1px var(--noche);
+}
+
+/* La explicación de la bandeja, siempre a la vista */
+.explica {
+  max-width: 330px;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--crema);
+  text-align: center;
+}
+
+.explica b {
+  color: var(--girasol);
+  font-weight: normal;
+}
+
+/* La balanza: cuánto empuja cada lado, con el nivel de burbuja al medio */
+.balanza {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: 4px 10px;
+  background: color-mix(in srgb, var(--noche) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--noche);
+  transition: box-shadow var(--rapido);
+}
+
+.lado {
+  display: grid;
+  justify-items: center;
+  min-width: 58px;
+  font-family: var(--titulo);
+  color: var(--crema);
+}
+
+.lado small {
+  font-size: 11px;
+  color: var(--azul-claro);
+}
+
+.lado b {
+  font-size: var(--t-l);
+  font-weight: normal;
+  line-height: 1;
+}
+
+.igual {
+  box-shadow:
+    0 0 0 2px var(--hoja),
+    0 0 10px color-mix(in srgb, var(--hoja) 60%, transparent);
+}
+
+.igual .lado b {
+  color: color-mix(in srgb, var(--hoja) 50%, var(--hueso));
+}
+
+.peligro {
+  box-shadow: 0 0 0 2px var(--fresa);
+  animation: niega 380ms var(--suave);
+}
+
+.peligro .lado b {
+  color: var(--fresa);
+}
+
+.aguante {
+  margin: -6px 0 0;
+  font-family: var(--titulo);
+  font-size: 12px;
+  color: var(--azul-claro);
+}
+
+.nivel {
+  position: relative;
+  width: 100px;
+  height: 14px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 9px), var(--noche) calc(50% - 9px) calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), var(--noche) calc(50% + 7px) calc(50% + 9px), transparent calc(50% + 9px)),
+    color-mix(in srgb, var(--hoja) 60%, var(--girasol));
+  box-shadow:
+    0 0 0 2px var(--noche),
+    inset 0 3px 0 0 color-mix(in srgb, var(--hueso) 40%, transparent);
+}
+
+.burbuja {
+  --b: 0;
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 6px + var(--b) * 38px);
+  width: 12px;
+  height: 8px;
+  background: var(--hueso);
+}
+
+.salon {
+  position: relative;
+  width: min(100%, 340px);
+  height: 190px;
+}
+
+.bandeja {
+  --giro: 0deg;
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 92px;
+  height: 64px;
+  transform: rotate(var(--giro));
+  transform-origin: 50% 100%;
+}
+
+/* La charola de plata con sus asas */
+.charola {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background:
+    linear-gradient(var(--hueso) 0 3px, var(--azul-claro) 3px 8px, color-mix(in srgb, var(--azul) 70%, var(--azul-claro)) 8px);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    -10px -4px 0 -2px var(--azul-claro),
+    10px -4px 0 -2px var(--azul-claro);
+}
+
+.ranura {
+  position: absolute;
+  bottom: 12px;
+  left: calc(50% + var(--r) * 11.2%);
+  display: grid;
+  place-items: end center;
+  width: 40px;
+  height: 52px;
+  padding: 0;
+  translate: -50% 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ranura:disabled {
+  cursor: default;
+}
+
+.marca {
+  width: 20px;
+  height: 4px;
+  margin-bottom: 1px;
+  background: color-mix(in srgb, var(--crema) 50%, transparent);
+  box-shadow: 0 0 0 1px var(--noche);
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.ranura:hover:not(:disabled) .marca,
+.ranura:focus-visible .marca {
+  background: var(--girasol);
+  transform: translateY(-3px) scaleX(1.2);
+}
+
+/* El número de cada lugar, pintado en la charola */
+.distancia {
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--titulo);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--azul-noche);
+  pointer-events: none;
+}
+
+/* Probando un lugar: la cosa aparece marcada y la bandeja se inclina como quedaría */
+.fantasma {
+  display: block;
+  outline: 2px dashed var(--girasol);
+  outline-offset: 2px;
+  animation: flota 900ms var(--ola) infinite;
+}
+
+.fantasmaCae {
+  outline-color: var(--fresa);
+}
+
+.probada .distancia {
+  color: var(--fresa);
+}
+
+.consejo {
+  min-height: 1.3em;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: var(--girasol);
+  text-align: center;
+}
+
+.consejoMal {
+  color: var(--fresa);
+}
+
+.quitar {
+  padding: 4px 12px;
+  font-family: var(--titulo);
+  font-size: var(--t-xs);
+  color: var(--noche);
+  cursor: pointer;
+  background: var(--crema);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 3px 0 2px var(--noche);
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.quitar:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.quitar:disabled {
+  cursor: default;
+  filter: saturate(0) brightness(0.6);
+}
+
+.cae {
+  display: block;
+  animation: cae 420ms var(--rebote) both;
+}
+
+.cosaSprite {
+  --escala: 2;
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--noche) 50%, transparent));
+}
+
+.resbala .cae {
+  animation: resbala 900ms 200ms cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+.mano {
+  --escala: 4;
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+}
+
+.salon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 48px;
+  height: 30px;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--azul-noche) 90%, var(--noche));
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+/* ─────────── 3 · el candelabro ─────────── */
+.comedor {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 280px;
+  padding-bottom: 54px;
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 82%, color-mix(in srgb, var(--madera) 80%, var(--noche)) 82% 84%, var(--madera) 84%),
+    radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--girasol) 10%, transparent) 0 34%, transparent 34%),
+    var(--cielo-alto);
+  transition: background var(--lento) var(--suave);
+}
+
+.calido {
+  background:
+    linear-gradient(transparent 82%, color-mix(in srgb, var(--madera) 80%, var(--noche)) 82% 84%, var(--madera) 84%),
+    radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--girasol) 26%, transparent) 0 30%, color-mix(in srgb, var(--girasol) 12%, transparent) 30% 50%, transparent 50%),
+    color-mix(in srgb, var(--violeta) 60%, var(--cielo-alto));
+}
+
+.ventana {
+  position: absolute;
+  top: 18px;
+  right: 18%;
+  width: 70px;
+  height: 84px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), var(--madera) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(transparent calc(50% - 2px), var(--madera) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    radial-gradient(circle at 70% 28%, var(--hueso) 0 7px, transparent 7px),
+    linear-gradient(var(--azul-noche), var(--violeta));
+  box-shadow: 0 0 0 4px var(--madera), 0 0 0 6px var(--noche);
+}
+
+/* La cortina: cuando sopla la brisa se mece hacia adentro */
+.cortina {
+  position: absolute;
+  top: 8px;
+  right: calc(18% + 54px);
+  width: 34px;
+  height: 120px;
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 6px, color-mix(in srgb, var(--fresa) 65%, var(--noche)) 6px 9px);
+  box-shadow: 0 0 0 2px var(--noche);
+  transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 92%, 0 100%);
+}
+
+.sopla {
+  animation: brisa 1500ms var(--ola);
+}
+
+.candelabro {
+  position: relative;
+  width: calc(64px * var(--e));
+  height: calc(22px * var(--e));
+}
+
+.anillo {
+  --escala: var(--e);
+  position: relative;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* El tallo dorado y su base, bajo el anillo */
+.tallo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 64px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, var(--girasol-oscuro) 0 4px, var(--girasol) 4px 8px, var(--girasol-oscuro) 8px);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 56px 0 6px var(--girasol-oscuro),
+    0 56px 0 8px var(--noche);
+}
+
+.vela {
+  --fondo: 0;
+  position: absolute;
+  display: grid;
+  place-items: end center;
+  padding: 0;
+  translate: -50% -88%;
+  cursor: pointer;
+  touch-action: manipulation;
+  filter: brightness(calc(1 - var(--fondo) * 0.4));
+  transition: filter var(--medio);
+}
+
+.vela:disabled {
+  cursor: default;
+}
+
+.vela:hover:not(:disabled) .velaSprite,
+.vela:focus-visible .velaSprite {
+  transform: translateY(-4px);
+}
+
+.velaSprite {
+  --escala: 3;
+  position: relative;
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.prendida .velaSprite {
+  filter: drop-shadow(0 -2px 6px var(--luz-girasol));
+}
+
+.cambia .velaSprite {
+  animation: brinca 360ms var(--rebote);
+}
+
+.chispa {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  background: var(--hueso);
+  box-shadow:
+    -10px 0 0 -2px var(--girasol),
+    10px 0 0 -2px var(--girasol),
+    0 -10px 0 -2px var(--girasol),
+    0 10px 0 -2px var(--girasol);
+  animation: chisporrotea 420ms var(--suave) forwards;
+  pointer-events: none;
+}
+
+.humo {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--azul-claro);
+  box-shadow:
+    5px -10px 0 -1px var(--azul-claro),
+    -3px -20px 0 -2px var(--azul-claro);
+  animation: humo 1300ms var(--suave) forwards;
+  pointer-events: none;
+}
+
+/* ─────────── 4 · la salsa ─────────── */
+.plato {
+  --ep: 5;
+  position: relative;
+  width: calc(48px * var(--ep));
+  height: calc(48px * var(--ep));
+  animation: llega 600ms var(--rebote) both;
+}
+
+.platoSprite {
+  --escala: var(--ep);
+  filter: drop-shadow(0 8px 0 color-mix(in srgb, var(--noche) 45%, transparent));
+}
+
+.lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.guiaLinea {
+  stroke: color-mix(in srgb, var(--caramelo) 60%, var(--crema));
+  stroke-width: 1.3;
+  stroke-dasharray: 2 2.4;
+  animation: hormigas 1200ms linear infinite;
+}
+
+.chorro line {
+  stroke-linecap: square;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: traza 170ms linear forwards;
+}
+
+.salsaBorde {
+  stroke: color-mix(in srgb, var(--fresa) 45%, var(--noche));
+  stroke-width: 5.2;
+}
+
+.salsaLinea {
+  stroke: var(--fresa);
+  stroke-width: 3.4;
+}
+
+.salsaBrillo {
+  stroke: color-mix(in srgb, var(--hueso) 75%, var(--fresa));
+  stroke-width: 0.9;
+  transform: translate(-0.7px, -0.7px);
+}
+
+.limpia .chorro line {
+  animation: despinta 500ms var(--suave) forwards;
+}
+
+.nodo {
+  fill: var(--hueso);
+  stroke: var(--noche);
+  stroke-width: 1;
+  transition: fill var(--rapido);
+}
+
+.nodoActual {
+  fill: var(--girasol);
+  animation: late 700ms var(--ola) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hilo {
+  stroke: var(--fresa);
+  stroke-width: 1.2;
+  stroke-dasharray: 1.5 1.5;
+  pointer-events: none;
+}
+
+.salsero {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -100%;
+  pointer-events: none;
+  animation: aprieta 300ms var(--ola) infinite alternate;
+}
+
+.salseroSprite {
+  --escala: 3;
+  filter: drop-shadow(3px 4px 0 color-mix(in srgb, var(--noche) 45%, transparent));
+}
+
+.platoListo .platoSprite {
+  filter:
+    drop-shadow(0 8px 0 color-mix(in srgb, var(--noche) 45%, transparent))
+    drop-shadow(0 0 14px var(--luz-girasol));
+}
+
+.destellos i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--girasol);
+  box-shadow:
+    -8px 0 0 -2px var(--hueso),
+    8px 0 0 -2px var(--hueso),
+    0 -8px 0 -2px var(--hueso),
+    0 8px 0 -2px var(--hueso);
+  animation: chisporrotea 900ms var(--suave) both;
+}
+
+.destellos i:nth-child(1) {
+  left: 10%;
+  top: 14%;
+}
+
+.destellos i:nth-child(2) {
+  right: 12%;
+  top: 22%;
+  animation-delay: 150ms;
+}
+
+.destellos i:nth-child(3) {
+  left: 18%;
+  bottom: 12%;
+  animation-delay: 300ms;
+}
+
+.destellos i:nth-child(4) {
+  right: 16%;
+  bottom: 16%;
+  animation-delay: 450ms;
+}
+
+/* ─────────── 5 · la servilleta ─────────── */
+.mantel {
+  display: grid;
+  place-items: center;
+  width: calc(var(--celda) * 4 + 48px);
+  height: calc(var(--celda) * 4 + 48px);
+  background: color-mix(in srgb, var(--madera) 85%, var(--noche));
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 0 0 6px color-mix(in srgb, var(--caramelo) 50%, var(--madera));
+  animation: llega 500ms var(--rebote) both;
+}
+
+.tela {
+  --c: var(--celda);
+  position: relative;
+  display: block;
+  width: calc(var(--c) * 4);
+  height: calc(var(--c) * 4);
+  perspective: 700px;
+  transform-style: preserve-3d;
+}
+
+/* Tela a cuadros (vichy) con un pespunte; alineada a la servilleta entera */
+.pedazo,
+.cara,
+.reves {
+  position: absolute;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--fresa) 55%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in srgb, var(--fresa) 55%, transparent) 50%, transparent 50%),
+    var(--hueso);
+  background-size: var(--c) var(--c);
+  box-shadow:
+    inset 0 0 0 3px var(--hueso),
+    inset 0 0 0 4px color-mix(in srgb, var(--fresa) 70%, transparent),
+    0 0 0 2px var(--noche);
+}
+
+.pedazo {
+  transition:
+    left var(--rapido),
+    top var(--rapido),
+    width var(--rapido),
+    height var(--rapido);
+}
+
+/* Doblada: se ven los bordes de las capas de abajo */
+.doblada {
+  box-shadow:
+    inset 0 0 0 3px var(--hueso),
+    inset 0 0 0 4px color-mix(in srgb, var(--fresa) 70%, transparent),
+    0 0 0 2px var(--noche),
+    3px 3px 0 0 var(--crema),
+    3px 3px 0 2px var(--noche),
+    6px 6px 0 0 var(--crema),
+    6px 6px 0 2px var(--noche);
+}
+
+.solapa {
+  position: absolute;
+  z-index: 2;
+  transform-style: preserve-3d;
+  animation: 1000ms var(--suave) both;
+}
+
+.cara,
+.reves {
+  inset: 0;
+  background-position: inherit;
+  backface-visibility: hidden;
+}
+
+/* El revés de la tela: más pálido */
+.reves {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--fresa) 30%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in srgb, var(--fresa) 30%, transparent) 50%, transparent 50%),
+    var(--crema);
+  background-size: var(--c) var(--c);
+  background-position: inherit;
+}
+
+.solapa[data-doblez='izq'] {
+  transform-origin: 100% 50%;
+  animation-name: doblaIzq;
+}
+
+.solapa[data-doblez='der'] {
+  transform-origin: 0 50%;
+  animation-name: doblaDer;
+}
+
+.solapa[data-doblez='arr'] {
+  transform-origin: 50% 100%;
+  animation-name: doblaArr;
+}
+
+.solapa[data-doblez='aba'] {
+  transform-origin: 50% 0;
+  animation-name: doblaAba;
+}
+
+.solapa[data-doblez='izq'] .reves,
+.solapa[data-doblez='der'] .reves {
+  transform: rotateY(180deg);
+}
+
+.solapa[data-doblez='arr'] .reves,
+.solapa[data-doblez='aba'] .reves {
+  transform: rotateX(180deg);
+}
+
+/* Un agujero: se ve la mesa a través de la tela */
+.agujero {
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--c) * 0.44);
+  height: calc(var(--c) * 0.44);
+  translate: -50% -50%;
+  background: color-mix(in srgb, var(--madera) 75%, var(--noche));
+  box-shadow: inset 2px 2px 0 0 var(--noche);
+  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+}
+
+.recienHecho {
+  animation: brota 300ms 450ms var(--rebote) both;
+}
+
+/* El golpe del sacabocados: un cuadro que baja y se aplasta */
+.golpe {
+  position: absolute;
+  z-index: 4;
+  width: calc(var(--c) * 0.8);
+  height: calc(var(--c) * 0.8);
+  translate: -50% -50%;
+  background: var(--azul-claro);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 -6px 0 0 var(--azul);
+  animation: sacabocados 900ms var(--suave) both;
+  pointer-events: none;
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: var(--e3);
+}
+
+.opcion {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--madera) 85%, var(--noche));
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 5px 0 0 var(--noche);
+  animation: llega 420ms calc(var(--i) * 90ms) var(--rebote) both;
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.opcion:hover:not(:disabled),
+.opcion:focus-visible {
+  transform: translateY(-4px) rotate(-1deg);
+}
+
+.opcion:disabled {
+  cursor: default;
+}
+
+.acierto {
+  box-shadow:
+    0 0 0 3px var(--girasol),
+    0 0 18px var(--luz-girasol);
+  transform: scale(1.06);
+}
+
+.fallo {
+  box-shadow: 0 0 0 3px var(--fresa);
+  animation: niega 380ms var(--suave);
+}
+
+.otraVez {
+  padding: 6px 14px;
+  font-family: var(--titulo);
+  font-size: var(--t-s);
+  color: var(--noche);
+  cursor: pointer;
+  background: var(--crema);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 4px 0 3px var(--noche);
+  transition: transform var(--rapido) var(--rebote);
+}
+
+.otraVez:hover {
+  transform: translateY(-3px);
+}
+
+/* En pantallas anchas todo crece un punto */
+@container (min-width: 400px) {
+  .sala {
+    --e: 5;
+    --celda: 48px;
+    --celda-mini: 26px;
+  }
+
+  .tabla {
+    width: 360px;
+    height: 210px;
+  }
+
+  .panSprite {
+    --escala: 6;
+  }
+
+  .cosaSprite {
+    --escala: 3;
+  }
+
+  .ranura {
+    width: 48px;
+    height: 64px;
+  }
+
+  .bandeja {
+    height: 76px;
+  }
+
+  .salon {
+    width: 400px;
+  }
+
+  .plato {
+    --ep: 6;
+  }
+}
+
+/* ─────────── animaciones ─────────── */
+@keyframes aterriza {
+  0% {
+    transform: translateY(-30px) scale(0.6);
+  }
+  70% {
+    transform: translateY(2px) scale(1.08, 0.92);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes espera {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes aparece {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes levanta {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(4px);
+  }
+  100% {
+    transform: translateY(-90px) rotate(-8deg);
+    visibility: hidden;
+  }
+}
+
+@keyframes brota {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes flota {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes late {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes titila {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes llega {
+  from {
+    transform: translateX(60px) rotate(4deg) scale(0.9);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes aparta {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(calc(var(--dx) * 14px), calc(var(--dy) * 14px - 4px)) rotate(calc(var(--dx) * 5deg));
+  }
+}
+
+@keyframes salta {
+  0% {
+    transform: none;
+  }
+  60% {
+    transform: translate(var(--mx), var(--my));
+  }
+  100% {
+    transform: translate(calc(var(--mx) * 1.4), 46px) scale(0);
+  }
+}
+
+@keyframes humea {
+  0% {
+    transform: translateY(14px) scale(0);
+  }
+  30% {
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    transform: translate(6px, -26px) scale(0);
+  }
+}
+
+@keyframes cae {
+  from {
+    transform: translateY(-70px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes resbala {
+  to {
+    transform: translate(calc(var(--lado) * 160px), 180px) rotate(calc(var(--lado) * 110deg));
+  }
+}
+
+@keyframes brisa {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: skewX(-14deg) translateX(-8px);
+  }
+  55% {
+    transform: skewX(8deg);
+  }
+  80% {
+    transform: skewX(-6deg) translateX(-3px);
+  }
+}
+
+@keyframes brinca {
+  40% {
+    transform: translateY(-8px) scale(1.05, 0.95);
+  }
+}
+
+@keyframes chisporrotea {
+  0% {
+    transform: scale(0) rotate(0);
+  }
+  50% {
+    transform: scale(1.2) rotate(45deg);
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+  }
+}
+
+@keyframes humo {
+  0% {
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  80% {
+    transform: translate(-30%, -34px) scale(1);
+  }
+  100% {
+    transform: translate(-30%, -40px) scale(0);
+  }
+}
+
+@keyframes hormigas {
+  to {
+    stroke-dashoffset: -8.8;
+  }
+}
+
+@keyframes traza {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes despinta {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes aprieta {
+  to {
+    transform: scale(1.06, 0.94);
+  }
+}
+
+@keyframes doblaIzq {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes doblaDer {
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes doblaArr {
+  to {
+    transform: rotateX(-180deg);
+  }
+}
+
+@keyframes doblaAba {
+  to {
+    transform: rotateX(180deg);
+  }
+}
+
+@keyframes sacabocados {
+  0% {
+    transform: translateY(-60px) scale(1.3);
+  }
+  45% {
+    transform: translateY(0) scale(1, 0.7);
+  }
+  60% {
+    transform: translateY(0) scale(1.1, 0.9);
+  }
+  100% {
+    transform: translateY(-70px) scale(0);
+  }
+}
+
+@keyframes niega {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sala *,
+  .sala *::before,
+  .sala *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}

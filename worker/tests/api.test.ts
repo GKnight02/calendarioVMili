@@ -246,11 +246,11 @@ describe('respuestas', () => {
     expect(bien.vale.premio).toBe('Vale por una salida al cine');
   });
 
-  it('el cielo de cinco estrellas pide las cinco estrellas', async () => {
+  it('la cena de cinco tiempos pide los cinco tiempos', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-24' });
     const cookie = await entrar();
     const dia = await (await pedir('/api/dias/24', cookie)).json<any>();
-    expect(dia.tipo).toBe('cielo');
+    expect(dia.tipo).toBe('cena');
     const pocas = await (await pedir('/api/dias/24/puntaje', cookie, { puntaje: 4 })).json<any>();
     expect(pocas.correcto).toBe(false);
     const bien = await (await pedir('/api/dias/24/puntaje', cookie, { puntaje: 5 })).json<any>();
@@ -286,11 +286,58 @@ describe('respuestas', () => {
     expect((await (await pedir('/api/dias/22', cookie)).json<any>()).vale.media_premio).toBe(r.vale.media_premio);
   });
 
-  it('la raspadita muestra el premio del día', async () => {
+  it('las tuberías mandan solo el tablero revuelto y revisan cada horno por separado', async () => {
     env = nuevoEnv({ FECHA_SIMULADA: '2026-12-19' });
     const cookie = await entrar();
     const dia = await (await pedir('/api/dias/19', cookie)).json<any>();
-    expect(dia.config.texto).toBe('Vale por ir a comer pollo a la brasa');
+    expect(dia.tipo).toBe('tuberias');
+    expect(dia.config.dificultad).toBe('dificil');
+    expect(dia.config.partes).toHaveLength(2);
+    expect(dia.config.partes[1].giros).toBe(32);
+
+    const fila = (await env.DB.prepare('SELECT respuestas FROM dias WHERE dia = 19').first<{ respuestas: string }>())!;
+    const [uno, dos] = JSON.parse(fila.respuestas)[0].split('|') as string[];
+    // los tableros resueltos nunca llegan al navegador
+    expect(JSON.stringify(dia)).not.toContain(uno);
+    expect(JSON.stringify(dia)).not.toContain(dos);
+    // primero solo el horno 1: está bien, pero todavía no gana
+    const parte = await (await pedir('/api/dias/19/responder', cookie, { respuesta: `${uno}|${dia.config.partes[1].tablero}` })).json<any>();
+    expect(parte).toMatchObject({ correcto: false, partes: [true, false], vale: null });
+    // una pieza cambiada por otra (no girada) no vale aunque el resto esté bien
+    const trampa = dos.replace(/^./, (c) => (c === 'f' ? 'e' : 'f'));
+    const mal = await (await pedir('/api/dias/19/responder', cookie, { respuesta: `${uno}|${trampa}` })).json<any>();
+    expect(mal.partes).toEqual([true, false]);
+    expect(JSON.stringify(mal)).not.toContain(dos);
+    const fin = await (await pedir('/api/dias/19/responder', cookie, { respuesta: `${uno}|${dos}` })).json<any>();
+    expect(fin.correcto).toBe(true);
+    expect(fin.vale.premio).toBe('Vale por ir a comer pollo a la brasa');
+  });
+
+  it('la foto manda la escena y las preguntas, nunca las respuestas, y revisa cada escena entera', async () => {
+    env = nuevoEnv({ FECHA_SIMULADA: '2026-12-23' });
+    const cookie = await entrar();
+    const dia = await (await pedir('/api/dias/23', cookie)).json<any>();
+    expect(dia.tipo).toBe('foto');
+    expect(dia.config.dificultad).toBe('dificil');
+    expect(dia.config.escenas).toHaveLength(2);
+    expect(dia.config.escenas[0].preguntas[0].opciones.length).toBeGreaterThan(1);
+
+    const fila = (await env.DB.prepare('SELECT respuestas FROM dias WHERE dia = 23').first<{ respuestas: string }>())!;
+    const [uno, dos] = JSON.parse(fila.respuestas)[0].split('|') as string[];
+    expect(JSON.stringify(dia)).not.toContain(uno);
+    expect(JSON.stringify(dia)).not.toContain(dos);
+    // solo la primera escena: está bien, pero todavía no gana
+    const parte = await (await pedir('/api/dias/23/responder', cookie, { respuesta: `${uno}|` })).json<any>();
+    expect(parte).toMatchObject({ correcto: false, partes: [true, false], vale: null });
+    // una sola respuesta cambiada tumba la escena entera, sin decir cuál
+    const otra = dos.split(' / ');
+    otra[1] = otra[1] === '1' ? '3' : '1';
+    const mal = await (await pedir('/api/dias/23/responder', cookie, { respuesta: `${uno}|${otra.join(' / ')}` })).json<any>();
+    expect(mal.partes).toEqual([true, false]);
+    expect(JSON.stringify(mal)).not.toContain(dos);
+    const fin = await (await pedir('/api/dias/23/responder', cookie, { respuesta: `${uno}|${dos}` })).json<any>();
+    expect(fin.correcto).toBe(true);
+    expect(fin.vale.premio).toBe('Vale por un día de consentirte');
   });
 });
 
@@ -335,5 +382,27 @@ describe('admin', () => {
     expect((await pedir('/api/admin/vales/1/entregar', cookie, {})).status).toBe(200);
     const { vales } = await (await pedir('/api/vales', cookie)).json<any>();
     expect(vales[0].estado).toBe('canjeado');
+  });
+
+  it('cambia el mensaje de un vale y ella lo ve en su vale', async () => {
+    const ella = await entrar();
+    expect((await pedir('/api/admin/dias/1/mensaje', ella, { mensaje: 'hola' })).status).toBe(403);
+
+    const cookie = await entrarAdmin();
+    const r = await pedir('/api/admin/dias/1/mensaje', cookie, { mensaje: '  Mensaje nuevo  ' });
+    expect(r.status).toBe(200);
+    const resumen = await (await pedir('/api/admin/resumen', cookie)).json<any>();
+    expect(resumen.dias[0].mensaje).toBe('Mensaje nuevo');
+
+    const res = await (await pedir('/api/dias/1/responder', cookie, { respuesta: 'rara' })).json<any>();
+    expect(res.vale.mensaje).toBe('Mensaje nuevo');
+
+    expect((await pedir('/api/admin/dias/1/mensaje', cookie, { mensaje: '   ' })).status).toBe(200);
+    const { vales } = await (await pedir('/api/vales', cookie)).json<any>();
+    expect(vales[0].mensaje).toBeNull();
+
+    expect((await pedir('/api/admin/dias/1/mensaje', cookie, { mensaje: 'x'.repeat(601) })).status).toBe(400);
+    expect((await pedir('/api/admin/dias/1/mensaje', cookie, { mensaje: 5 })).status).toBe(400);
+    expect((await pedir('/api/admin/dias/26/mensaje', cookie, { mensaje: 'hola' })).status).toBe(404);
   });
 });

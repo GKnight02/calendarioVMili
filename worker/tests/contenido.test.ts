@@ -53,11 +53,13 @@ describe('docs/CONTENIDO.md', () => {
     (malos[2].config.items as string[])[1] = 'Sublime';
     (malos[5].config.palabras as string[])[1] = 'fresa';
     // zonas encimadas con fotos ya puestas
-    malos[22].config = {
-      enunciado: 'x',
-      imagen_a: 'media/a.webp',
-      imagen_b: 'media/b.webp',
-      zonas: Array.from({ length: malos[22].puntaje_min! }, () => ({ x: 50, y: 50, r: 6 })),
+    // (el revisor de diferencias sigue ahí aunque ningún día lo use hoy)
+    malos[22] = {
+      ...malos[22],
+      tipo: 'diferencias',
+      respuestas: null,
+      puntaje_min: 4,
+      config: { enunciado: 'x', imagen_a: 'media/a.webp', imagen_b: 'media/b.webp', zonas: Array.from({ length: 4 }, () => ({ x: 50, y: 50, r: 6 })) },
     };
     const { errores } = revisar(malos);
     expect(errores.some((e) => e.startsWith('Día 5') && e.includes('ninguna respuesta coincide'))).toBe(true);
@@ -83,7 +85,8 @@ describe('docs/CONTENIDO.md', () => {
       respuestas: ['Titanic|Up'],
       puntaje_min: null,
     };
-    malos[22].config.cambios = [...(malos[22].config.cambios as object[]), { x: 18, y: 7, c: 'R' }];
+    const cambios = [{ x: 18, y: 6, c: 'K', w: 2, h: 2 }, { x: 1, y: 12, c: 'H' }, { x: 27, y: 22, c: 'H', h: 4 }];
+    malos[22] = { ...malos[22], tipo: 'diferencias', respuestas: null, puntaje_min: 3, config: { enunciado: 'x', sprite: 'casita_jardin', cambios: [...cambios, { x: 18, y: 7, c: 'R' }] } };
     const { errores } = revisar(malos);
     expect(errores.some((e) => e.startsWith('Día 15') && e.includes('pistas_palabras'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 16') && e.includes('3 partes'))).toBe(true);
@@ -129,6 +132,68 @@ describe('docs/CONTENIDO.md', () => {
     const { errores } = revisar(malos);
     expect(errores.some((e) => e.startsWith('Día 16') && e.includes('"pizza"'))).toBe(true);
     expect(errores.some((e) => e.startsWith('Día 16') && e.includes('"boleto"'))).toBe(true);
+  });
+
+  it('el revisor detecta nonogramas mal formados o que hay que adivinar', () => {
+    const malos = structuredClone(dias);
+    const papas = '0101001010/0101101010/0111101110/0111111111/1111111111/0111111110/0110000110/0111111110/0011111100/0011111100';
+    malos[18] = { ...malos[18], tipo: 'nonograma', config: { ambiente: 'polleria', enunciado: 'Pinta', nombres: ['a', 'b'] } };
+    // una fila más corta
+    malos[18].respuestas = [`${papas}|0000/1111/0000/1111/0000`];
+    let errores = revisar(malos).errores.filter((e) => e.startsWith('Día 19'));
+    expect(errores.some((e) => e.includes('va de 5×5 a 10×10'))).toBe(true);
+    malos[18].respuestas = [`${papas.slice(1)}`];
+    errores = revisar(malos).errores.filter((e) => e.startsWith('Día 19'));
+    expect(errores.some((e) => e.includes('mismo largo'))).toBe(true);
+    expect(errores.some((e) => e.includes('"nombres" debe tener 1'))).toBe(true);
+    // dos casillas en diagonal: los números también valen para la otra diagonal, hay que adivinar
+    malos[18].respuestas = [`${papas}|10000/01000/00000/00000/00000`];
+    errores = revisar(malos).errores.filter((e) => e.startsWith('Día 19'));
+    expect(errores.some((e) => e.includes('parte 2 no se puede resolver solo con lógica'))).toBe(true);
+  });
+
+  it('el revisor detecta fotos con respuestas que no son opciones o mal contadas', () => {
+    const malos = structuredClone(dias);
+    const errores = () => revisar(malos).errores.filter((e) => e.startsWith('Día 23'));
+    expect(errores()).toEqual([]);
+    const [uno, dos] = dias[22].respuestas![0].split('|');
+    malos[22].respuestas = [`${uno.replace('Roja', 'Morada')}|${dos}`];
+    expect(errores().some((e) => e.includes('escena 1, pregunta 2') && e.includes('"Morada" no es una de sus opciones'))).toBe(true);
+    malos[22].respuestas = [`${uno} / 3|${dos}`];
+    expect(errores().some((e) => e.includes('escena 1: la respuesta tiene 5 respuestas'))).toBe(true);
+    malos[22].respuestas = [uno];
+    expect(errores().some((e) => e.includes('2 partes unidas por |'))).toBe(true);
+    malos[22].respuestas = dias[22].respuestas;
+    const escena = (malos[22].config.escenas as { segundos: number; preguntas: { opciones: string[] }[] }[])[1];
+    escena.segundos = 30;
+    escena.preguntas[0].opciones = ['1', '2', '2.', '4'];
+    expect(errores().some((e) => e.includes('"segundos" va de 4 a 15'))).toBe(true);
+    expect(errores().some((e) => e.includes('opciones que el servidor vería iguales'))).toBe(true);
+  });
+
+  it('el revisor detecta tuberías que no se pueden resolver o que no alcanzan los giros', () => {
+    const malos = structuredClone(dias);
+    const errores = () => revisar(malos).errores.filter((e) => e.startsWith('Día 19'));
+    expect(errores()).toEqual([]);
+    const [uno, dos] = dias[18].respuestas![0].split('|');
+    const partes = malos[18].config.partes as { tablero: string; giros?: number }[];
+    // una pieza de la respuesta que no es la del tablero girada
+    malos[18].respuestas = [`${uno.replace(/^./, (c) => (c === 'f' ? 'e' : 'f'))}|${dos}`];
+    expect(errores().some((e) => e.includes('parte 1') && e.includes('no es la del tablero girada'))).toBe(true);
+    // la respuesta igual al tablero revuelto: el gas no llega
+    malos[18].respuestas = [`${partes[0].tablero}|${dos}`];
+    expect(errores().some((e) => e.includes('parte 1: en la respuesta el gas no llega'))).toBe(true);
+    // pocos giros
+    malos[18].respuestas = dias[18].respuestas;
+    partes[1].giros = 5;
+    expect(errores().some((e) => e.includes('parte 2: la respuesta necesita 21 giros'))).toBe(true);
+    // un tablero que ya está resuelto
+    partes[1].giros = 32;
+    partes[0].tablero = uno;
+    expect(errores().some((e) => e.includes('ya llega al horno'))).toBe(true);
+    // falta un tablero en la respuesta
+    malos[18].respuestas = [uno];
+    expect(errores().some((e) => e.includes('2 tableros unidos por |'))).toBe(true);
   });
 
   it('acepta la respuesta aunque cambien tildes y mayúsculas respecto a la opción', () => {

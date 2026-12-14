@@ -63,9 +63,13 @@ si falta, sale del día: 1–10 fácil, 11–20 media, 21–25 difícil).
 | pizzeria | `enunciado`, `pedido?` (8 ingredientes) | puntaje 1 (pizza sacada en su punto) |
 | peluchera | `enunciado`, `pedido?` (3 a 12, por defecto 8), `intentos?` | puntaje = peluches del pedido (8) |
 | cielo | `enunciado` (5 partes; todo sale de la dificultad) | puntaje 5 (una por estrella) |
+| cena | `enunciado` (5 tiempos: pan, bandeja, candelabro, salsa y servilleta; todo sale de la dificultad) | puntaje 5 (uno por tiempo) |
 | combo | `enunciado`, `movimientos?`, `pedidos?` (`{palomitas, refresco, boleto, gomitas, chocolate, claqueta}`) | puntaje 1 |
 | cancion | `enunciado`, `audio` (media/...), `opciones?` | respuestas |
 | carta | `enunciado`, `lineas`, `firma?` (texto o foto; `regalo` = el premio, lo agrega el servidor) | puntaje 1 |
+| nonograma | `enunciado`, `nombres?` (uno por dibujo; `partes` = los números de filas y columnas, los agrega el servidor) | respuestas: cada dibujo en filas de `0`/`1` unidas por `/`, los dibujos unidos por `\|`; gana toda grilla que cumpla los números |
+| tuberias | `enunciado`, `partes` (cada una `{ tablero, gas, horno, giros? }`: el tablero revuelto en dígitos hex con sus bocas, arriba 1, derecha 2, abajo 4, izquierda 8; filas por `/`; `giros` limita los toques en difícil) | respuestas: los tableros resueltos unidos por `\|`; gana todo tablero con las mismas piezas giradas por el que el gas llegue al horno |
+| foto | `enunciado`, `escenas` (cada una `{ segundos, objetos, preguntas }`: objetos con `sprite`, `x`, `y` en % y opcionales `tono`, `aparece`, `se_va`, `mueve`, `cambia`, `flota`, `grande`; preguntas con `texto`, `opciones` y `colores?`) | respuestas: las opciones correctas de cada escena unidas por ` / `, las escenas por `\|`; cada escena se revisa entera |
 
 `media_premio` (columna de `dias`) es un video, audio o foto que solo llega dentro del vale ganado.
 

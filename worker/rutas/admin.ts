@@ -44,7 +44,7 @@ admin.get('/admin/resumen', async (c) => {
   const db = c.env.DB;
   const [dias, eventos] = await db.batch([
     db.prepare(
-      `SELECT d.dia, d.titulo, d.tipo, d.premio, d.premio_sprite,
+      `SELECT d.dia, d.titulo, d.tipo, d.premio, d.premio_sprite, d.mensaje,
               p.intentos, p.abierto_en, p.completado_en,
               v.estado AS vale_estado, v.pedido_en, v.canjeado_en
        FROM dias d LEFT JOIN progreso p ON p.dia = d.dia LEFT JOIN vales v ON v.dia = d.dia
@@ -75,6 +75,22 @@ admin.post('/admin/vales/:n/entregar', async (c) => {
   ]);
   if (!r.meta?.changes) return c.json({ error: 'sin_cambios' }, 409);
   return c.json({ ok: true });
+});
+
+/** Máximo de caracteres de un mensaje del caballero: cabe en la notita del vale. */
+export const MAX_MENSAJE = 600;
+
+/** Cambia el mensaje del vale de un día. Vacío lo deja en NULL (la interfaz muestra el TODO). */
+admin.post('/admin/dias/:n/mensaje', async (c) => {
+  const n = parseDia(c.req.param('n'));
+  if (n === null) return c.json({ error: 'dia_invalido' }, 404);
+  const cuerpo = await c.req.json<{ mensaje?: unknown }>().catch(() => ({}) as { mensaje?: unknown });
+  if (typeof cuerpo.mensaje !== 'string') return c.json({ error: 'mensaje_invalido' }, 400);
+  const mensaje = cuerpo.mensaje.trim();
+  if (mensaje.length > MAX_MENSAJE) return c.json({ error: 'mensaje_largo' }, 400);
+  const r = await c.env.DB.prepare(`UPDATE dias SET mensaje = ? WHERE dia = ?`).bind(mensaje || null, n).run();
+  if (!r.meta?.changes) return c.json({ error: 'dia_invalido' }, 404);
+  return c.json({ ok: true, mensaje: mensaje || null });
 });
 
 /* --- Previsualización: ignora la fecha y nunca escribe progreso --- */

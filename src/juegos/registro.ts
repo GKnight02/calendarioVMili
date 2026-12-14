@@ -30,6 +30,10 @@ import Peluchera from './Peluchera';
 import Crucigrama from './Crucigrama';
 import CajaFuerte from './CajaFuerte';
 import Escapada from './Escapada';
+import Nonograma from './Nonograma';
+import Tuberias from './Tuberias';
+import Foto from './Foto';
+import Cena from './Cena';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Juego = ComponentType<PropsJuego<any>>;
@@ -66,6 +70,10 @@ export const JUEGOS: Record<string, Juego> = {
   crucigrama: Crucigrama,
   cajafuerte: CajaFuerte,
   escapada: Escapada,
+  nonograma: Nonograma,
+  tuberias: Tuberias,
+  foto: Foto,
+  cena: Cena,
 };
 
 export const NOMBRES_JUEGO: Record<string, string> = {
@@ -99,6 +107,10 @@ export const NOMBRES_JUEGO: Record<string, string> = {
   crucigrama: 'Crucigrama',
   cajafuerte: 'Caja fuerte',
   escapada: 'Escapada a la cocina',
+  nonograma: 'Dibujos escondidos',
+  tuberias: 'Enciende la brasa',
+  foto: 'Foto en un parpadeo',
+  cena: 'La cena de cinco tiempos',
 };
 
 /** Sprite y color de cartucho de cada tipo (sala de juegos y panel). */
@@ -133,4 +145,8 @@ export const CARTUCHOS: Record<string, { icono: string; color: string }> = {
   crucigrama: { icono: 'lapiz', color: 'var(--caramelo)' },
   cajafuerte: { icono: 'candado', color: 'var(--azul-noche)' },
   escapada: { icono: 'luna', color: 'var(--violeta)' },
+  nonograma: { icono: 'lapiz', color: 'var(--fresa)' },
+  tuberias: { icono: 'llama', color: 'var(--girasol-oscuro)' },
+  foto: { icono: 'camara', color: 'var(--azul-claro)' },
+  cena: { icono: 'cena', color: 'var(--fresa)' },
 };

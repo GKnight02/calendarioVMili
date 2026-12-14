@@ -1,6 +1,8 @@
 import { ahoraSql } from './fecha';
 import { esCorrecta, mascara, normalizar } from './respuestas';
 import { TOTAL_DIAS, type Env, type FilaDia } from './entorno';
+import { dibujos, pistasDe, revisarNonograma } from './nonograma';
+import { revisarTuberias, type ParteTuberias } from './tuberias';
 
 export const MAX_INTENTOS_POR_MINUTO = 20;
 const FALLOS_PARA_AYUDA = 6;
@@ -73,6 +75,12 @@ export function configPublica(fila: FilaDia): Record<string, unknown> {
     case 'carta':
       config.regalo ??= fila.premio;
       break;
+    case 'nonograma': {
+      // Solo los números de cada parte: el dibujo nunca sale del servidor.
+      const respuesta = leerJson<string[]>(fila.respuestas, [])[0] ?? '';
+      config.partes = dibujos(respuesta).map(pistasDe);
+      break;
+    }
   }
   return config;
 }
@@ -100,6 +108,16 @@ export function indicePalabra(valor: unknown, total: number): number | null {
  */
 export function revisarRespuesta(fila: FilaDia, respuesta: string): { correcto: boolean; partes?: boolean[] } {
   const validas = leerJson<string[]>(fila.respuestas, []);
+  if (fila.tipo === 'nonograma') {
+    // Cada parte se revisa contra sus números; la respuesta junta las grillas con "|".
+    const partes = revisarNonograma(validas[0] ?? '', respuesta);
+    return { correcto: partes.length > 0 && partes.every(Boolean), partes };
+  }
+  if (fila.tipo === 'tuberias') {
+    // El tablero revuelto es público; cada parte vale si son sus piezas, giradas, y el gas llega al horno.
+    const partes = revisarTuberias(leerJson<{ partes?: ParteTuberias[] }>(fila.config, {}).partes ?? [], respuesta);
+    return { correcto: partes.length > 0 && partes.every(Boolean), partes };
+  }
   const total = partesRevisables(fila);
   if (!total) return { correcto: esCorrecta(respuesta, validas) };
   const dadas = respuesta.split('|');
@@ -111,10 +129,12 @@ export function revisarRespuesta(fila: FilaDia, respuesta: string): { correcto: 
 
 /**
  * Cuántas partes se revisan por separado (0 si la respuesta va entera):
- * las películas de "emojis" y las palabras del crucigrama.
+ * las películas de "emojis", las palabras del crucigrama y las escenas de "foto"
+ * (en "foto" cada parte son todas las respuestas de esa escena: no se dice cuál falló).
  */
 function partesRevisables(fila: FilaDia): number {
-  const config = leerJson<{ peliculas?: unknown[]; palabras?: unknown[] }>(fila.config, {});
+  const config = leerJson<{ peliculas?: unknown[]; palabras?: unknown[]; escenas?: unknown[] }>(fila.config, {});
+  if (fila.tipo === 'foto' && Array.isArray(config.escenas)) return config.escenas.length;
   if (fila.tipo === 'emojis' && Array.isArray(config.peliculas) && config.peliculas.length >= 2) return config.peliculas.length;
   if (fila.tipo === 'crucigrama' && Array.isArray(config.palabras)) return config.palabras.length;
   return 0;

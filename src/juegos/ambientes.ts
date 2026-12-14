@@ -55,6 +55,8 @@ export const AMBIENTES: Record<string, Ambiente> = {
   estrellas: { adornos: ['girasol', 'estrella', 'luna'], icono: 'girasol', rotulo: 'Búho sabio' },
   cuaderno: { adornos: ['girasol', 'ferrero', 'crepe'], icono: 'lapiz' },
   medianoche: { adornos: ['chocolate', 'palomitas', 'pizza'], icono: 'luna' },
+  spa: { adornos: ['vela', 'toalla', 'mariposa'], icono: 'camara' },
+  cena: { adornos: ['vela', 'copa', 'pan'], icono: 'cena' },
 };
 
 export function ambienteDe(nombre: unknown): (Ambiente & { nombre: string }) | null {

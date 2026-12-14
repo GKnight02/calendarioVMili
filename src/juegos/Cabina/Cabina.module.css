@@ -675,6 +675,45 @@
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--madera) 85%, var(--noche)) 0 34px, color-mix(in srgb, var(--madera) 70%, var(--noche)) 34px 36px);
 }
 
+/* Pollería: chasis rojo con mantel a cuadros y pizarra de menú (nonograma) */
+[data-tema='polleria'] {
+  --chasis: var(--fresa);
+  --chasis-luz: var(--crema);
+  --chasis-sombra: color-mix(in srgb, var(--fresa) 55%, var(--noche));
+  --acento: var(--girasol);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--hueso) 35%, transparent) 0 16px, transparent 16px 32px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--hueso) 35%, transparent) 0 16px, transparent 16px 32px),
+    var(--fresa);
+  --pantalla:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--girasol) 14%, transparent) 0 50%, transparent 50%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--hoja) 45%, var(--noche)) 0 30px, color-mix(in srgb, var(--hoja) 38%, var(--noche)) 30px 32px);
+}
+
+/* Spa: azulejos celestes y toallas (foto en un parpadeo) */
+[data-tema='spa'] {
+  --chasis: var(--azul);
+  --chasis-luz: var(--azul-claro);
+  --chasis-sombra: var(--azul-noche);
+  --acento: var(--girasol);
+  --pantalla:
+    linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 22%, transparent) 0 2px, transparent 2px) 0 0 / 32px 32px,
+    linear-gradient(color-mix(in srgb, var(--azul-claro) 22%, transparent) 0 2px, transparent 2px) 0 0 / 32px 32px,
+    color-mix(in srgb, var(--azul) 45%, var(--azul-noche));
+}
+
+/* Restaurante: madera oscura y luz de velas (la cena de cinco tiempos) */
+[data-tema='restaurante'] {
+  --chasis: var(--madera);
+  --chasis-luz: var(--caramelo);
+  --chasis-sombra: var(--noche);
+  --acento: var(--girasol);
+  --pantalla:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--girasol) 16%, transparent) 0 40%, color-mix(in srgb, var(--girasol) 7%, transparent) 40% 62%, transparent 62%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fresa) 14%, transparent) 0 3px, transparent 3px 22px),
+    color-mix(in srgb, var(--fresa) 24%, var(--noche));
+}
+
 /* Medianoche: pasillo a oscuras (escapada a la cocina) */
 [data-tema='medianoche'] {
   --chasis: var(--violeta);

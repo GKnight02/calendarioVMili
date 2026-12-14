@@ -1,0 +1,435 @@
+.zona {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e4);
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .zona {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  }
+}
+
+/* ===== El marco: una foto instantánea ===== */
+.marco {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  padding: 8px;
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 -6px 0 0 var(--crema),
+    8px 8px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+  animation: marco 560ms var(--rebote) both;
+}
+
+@keyframes marco {
+  0% {
+    transform: perspective(700px) rotateX(18deg) translateY(14px);
+    opacity: 0;
+  }
+}
+
+.revelada {
+  animation: revelada 700ms var(--elastico) both;
+}
+
+@keyframes revelada {
+  0% {
+    transform: rotate(-3deg) scale(0.92);
+  }
+}
+
+/* ===== El rincón de spa ===== */
+.escenario {
+  --px: 2px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    /* piso de madera en tablas */
+    repeating-linear-gradient(90deg, transparent 0 46px, color-mix(in srgb, var(--madera) 70%, var(--noche)) 46px 48px) 0 100% / 100% 26% no-repeat,
+    linear-gradient(transparent 0 72%, var(--caramelo) 72% 74%, color-mix(in srgb, var(--caramelo) 75%, var(--madera)) 74%),
+    /* azulejos de la pared */
+    linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 55%, var(--hueso)) 0 2px, transparent 2px) 0 0 / 28px 28px,
+    linear-gradient(color-mix(in srgb, var(--azul-claro) 55%, var(--hueso)) 0 2px, transparent 2px) 0 0 / 28px 28px,
+    color-mix(in srgb, var(--azul-claro) 28%, var(--hueso));
+}
+
+@container (min-width: 340px) {
+  .escenario {
+    --px: 3px;
+  }
+}
+
+@container (min-width: 560px) {
+  .escenario {
+    --px: 4px;
+  }
+}
+
+.ventana {
+  position: absolute;
+  left: 62%;
+  top: 7%;
+  width: 28%;
+  height: 32%;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), var(--hueso) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(transparent calc(50% - 2px), var(--hueso) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(var(--azul-claro) 0 70%, var(--hoja) 70%);
+  box-shadow:
+    0 0 0 4px var(--hueso),
+    0 0 0 7px var(--noche);
+}
+
+.repisa {
+  position: absolute;
+  left: 4%;
+  top: 40%;
+  width: 50%;
+  height: 4%;
+  background: var(--madera);
+  box-shadow:
+    0 0 0 2px var(--noche),
+    0 5px 0 0 color-mix(in srgb, var(--noche) 30%, transparent);
+}
+
+/* (x, y) es el centro de la base del objeto */
+.objeto {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -100%;
+  animation: aparece 260ms var(--rebote) both;
+}
+
+@keyframes aparece {
+  0% {
+    scale: 0.4;
+  }
+}
+
+.sprite {
+  display: block;
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 16);
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 color-mix(in srgb, var(--noche) 35%, transparent));
+}
+
+.grande .sprite {
+  width: calc(var(--px) * 32);
+  height: calc(var(--px) * 32);
+}
+
+.voltea .sprite {
+  transform: scaleX(-1);
+}
+
+.flota {
+  animation:
+    aparece 260ms var(--rebote) both,
+    flota 520ms var(--ola) infinite alternate;
+}
+
+@keyframes flota {
+  100% {
+    transform: translateY(calc(var(--px) * -3));
+  }
+}
+
+/* ===== Visor de cámara mientras se mira ===== */
+.visor {
+  position: absolute;
+  inset: 14px;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--hueso), var(--hueso)) 0 0 / 22px 4px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 0 0 / 4px 22px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 100% 0 / 22px 4px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 100% 0 / 4px 22px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 0 100% / 22px 4px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 0 100% / 4px 22px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 100% 100% / 22px 4px no-repeat,
+    linear-gradient(var(--hueso), var(--hueso)) 100% 100% / 4px 22px no-repeat;
+  filter: drop-shadow(1px 1px 0 var(--noche));
+}
+
+.rec {
+  position: absolute;
+  top: 22px;
+  left: 26px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--hueso);
+  text-shadow: 1px 1px 0 var(--noche);
+}
+
+.rec::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--fresa);
+  box-shadow: 0 0 8px 1px var(--luz-fresa);
+  animation: parpadeo 1s steps(2) infinite;
+}
+
+@keyframes parpadeo {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* La barra que se acaba: cuánto queda para mirar */
+.reloj {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  height: 8px;
+  background: linear-gradient(90deg, var(--girasol) 0 calc((1 - var(--avance)) * 100%), color-mix(in srgb, var(--noche) 55%, transparent) calc((1 - var(--avance)) * 100%));
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+/* ===== Tapa del lente: antes de mirar ===== */
+.tapa {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--e2);
+  height: 100%;
+  padding: var(--e3);
+  text-align: center;
+  color: var(--crema);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--noche) 35%, transparent) 3px 4px),
+    color-mix(in srgb, var(--azul-noche) 80%, var(--noche));
+}
+
+.camara {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  animation: flotaCamara 1.4s var(--ola) infinite alternate;
+}
+
+@keyframes flotaCamara {
+  100% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+}
+
+.titulo {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--girasol);
+}
+
+.detalle {
+  max-width: 34ch;
+  font-size: var(--t-s);
+}
+
+.cuenta {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: clamp(3rem, 18cqi, 6rem);
+  color: var(--girasol);
+  text-shadow:
+    4px 4px 0 var(--noche),
+    0 0 18px var(--luz-girasol);
+  animation: cuenta 600ms var(--elastico) both;
+}
+
+@keyframes cuenta {
+  0% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* ===== Preguntas: la foto ya no está ===== */
+.preguntaCaja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--e3);
+  height: 100%;
+  padding: var(--e3);
+  color: var(--noche);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, color-mix(in srgb, var(--azul-claro) 45%, transparent) 22px 24px),
+    var(--hueso);
+  animation: tarjeta 380ms var(--rebote) both;
+}
+
+@keyframes tarjeta {
+  0% {
+    transform: translateX(24px) rotate(2deg);
+    opacity: 0;
+  }
+}
+
+/* El destello de la cámara al terminar de mirar (se corta de golpe, sin grises) */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--hueso);
+  animation: flash 260ms steps(1) both;
+}
+
+@keyframes flash {
+  100% {
+    visibility: hidden;
+  }
+}
+
+.numero {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--azul);
+}
+
+.textoPregunta {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e2);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-height: 44px;
+  padding: var(--e2);
+  border: 0;
+  cursor: pointer;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--crema);
+  background: var(--azul-noche);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    inset 0 -4px 0 0 color-mix(in srgb, var(--azul-noche) 60%, var(--noche));
+  transition: transform var(--rapido) var(--rebote);
+  animation: opcion 320ms var(--rebote) calc(var(--i) * 60ms) both;
+}
+
+@keyframes opcion {
+  0% {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+.opcion:hover:not(:disabled) {
+  transform: translateY(-4px);
+  color: var(--noche);
+  background: var(--girasol);
+}
+
+.opcion:disabled {
+  cursor: default;
+}
+
+.muestra {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  box-shadow: 0 0 0 2px var(--hueso);
+}
+
+.puntos {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.puntos span {
+  width: 10px;
+  height: 10px;
+  background: color-mix(in srgb, var(--noche) 20%, transparent);
+}
+
+.puntos .lleno {
+  background: var(--azul);
+}
+
+.puntos .actual {
+  background: var(--girasol);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+/* ===== Lado ===== */
+.lado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.bien {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  color: var(--girasol);
+  text-align: center;
+}
+
+.pistaExtra {
+  padding: var(--e2) var(--e3);
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marco,
+  .revelada,
+  .objeto,
+  .flota,
+  .camara,
+  .cuenta,
+  .preguntaCaja,
+  .opcion,
+  .rec::before {
+    animation: none;
+  }
+
+  .opcion {
+    transition: none;
+  }
+}

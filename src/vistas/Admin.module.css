@@ -146,3 +146,77 @@
 .hora {
   color: var(--azul-claro);
 }
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  margin-bottom: var(--e6);
+}
+
+.aviso {
+  margin-bottom: var(--e4);
+  font-size: var(--t-s);
+  color: var(--crema);
+}
+
+.mensajes {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e3);
+}
+
+@media (min-width: 900px) {
+  .mensajes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.mensaje {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e3);
+  align-items: center;
+  padding: var(--e3);
+  background: var(--azul-noche);
+  color: var(--hueso);
+  box-shadow: inset var(--p) 0 0 0 var(--hoja);
+}
+
+.sinMensaje {
+  box-shadow: inset var(--p) 0 0 0 var(--fresa);
+}
+
+.mensaje .info {
+  display: flex;
+  flex-direction: column;
+}
+
+.texto {
+  grid-column: 1 / -1;
+  min-height: 7.5em;
+  margin: var(--p);
+  padding: var(--e2) var(--e3);
+  font: inherit;
+  font-size: var(--t-s);
+  line-height: 1.4;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow: 0 0 0 var(--p) var(--noche);
+  border: 0;
+  resize: vertical;
+}
+
+.texto:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--p) var(--girasol);
+}
+
+.mensaje .botones {
+  align-items: center;
+}
+
+.mensaje .botones > span {
+  margin-right: auto;
+}

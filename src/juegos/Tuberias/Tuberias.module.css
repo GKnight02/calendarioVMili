@@ -1,0 +1,319 @@
+.zona {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e4);
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .zona {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  }
+}
+
+/* ===== La cocina: pared de azulejos detrás del tablero ===== */
+.cocina {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3) var(--e2);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--crema) 70%, var(--caramelo)) 0 2px, transparent 2px) 0 0 / 24px 24px,
+    linear-gradient(color-mix(in srgb, var(--crema) 70%, var(--caramelo)) 0 2px, transparent 2px) 0 0 / 24px 24px,
+    var(--hueso);
+  box-shadow:
+    0 0 0 var(--p) var(--noche),
+    inset 0 -6px 0 0 var(--crema),
+    8px 8px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+  animation: cocina 600ms var(--rebote) both;
+}
+
+@keyframes cocina {
+  0% {
+    transform: perspective(700px) rotateX(22deg) translateY(16px);
+    opacity: 0;
+  }
+}
+
+.titulo,
+.prendido {
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--t-m);
+  text-align: center;
+}
+
+.titulo {
+  color: var(--madera);
+}
+
+.prendido {
+  padding: var(--e1) var(--e3);
+  color: var(--noche);
+  background: var(--girasol);
+  box-shadow:
+    inset 0 -4px 0 0 var(--girasol-oscuro),
+    0 0 0 3px var(--noche),
+    0 0 16px 2px var(--luz-girasol);
+  animation: prendido 520ms var(--elastico) both;
+}
+
+@keyframes prendido {
+  0% {
+    transform: scale(0.4) rotate(-6deg);
+  }
+}
+
+/* ===== Tablero: balón | piezas | horno ===== */
+.tablero {
+  --c: clamp(32px, calc(100cqi / (var(--cols) + 2) - 8px), 60px);
+  display: grid;
+  grid-template-columns: var(--c) repeat(var(--cols), var(--c)) var(--c);
+  grid-template-rows: repeat(var(--filas), var(--c));
+  /* Junta entre azulejos: cada pieza se lee sola y las que se conectan se ven por el gas */
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.balon,
+.horno {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.balon {
+  grid-column: 1;
+}
+
+.sprite {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--c) * 0.85);
+  height: calc(var(--c) * 0.85);
+  image-rendering: pixelated;
+}
+
+/* Tubito que une el balón y el horno con el borde del tablero */
+.boca {
+  position: absolute;
+  top: 37%;
+  height: 26%;
+  width: 30%;
+  background: var(--crema);
+  box-shadow: 0 0 0 3px var(--noche);
+}
+
+.bocaGas {
+  right: -4px;
+  background: var(--girasol);
+  box-shadow:
+    0 0 0 3px var(--noche),
+    0 0 10px 2px var(--luz-girasol);
+}
+
+.bocaHorno {
+  left: -4px;
+  transition: background var(--rapido) var(--suave);
+}
+
+.hornoPrendido .bocaHorno {
+  background: var(--girasol);
+}
+
+.hornoPrendido .sprite {
+  filter: drop-shadow(0 0 8px var(--luz-girasol)) drop-shadow(0 0 3px var(--luz-fresa));
+  animation: brasa 900ms var(--ola) infinite alternate;
+}
+
+@keyframes brasa {
+  100% {
+    transform: translateY(-2px) scale(1.04);
+  }
+}
+
+/* ===== Cada casilla: azulejo de cocina con su pieza de tubo ===== */
+.celda {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: var(--caramelo);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--madera) 70%, transparent),
+    inset 0 -4px 0 0 color-mix(in srgb, var(--caramelo) 60%, var(--madera));
+}
+
+.impar {
+  background: color-mix(in srgb, var(--caramelo) 82%, var(--madera));
+}
+
+.celda:hover:not([aria-disabled='true']) .pieza {
+  scale: 1.08;
+}
+
+.celda:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--azul);
+  outline-offset: -3px;
+}
+
+.celda[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* La pieza entera gira; los brazos se dibujan con las bocas del tablero revuelto. */
+.pieza {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(var(--giro) * 90deg));
+  transition:
+    transform 220ms var(--rebote),
+    scale var(--rapido) var(--rebote);
+}
+
+.brazo,
+.centro {
+  position: absolute;
+}
+
+/* ::before = contorno (debajo de todo), ::after = relleno: así las uniones no muestran líneas. */
+.brazo::before,
+.centro::before,
+.brazo::after,
+.centro::after {
+  content: '';
+  position: absolute;
+}
+
+.brazo::before,
+.centro::before {
+  z-index: 1;
+  inset: -2px;
+  background: var(--noche);
+}
+
+.brazo::after,
+.centro::after {
+  z-index: 2;
+  inset: 0;
+  background: var(--crema);
+  transition: background 160ms var(--suave) calc(var(--paso) * 45ms);
+}
+
+.centro {
+  inset: 37%;
+}
+
+.arriba {
+  left: 37%;
+  right: 37%;
+  top: 0;
+  bottom: 50%;
+}
+
+.arriba::before {
+  top: 0;
+}
+
+.abajo {
+  left: 37%;
+  right: 37%;
+  top: 50%;
+  bottom: 0;
+}
+
+.abajo::before {
+  bottom: 0;
+}
+
+.derecha {
+  top: 37%;
+  bottom: 37%;
+  left: 50%;
+  right: 0;
+}
+
+.derecha::before {
+  right: 0;
+}
+
+.izquierda {
+  top: 37%;
+  bottom: 37%;
+  left: 0;
+  right: 50%;
+}
+
+.izquierda::before {
+  left: 0;
+}
+
+/* Con gas: el tubo se enciende como una ola que sale del balón */
+.conGas .brazo::after,
+.conGas .centro::after {
+  background: var(--girasol);
+}
+
+.conGas .centro::after {
+  background:
+    linear-gradient(var(--fresa), var(--fresa)) center / 40% 40% no-repeat,
+    var(--girasol);
+}
+
+.conGas .pieza {
+  filter: drop-shadow(0 0 5px var(--luz-girasol));
+}
+
+.listo .conGas .pieza {
+  animation: ola 700ms var(--ola) calc(var(--paso) * 45ms) both;
+}
+
+@keyframes ola {
+  40% {
+    scale: 1.18;
+  }
+}
+
+/* ===== Botones y avisos ===== */
+.lado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.nota {
+  font-family: var(--titulo);
+  font-weight: 700;
+  color: var(--girasol);
+  text-align: center;
+}
+
+.pistaExtra {
+  padding: var(--e2) var(--e3);
+  font-size: var(--t-s);
+  color: var(--noche);
+  background: var(--crema);
+  box-shadow: 0 0 0 2px var(--noche);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cocina,
+  .prendido,
+  .hornoPrendido .sprite,
+  .listo .conGas .pieza {
+    animation: none;
+  }
+
+  .pieza,
+  .brazo::after,
+  .centro::after,
+  .bocaHorno {
+    transition: none;
+  }
+}
