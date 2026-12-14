@@ -89,8 +89,30 @@
 }
 
 .girasol {
+  position: relative;
+  isolation: isolate;
   flex-shrink: 0;
   gap: var(--e1);
+}
+
+/* charco de luz detrás de la planta: respira y crece con cada día superado */
+.girasol::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 42%;
+  width: 230%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--girasol) 20%, transparent) 0 20%,
+    color-mix(in srgb, var(--girasol) 9%, transparent) 20% 38%,
+    transparent 38%
+  );
+  animation: respirar 4s var(--ola) infinite;
+  pointer-events: none;
 }
 
 .botones {

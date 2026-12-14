@@ -16,7 +16,7 @@ describe('docs/CONTENIDO.md', () => {
 
   it('cada tipo existe en registro.ts', () => {
     const registro = readFileSync(join(raiz, 'src/juegos/registro.ts'), 'utf8');
-    for (const d of dias) expect(registro, `día ${d.dia}: ${d.tipo}`).toMatch(new RegExp(`\\n  ${d.tipo}: [A-Z]`));
+    for (const d of dias) expect(registro, `día ${d.dia}: ${d.tipo}`).toMatch(new RegExp(`\\n  ${d.tipo}: (?:[A-Z]|lazy\\()`));
   });
 
   it('los sprites de premio, cartas y dulces existen', () => {

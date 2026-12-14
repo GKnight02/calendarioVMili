@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api, ErrorApi, mensajeDeError, type Modo } from '../api/cliente';
 import { BotonPixel, EnlacePixel } from '../componentes/BotonPixel/BotonPixel';
 import { Confeti } from '../componentes/Confeti/Confeti';
@@ -230,6 +230,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
           <div className={estilos.juego}>
             {Juego ? (
               <ContextoJuego.Provider value={contexto}>
+                <Suspense fallback={<Cargando />}>
                 <Juego
                   key={partida}
                   config={detalle.config}
@@ -239,6 +240,7 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
                   probarLetra={probarLetra}
                   pista={pistas[pistas.length - 1]}
                 />
+                </Suspense>
               </ContextoJuego.Provider>
             ) : (
               <p className={estilos.sinJuego}>TODO: el tipo de juego “{detalle.tipo}” no existe en juegos/registro.ts</p>

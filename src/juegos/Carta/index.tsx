@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useMemo, useState, type CSSProperties } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
@@ -198,7 +199,8 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
         </div>
       )}
 
-      {etapa === 'recuerdos' && <Recuerdos onTerminar={() => setEtapa('regalo')} />}
+      {/* Portal: la escena usa isolation y atraparía el z-index; así nada de la página (el vale) queda por encima. */}
+      {etapa === 'recuerdos' && createPortal(<Recuerdos onTerminar={() => setEtapa('regalo')} />, document.body)}
 
       {etapa === 'regalo' && (
         <div className={estilos.regalo}>

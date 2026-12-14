@@ -109,6 +109,14 @@ function Visor({ indice, onCerrar, onCambiar }: { indice: number; onCerrar: () =
  * y al terminar la letra caen en una pizarra. `onTerminar` pasa a recibir el regalo.
  */
 export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
+  // Pantalla completa: la página de atrás no debe hacer scroll ni mostrar su barra.
+  useEffect(() => {
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = antes;
+    };
+  }, []);
   const audio = useRef<HTMLAudioElement>(null);
   const letra = useLetra();
   const [fase, setFase] = useState<Fase>('inicio');

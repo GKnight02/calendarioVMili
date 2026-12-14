@@ -1,0 +1,188 @@
+.trasfondo {
+  position: absolute;
+  inset: -6% -4% 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* foco cálido que persigue al puntero: anillos de luz con corte duro */
+.foco {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 90%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: translate(calc(var(--px, 0) * 22%), calc(var(--py, 0) * 16%));
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--girasol) 14%, transparent) 0 18%,
+    color-mix(in srgb, var(--girasol) 7%, transparent) 18% 34%,
+    color-mix(in srgb, var(--violeta-claro) 6%, transparent) 34% 52%,
+    transparent 52%
+  );
+  animation: respirar 5s var(--ola) infinite;
+}
+
+/* haces de luz que entran en diagonal desde arriba y se mecen */
+.rayos > span {
+  position: absolute;
+  top: -10%;
+  width: 16%;
+  height: 130%;
+  transform-origin: 50% 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--hueso) 12%, transparent) 0 28%,
+    color-mix(in srgb, var(--hueso) 7%, transparent) 28% 58%,
+    color-mix(in srgb, var(--hueso) 3%, transparent) 58% 100%
+  );
+  animation: mecer 9s var(--ola) infinite alternate, latir 6s var(--ola) infinite;
+}
+
+.rayos > span:nth-child(1) {
+  left: 12%;
+  --giro: 16deg;
+}
+
+.rayos > span:nth-child(2) {
+  left: 44%;
+  width: 11%;
+  --giro: 20deg;
+  animation-delay: -3s, -2s;
+}
+
+.rayos > span:nth-child(3) {
+  left: 74%;
+  width: 14%;
+  --giro: 13deg;
+  animation-delay: -6s, -4s;
+}
+
+@keyframes mecer {
+  from {
+    transform: rotate(calc(var(--giro) - 4deg));
+  }
+  to {
+    transform: rotate(calc(var(--giro) + 4deg));
+  }
+}
+
+@keyframes latir {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* suelo en perspectiva: la rejilla avanza hacia quien mira */
+.suelo {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 34%;
+  transform-origin: 50% 100%;
+  transform: perspective(520px) rotateX(64deg) translateX(calc(var(--px, 0) * -2%));
+}
+
+.rejilla {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--azul-claro) 24%, transparent) 0 4px, transparent 4px 64px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--azul-claro) 24%, transparent) 0 4px, transparent 4px 64px);
+  -webkit-mask: linear-gradient(to top, #000 0 30%, transparent 100%);
+  mask: linear-gradient(to top, #000 0 30%, transparent 100%);
+  animation: avanzar 3.2s linear infinite;
+}
+
+@keyframes avanzar {
+  to {
+    background-position: 0 0, 0 64px;
+  }
+}
+
+.charco {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 70%;
+  height: 90%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--girasol) 24%, transparent) 0 22%,
+    color-mix(in srgb, var(--caramelo) 14%, transparent) 22% 44%,
+    transparent 44%
+  );
+  animation: respirar 4.2s var(--ola) infinite;
+}
+
+/* polvo en suspensión */
+.polvo {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--px, 0) * var(--prof) * -1px), calc(var(--py, 0) * var(--prof) * -0.6px), 0);
+}
+
+.lejos {
+  --prof: 14;
+}
+
+.cerca {
+  --prof: 46;
+}
+
+.polvo > span {
+  position: absolute;
+  bottom: 4%;
+  width: 3px;
+  height: 3px;
+  background: var(--color);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--color) 55%, transparent);
+  animation: subirPolvo var(--dur) var(--ola) var(--retraso) infinite;
+}
+
+.polvo > .grande {
+  width: var(--p);
+  height: var(--p);
+}
+
+.cerca > span {
+  width: var(--p);
+  height: var(--p);
+}
+
+@keyframes subirPolvo {
+  0% {
+    transform: translate(0, 0) scale(0);
+  }
+  12% {
+    transform: translate(calc(var(--vaiven) * 0.3), -8vh) scale(1);
+  }
+  50% {
+    transform: translate(calc(var(--vaiven) * -1), -38vh) scale(1);
+  }
+  88% {
+    transform: translate(var(--vaiven), -72vh) scale(1);
+  }
+  100% {
+    transform: translate(0, -80vh) scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foco,
+  .suelo,
+  .polvo {
+    transform: none;
+  }
+  .polvo {
+    display: none;
+  }
+}

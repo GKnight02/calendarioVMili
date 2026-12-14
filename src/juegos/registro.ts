@@ -1,79 +1,46 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { PropsJuego } from '../tipos';
-import Pregunta from './Pregunta';
-import Acertijo from './Acertijo';
-import Ordenar from './Ordenar';
-import Memoria from './Memoria';
-import SopaLetras from './SopaLetras';
-import Ahorcado from './Ahorcado';
-import AtrapaDulces from './AtrapaDulces';
-import Rompecabezas from './Rompecabezas';
-import RascaGana from './RascaGana';
-import Ruleta from './Ruleta';
-import Laberinto from './Laberinto';
-import Diferencias from './Diferencias';
-import Cesar from './Cesar';
-import Emojis from './Emojis';
-import Cronologia from './Cronologia';
-import Cancion from './Cancion';
-import Carta from './Carta';
-import Colorear from './Colorear';
-import Pizzeria from './Pizzeria';
-import Heladero from './Heladero';
-import Panqueques from './Panqueques';
-import Hamburguesa from './Hamburguesa';
-import Ramo from './Ramo';
-import Polluelo from './Polluelo';
-import Combo from './Combo';
-import Cielo from './Cielo';
-import Peluchera from './Peluchera';
-import Crucigrama from './Crucigrama';
-import CajaFuerte from './CajaFuerte';
-import Escapada from './Escapada';
-import Nonograma from './Nonograma';
-import Tuberias from './Tuberias';
-import Foto from './Foto';
-import Cena from './Cena';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Juego = ComponentType<PropsJuego<any>>;
 
+/** Cada juego se descarga solo cuando se abre (code-splitting). */
 /** tipo (columna dias.tipo) → componente. Un componente por tipo, no por día. */
 export const JUEGOS: Record<string, Juego> = {
-  pregunta: Pregunta,
-  acertijo: Acertijo,
-  ordenar: Ordenar,
-  memoria: Memoria,
-  sopaletras: SopaLetras,
-  ahorcado: Ahorcado,
-  atrapadulces: AtrapaDulces,
-  rompecabezas: Rompecabezas,
-  rascagana: RascaGana,
-  ruleta: Ruleta,
-  laberinto: Laberinto,
-  diferencias: Diferencias,
-  cesar: Cesar,
-  emojis: Emojis,
-  cronologia: Cronologia,
-  cancion: Cancion,
-  carta: Carta,
-  colorear: Colorear,
-  pizzeria: Pizzeria,
-  heladero: Heladero,
-  panqueques: Panqueques,
-  hamburguesa: Hamburguesa,
-  ramo: Ramo,
-  polluelo: Polluelo,
-  combo: Combo,
-  cielo: Cielo,
-  peluchera: Peluchera,
-  crucigrama: Crucigrama,
-  cajafuerte: CajaFuerte,
-  escapada: Escapada,
-  nonograma: Nonograma,
-  tuberias: Tuberias,
-  foto: Foto,
-  cena: Cena,
+  pregunta: lazy(() => import('./Pregunta')),
+  acertijo: lazy(() => import('./Acertijo')),
+  ordenar: lazy(() => import('./Ordenar')),
+  memoria: lazy(() => import('./Memoria')),
+  sopaletras: lazy(() => import('./SopaLetras')),
+  ahorcado: lazy(() => import('./Ahorcado')),
+  atrapadulces: lazy(() => import('./AtrapaDulces')),
+  rompecabezas: lazy(() => import('./Rompecabezas')),
+  rascagana: lazy(() => import('./RascaGana')),
+  ruleta: lazy(() => import('./Ruleta')),
+  laberinto: lazy(() => import('./Laberinto')),
+  diferencias: lazy(() => import('./Diferencias')),
+  cesar: lazy(() => import('./Cesar')),
+  emojis: lazy(() => import('./Emojis')),
+  cronologia: lazy(() => import('./Cronologia')),
+  cancion: lazy(() => import('./Cancion')),
+  carta: lazy(() => import('./Carta')),
+  colorear: lazy(() => import('./Colorear')),
+  pizzeria: lazy(() => import('./Pizzeria')),
+  heladero: lazy(() => import('./Heladero')),
+  panqueques: lazy(() => import('./Panqueques')),
+  hamburguesa: lazy(() => import('./Hamburguesa')),
+  ramo: lazy(() => import('./Ramo')),
+  polluelo: lazy(() => import('./Polluelo')),
+  combo: lazy(() => import('./Combo')),
+  cielo: lazy(() => import('./Cielo')),
+  peluchera: lazy(() => import('./Peluchera')),
+  crucigrama: lazy(() => import('./Crucigrama')),
+  cajafuerte: lazy(() => import('./CajaFuerte')),
+  escapada: lazy(() => import('./Escapada')),
+  nonograma: lazy(() => import('./Nonograma')),
+  tuberias: lazy(() => import('./Tuberias')),
+  foto: lazy(() => import('./Foto')),
+  cena: lazy(() => import('./Cena')),
 };
 
 export const NOMBRES_JUEGO: Record<string, string> = {

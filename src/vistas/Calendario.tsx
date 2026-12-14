@@ -4,8 +4,10 @@ import { Ajustar } from '../componentes/Ajustar/Ajustar';
 import { BotonPixel } from '../componentes/BotonPixel/BotonPixel';
 import { Dialogo } from '../componentes/Dialogo/Dialogo';
 import { Estante } from '../componentes/Estante/Estante';
+import { Trasfondo } from '../componentes/Trasfondo/Trasfondo';
 import { Girasol } from '../componentes/Girasol/Girasol';
 import { NotasCaballero, type Nota } from '../componentes/NotasCaballero/NotasCaballero';
+import { usePuntero } from '../hooks/usePuntero';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { tocar } from '../hooks/useSonido';
 import type { DiaResumen, Estado } from '../tipos';
@@ -32,6 +34,8 @@ export function Calendario({ estado, onAbrir, onVales }: Props) {
   const compacto = !useMediaQuery('(min-width: 900px) and (min-height: 620px)');
   const tamano = compacto ? 'chico' : 'normal';
   const temporizador = useRef(0);
+  const raiz = useRef<HTMLElement>(null);
+  usePuntero(raiz);
   const manana = sumarUnDia(estado.hoy);
   const porAbrir = estado.dias.filter((d) => d.estado === 'disponible').length;
 
@@ -81,7 +85,7 @@ export function Calendario({ estado, onAbrir, onVales }: Props) {
           : `Tienes ${porAbrir} cajitas por abrir`;
 
   return (
-    <main className={estilos.pantalla}>
+    <main ref={raiz} className={estilos.pantalla}>
       <header className={estilos.cabecera}>
         <div className={comun.bloque}>
           <h1 className={comun.titulo}>
@@ -95,6 +99,7 @@ export function Calendario({ estado, onAbrir, onVales }: Props) {
 
       <div className={estilos.escena}>
         <section className={estilos.estanteZona} aria-label="Estante con 25 cajitas">
+          <Trasfondo />
           <Ajustar ancho={movil ? 340 : 620}>
             <Estante dias={estado.dias} manana={manana} onAbrir={onAbrir} onBloqueada={bloqueada} onSecreto={jugo} />
           </Ajustar>

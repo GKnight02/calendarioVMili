@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BotonSonido } from './componentes/BotonSonido/BotonSonido';
 import { Escena } from './componentes/Escena/Escena';
 import { Cargando, ErrorPixel } from './componentes/Estados/Estados';
 import { mensajeDeError } from './api/cliente';
 import { useEstado } from './hooks/useEstado';
 import type { Vista } from './tipos';
-import { Admin } from './vistas/Admin';
 import { Calendario } from './vistas/Calendario';
 import { Dia } from './vistas/Dia';
 import { Entrada } from './vistas/Entrada';
-import { Muestrario } from './vistas/Muestrario';
-import { Sala } from './vistas/Sala';
 import { Vales } from './vistas/Vales';
+
+// Vistas que ella no usa en el día a día: se descargan solo si se abren.
+const Admin = lazy(() => import('./vistas/Admin').then((m) => ({ default: m.Admin })));
+const Muestrario = lazy(() => import('./vistas/Muestrario').then((m) => ({ default: m.Muestrario })));
+const Sala = lazy(() => import('./vistas/Sala').then((m) => ({ default: m.Sala })));
 
 /** Sin librería de rutas: la vista es un estado, sincronizado con la URL para el botón "atrás". */
 function rutaAVista(ruta: string): Vista {
@@ -123,7 +125,7 @@ export function App() {
       <Escena />
       <BotonSonido />
       <div key={sinSesion ? 'entrada' : vistaARuta(vista)} className="aparecer" aria-busy={cargando && !estado}>
-        {contenido}
+        <Suspense fallback={<Cargando />}>{contenido}</Suspense>
       </div>
     </>
   );

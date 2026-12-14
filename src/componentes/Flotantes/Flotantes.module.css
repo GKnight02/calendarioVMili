@@ -1,0 +1,50 @@
+.capa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* la capa se desplaza según su profundidad; el cuerpo sube, baja y se mece por su cuenta */
+.pieza {
+  position: absolute;
+  transform: translate3d(calc(var(--px, 0) * var(--prof) * -1px), calc(var(--py, 0) * var(--prof) * -0.6px), 0);
+  will-change: transform;
+}
+
+.cuerpo {
+  display: block;
+  animation: flotar var(--dur) var(--ola) var(--retraso) infinite alternate;
+  filter: drop-shadow(0 0 10px var(--luz-girasol));
+}
+
+@keyframes flotar {
+  from {
+    transform: translateY(0) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-16px) rotate(5deg);
+  }
+}
+
+.gira {
+  animation-name: flotarGirando;
+}
+
+@keyframes flotarGirando {
+  from {
+    transform: perspective(400px) translateY(0) rotateY(0deg);
+  }
+  to {
+    transform: perspective(400px) translateY(-16px) rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pieza {
+    transform: none;
+  }
+  .cuerpo {
+    animation: none;
+  }
+}
