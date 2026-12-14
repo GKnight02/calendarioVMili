@@ -1,0 +1,65 @@
+/* Esquina superior derecha, bajo el botón de sonido */
+.tarjeta {
+  position: absolute;
+  top: 84px;
+  right: var(--e4);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3) var(--e4);
+  background: var(--velo-fuerte);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--sombra), inset 0 0 0 2px var(--azul);
+  animation: entrar 700ms var(--rebote) backwards;
+}
+.sale {
+  animation: salir 600ms var(--suave) forwards;
+}
+@keyframes entrar {
+  from { transform: translateX(130%); }
+}
+@keyframes salir {
+  to { transform: translateX(130%); }
+}
+.textos {
+  display: grid;
+  line-height: 1.15;
+  color: var(--crema);
+  font-size: var(--t-s);
+}
+.textos strong {
+  color: var(--girasol);
+  font-size: var(--t-l);
+  text-shadow: 2px 2px 0 var(--noche);
+}
+.etiqueta {
+  color: var(--azul-claro);
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 24px;
+  height: 28px;
+}
+.barras i {
+  flex: 1;
+  height: 100%;
+  background: var(--girasol);
+  transform-origin: bottom;
+  animation: sonar 700ms var(--ola) infinite alternate;
+}
+.barras i:nth-child(2) { animation-duration: 520ms; animation-delay: -200ms; }
+.barras i:nth-child(3) { animation-duration: 840ms; animation-delay: -400ms; }
+.barras i:nth-child(4) { animation-duration: 610ms; animation-delay: -100ms; }
+@keyframes sonar {
+  from { transform: scaleY(0.2); }
+  to { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta, .sale, .barras i { animation: none; }
+}

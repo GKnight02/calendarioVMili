@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { Caballero } from '../../componentes/Caballero/Caballero';
@@ -6,13 +6,12 @@ import { Dialogo } from '../../componentes/Dialogo/Dialogo';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { Aviso, pendiente, rutaMedia, useEnvio } from '../comun';
-import { Identidad, Revelacion } from './Revelacion';
+import { Recuerdos } from './Recuerdos';
 import estilos from './Carta.module.css';
 
 /**
  * enunciado: título de la carta (titulo: nombre antiguo). lineas: una página por línea.
  * firma: texto o foto (media/...). vinetas: el sprite de cada página (por defecto uno por página).
- * revelacion: lo que pasa al final, cuando se sabe quién es el caballero G (lineas, nombre y apodo).
  * regalo: lo agrega el servidor con el premio del día.
  */
 export type ConfigCarta = {
@@ -22,13 +21,10 @@ export type ConfigCarta = {
   firma?: string;
   regalo?: string;
   vinetas?: string[];
-  revelacion?: { lineas?: string[]; nombre?: string; apodo?: string };
 };
 
 const ES_IMAGEN = /\.(webp|png|jpe?g|gif|svg)$/i;
 const VINETAS = ['sobre', 'carta', 'llave', 'mapa', 'luna', 'regalo', 'arbolito', 'corazon'];
-const NOMBRE = 'Gerardo A. V.';
-const APODO = 'tu caballero G';
 
 function Firma({ firma }: { firma: string }) {
   if (pendiente(firma)) return <p className={`${estilos.firma} ${estilos.todo}`}>TODO: tu firma ({firma})</p>;
@@ -66,20 +62,17 @@ function Ambiente() {
   );
 }
 
-type Etapa = 'sobre' | 'leyendo' | 'revela' | 'regalo';
+type Etapa = 'sobre' | 'leyendo' | 'recuerdos' | 'regalo';
 type Props = PropsJuego<ConfigCarta> & { yaLeida?: boolean };
 
 /**
  * Carta del día 25: llega un sobre sellado, se lee una página por párrafo (con su viñeta y nieve de fondo),
- * y al final un telón se abre para revelar quién es el caballero G. Después, el regalo principal.
+ * luego la presentación de recuerdos con Cicada y, al final, el regalo principal.
  */
 export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
   const lineas = config.lineas?.length ? config.lineas : ['TODO: escribe la carta'];
   const total = lineas.length;
   const titulo = config.enunciado ?? config.titulo;
-  const nombre = config.revelacion?.nombre ?? NOMBRE;
-  const apodo = config.revelacion?.apodo ?? APODO;
-  const textosRevela = config.revelacion?.lineas ?? [];
 
   const [etapa, setEtapa] = useState<Etapa>(yaLeida ? 'regalo' : 'sobre');
   const [sobre, setSobre] = useState<'cerrado' | 'abriendo'>('cerrado');
@@ -88,13 +81,7 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
   const [pasadas, setPasadas] = useState<number[]>(() => (yaLeida ? lineas.map((_, i) => i) : []));
   const [escribiendo, setEscribiendo] = useState(!yaLeida);
   const [sentido, setSentido] = useState<'sig' | 'ant'>('sig');
-  const [revelado, setRevelado] = useState(!!yaLeida);
-  const escena = useRef<HTMLDivElement>(null);
   const { enviando, aviso, enviar } = useEnvio();
-
-  useEffect(() => {
-    if (etapa === 'revela') escena.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, [etapa]);
 
   function abrirSobre() {
     tocar('abrir');
@@ -115,7 +102,7 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
     else {
       tocar('abrir');
       setPasadas(lineas.map((_, i) => i));
-      setEtapa('revela');
+      setEtapa('recuerdos');
     }
   }
 
@@ -132,7 +119,7 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
   const vineta = config.vinetas?.[pagina] ?? VINETAS[pagina % VINETAS.length];
 
   return (
-    <div ref={escena} className={estilos.escena} data-etapa={etapa}>
+    <div className={estilos.escena} data-etapa={etapa}>
       <Ambiente />
 
       {etapa === 'sobre' && (
@@ -205,28 +192,16 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
               Atrás
             </BotonPixel>
             <BotonPixel variante={ultima ? 'fresa' : 'secundario'} disabled={escribiendo} onClick={seguir} sonido={false}>
-              {ultima ? '¿Quién es G?' : 'Seguir'}
+              {ultima ? 'Abrir mi regalo' : 'Seguir'}
             </BotonPixel>
           </div>
         </div>
       )}
 
-      {etapa === 'revela' && (
-        <div className={estilos.revela}>
-          <Revelacion nombre={nombre} apodo={apodo} lineas={textosRevela} onListo={() => setRevelado(true)} />
-          {revelado && (
-            <div className={estilos.acciones}>
-              <BotonPixel variante="fresa" tamano="grande" icono="regalo" sonido="abrir" onClick={() => setEtapa('regalo')}>
-                Abrir mi regalo
-              </BotonPixel>
-            </div>
-          )}
-        </div>
-      )}
+      {etapa === 'recuerdos' && <Recuerdos onTerminar={() => setEtapa('regalo')} />}
 
       {etapa === 'regalo' && (
         <div className={estilos.regalo}>
-          <Identidad nombre={nombre} apodo={apodo} />
           <p className={`${estilos.anuncio} ${config.regalo?.startsWith('TODO') ? estilos.todo : ''}`}>{config.regalo ?? 'TODO: anuncia el regalo principal'}</p>
           <div className={estilos.acciones}>
             {!yaLeida && (
@@ -234,6 +209,9 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
                 Recibir
               </BotonPixel>
             )}
+            <BotonPixel variante="secundario" tamano="chico" onClick={() => setEtapa('recuerdos')}>
+              Ver los recuerdos
+            </BotonPixel>
             <BotonPixel variante="secundario" tamano="chico" onClick={leerOtraVez}>
               Leer la carta otra vez
             </BotonPixel>

@@ -1,0 +1,221 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { BotonPixel } from '../../../componentes/BotonPixel/BotonPixel';
+import { tocar } from '../../../hooks/useSonido';
+import { AUDIO, DESFASE_LETRA_MS, FOTOS, LETRA_ESPANOL, LETRA_ORIGINAL} from './fotos';
+import { unirLetra, type LineaLetra } from './letra';
+import { Fondo } from './Fondo';
+import { Imagen } from './Imagen';
+import { Versos } from './Versos';
+import { Presentacion } from './Presentacion';
+import { Tarjeta } from './Tarjeta';
+import estilos from './Recuerdos.module.css';
+
+const FIN_POR_DEFECTO_MS = 154_000;
+const TAMANOS = ['grande', 'normal', 'alta', 'normal', 'ancha', 'normal', 'normal', 'alta', 'ancha', 'normal', 'grande', 'normal'];
+
+type Fase = 'inicio' | 'reproduciendo' | 'pizarra';
+
+function useLetra() {
+  const [estado, setEstado] = useState<{ lineas: LineaLetra[]; listo: boolean }>({ lineas: [], listo: false });
+  useEffect(() => {
+    let cancelado = false;
+    Promise.all([fetch(LETRA_ORIGINAL).then((r) => (r.ok ? r.text() : '')), fetch(LETRA_ESPANOL).then((r) => (r.ok ? r.text() : ''))])
+      .then(([lrc, es]) => {
+        // El servidor de desarrollo responde index.html si el archivo no existe: se ignora.
+        const { lineas, avisos } = unirLetra(/^\s*</.test(lrc) ? '' : lrc, /^\s*</.test(es) ? '' : es);
+        avisos.forEach((a) => console.warn(a));
+        if (!cancelado) setEstado({ lineas, listo: true });
+      })
+      .catch(() => !cancelado && setEstado({ lineas: [], listo: true }));
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+  return estado;
+}
+
+function Pizarra({ onAbrir, onRepetir, onTerminar }: { onAbrir: (i: number) => void; onRepetir: () => void; onTerminar: () => void }) {
+  return (
+    <section className={estilos.pizarra}>
+      <header className={estilos.cabecera}>
+        <h2>Tus recuerdos</h2>
+        <div className={estilos.cabeceraBotones}>
+          <BotonPixel variante="secundario" tamano="chico" onClick={onRepetir}>
+            Ver de nuevo
+          </BotonPixel>
+          <BotonPixel variante="fresa" tamano="chico" onClick={onTerminar}>
+            Continuar
+          </BotonPixel>
+        </div>
+      </header>
+      <div className={estilos.rejilla}>
+        {FOTOS.map((f, i) => (
+          <button
+            key={f.id}
+            type="button"
+            className={`${estilos.foto} ${estilos[TAMANOS[i % TAMANOS.length]]}`}
+            style={{ '--giro': `${((i * 37) % 9) - 4}deg`, '--retraso': `${i * 120}ms` } as CSSProperties}
+            onClick={() => {
+              tocar('voltear');
+              onAbrir(i);
+            }}
+            aria-label={f.texto ?? `Recuerdo ${i + 1}`}
+          >
+            <Imagen foto={f} />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Visor({ indice, onCerrar, onCambiar }: { indice: number; onCerrar: () => void; onCambiar: (i: number) => void }) {
+  const foto = FOTOS[indice];
+  const ir = (paso: number) => onCambiar((indice + paso + FOTOS.length) % FOTOS.length);
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCerrar();
+      if (e.key === 'ArrowRight') ir(1);
+      if (e.key === 'ArrowLeft') ir(-1);
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  });
+  const parar = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    fn();
+  };
+  return (
+    <div className={estilos.visor} onClick={onCerrar} role="dialog" aria-modal="true" aria-label="Foto ampliada">
+      <button type="button" className={estilos.cerrar} onClick={parar(onCerrar)} aria-label="Cerrar">
+        X
+      </button>
+      <button type="button" className={`${estilos.flecha} ${estilos.anterior}`} onClick={parar(() => ir(-1))} aria-label="Anterior">
+        &lt;
+      </button>
+      <figure onClick={(e) => e.stopPropagation()}>
+        <Imagen key={foto.id} foto={foto} className={estilos.grande} />
+        {foto.texto && !foto.src ? null : foto.texto && <figcaption>{foto.texto}</figcaption>}
+      </figure>
+      <button type="button" className={`${estilos.flecha} ${estilos.siguiente}`} onClick={parar(() => ir(1))} aria-label="Siguiente">
+        &gt;
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Regalo del día 25: suena Cicada, las fotos se alejan hacia el fondo con la letra sincronizada
+ * y al terminar la letra caen en una pizarra. `onTerminar` pasa a recibir el regalo.
+ */
+export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const letra = useLetra();
+  const [fase, setFase] = useState<Fase>('inicio');
+  const [ms, setMs] = useState(0);
+  const [pausa, setPausa] = useState(false);
+  const [sinAudio, setSinAudio] = useState(false);
+  const [abierta, setAbierta] = useState<number | null>(null);
+  const camara = useRef<HTMLDivElement>(null);
+
+  /** El puntero inclina la escena y desplaza las colinas (paralaje); sin estado, directo al CSS. */
+  function moverCamara(e: PointerEvent) {
+    const el = camara.current;
+    if (!el) return;
+    el.style.setProperty('--px', String((e.clientX / window.innerWidth - 0.5) * 2));
+    el.style.setProperty('--py', String((e.clientY / window.innerHeight - 0.5) * 2));
+  }
+
+  const finMs = useMemo(() => (letra.lineas.length ? letra.lineas[letra.lineas.length - 1].ms : FIN_POR_DEFECTO_MS), [letra.lineas]);
+
+  useEffect(() => {
+    if (fase !== 'reproduciendo') return;
+    let raf = 0;
+    const cuadro = () => {
+      const a = audio.current;
+      if (a) {
+        const t = a.currentTime * 1000 - DESFASE_LETRA_MS;
+        setMs(t);
+        if (t >= finMs) {
+          setFase('pizarra');
+          return;
+        }
+      }
+      raf = requestAnimationFrame(cuadro);
+    };
+    raf = requestAnimationFrame(cuadro);
+    return () => cancelAnimationFrame(raf);
+  }, [fase, finMs]);
+
+  useEffect(() => {
+    const a = audio.current;
+    return () => a?.pause();
+  }, []);
+
+  function empezar() {
+    FOTOS.forEach((f) => {
+      if (f.src) new Image().src = f.src;
+    });
+    const a = audio.current;
+    setSinAudio(false);
+    setPausa(false);
+    setAbierta(null);
+    setMs(0);
+    if (a) {
+      a.currentTime = 0;
+      a.play().catch(() => setSinAudio(true));
+    }
+    setFase('reproduciendo');
+  }
+
+  function alternarPausa() {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) a.play().then(() => setPausa(false)).catch(() => setSinAudio(true));
+    else {
+      a.pause();
+      setPausa(true);
+    }
+  }
+
+  return (
+    <div className={estilos.recuerdos}>
+      <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} />
+
+      {fase === 'inicio' && (
+        <div className={estilos.inicio}>
+          <h2>Una pequeña recopilación que hice para ti</h2>
+          <BotonPixel tamano="grande" onClick={empezar} disabled={!letra.listo} sonido="arranque">
+            {letra.listo ? 'Reproducir' : 'Cargando'}
+          </BotonPixel>
+          <BotonPixel variante="noche" tamano="chico" onClick={onTerminar}>
+            Saltar
+          </BotonPixel>
+        </div>
+      )}
+
+      {fase === 'reproduciendo' && (
+        <>
+          <div className={estilos.camara} ref={camara} onPointerMove={moverCamara}>
+            <Fondo paso={Math.round(Math.min(1, Math.max(0, ms / finMs)) * 200)} />
+            <Presentacion ms={ms} finMs={finMs} />
+          </div>
+          <Versos lineas={letra.lineas} ms={ms} />
+          <Tarjeta ms={ms} />
+          {sinAudio && <p className={estilos.aviso}>TODO: falta public/cicada/cicada.mp3</p>}
+          <div className={estilos.controles}>
+            <BotonPixel variante="noche" tamano="chico" onClick={alternarPausa} sonido={false}>
+              {pausa ? 'Seguir' : 'Pausa'}
+            </BotonPixel>
+            <BotonPixel variante="noche" tamano="chico" onClick={() => setFase('pizarra')} sonido={false}>
+              Ir a la pizarra
+            </BotonPixel>
+          </div>
+        </>
+      )}
+
+      {fase === 'pizarra' && <Pizarra onAbrir={setAbierta} onRepetir={empezar} onTerminar={onTerminar} />}
+      {abierta !== null && <Visor indice={abierta} onCerrar={() => setAbierta(null)} onCambiar={setAbierta} />}
+    </div>
+  );
+}

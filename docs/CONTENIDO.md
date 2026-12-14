@@ -1019,9 +1019,7 @@ Es de habilidad: `puntaje_min` es 5, uno por tiempo.
 
 La carta se lee **una página por línea** (8 páginas): cada una con su viñeta (sobre, carta, llave, mapa, luna, regalo,
 arbolito y corazón; se pueden cambiar con `vinetas`), nieve de fondo y una hoja que pasa en 3D. En la última aparece
-la firma ("tu caballero G") y el botón "¿Quién es G?". Entonces se abre un telón, el caballero redobla tambores, se
-quita el yelmo entre humo y su nombre se escribe sobre una placa: eso sale de `revelacion` (`lineas` que se dicen
-antes de abrir el telón, `nombre` y `apodo`). Después viene "Abrir mi regalo". La firma puede ser también una foto
+la firma ("Gerardo A. V. tu caballero G") y el botón "Abrir mi regalo". La firma puede ser también una foto
 de tu firma real (`media/...`) y, si quieres, un audio tuyo leyéndola como `media_premio`.
 
 ```json
@@ -1036,17 +1034,12 @@ de tu firma real (`media/...`) y, si quieres, un audio tuyo leyéndola como `med
       "Para ser honesto, esta es una de las pocas veces que escribo una carta, pero eres una de las personas a quienes quería dedicarle algo así.",
       "Cuando nos conocimos tuve mis dudas. No sabía si debía permitirme enamorarme otra vez. Durante mucho tiempo mi vida mantuvo esa puerta cerrada. Pero a veces, aunque una puerta se cierre, llega alguien con la llave correcta para abrirla. Gracias por ser tú esa persona.",
       "Sé que ninguno de los dos sabe cómo terminará esto, pero así es la vida, ¿no? Nunca sabemos lo que vendrá, sea bueno o malo. Hemos tenido altibajos mientras nos conocemos, pero nunca he querido huir ni he dejado que eso me detenga. Quiero seguir adelante contigo, siempre y cuando tú me lo permitas.",
-      "Quizás este no sea el momento perfecto, y quizás yo no sea la persona que imaginabas. Aun así, hay algo que necesito decirte: siento que entre nosotros hay algo especial, algo que vale la pena descubrir.",
-      "Tal vez esta carta no sea el mejor regalo de Navidad, pero es mi forma de darte algo que sale de mí y que espero te guste. Muchas veces me das las gracias, pero yo también tengo mucho que agradecerte, porque me has mostrado una faceta nueva de mi vida. Por eso quiero que mi regalo sea este: ser alguien a quien de verdad te den ganas de conocer.",
+      "Quizás este no sea el momento perfecto, y quizás yo no sea la persona que imaginabas conocer. Aun así, hay algo que necesito decirte: siento que entre nosotros hay algo especial, algo que vale la pena descubrir.",
+      "Tal vez esta carta no sea el mejor regalo de Navidad, pero es mi forma de darte algo que sale de mí y que espero te guste. Muchas veces me das las gracias, pero yo también tengo mucho que agradecerte, porque me has mostrado una faceta nueva de mi vida. Por eso, este año no te pido nada más que una oportunidad: la de dejar de ser alguien que apenas empieza a aparecer en tu vida y convertirme en alguien que valga la pena conocer.",
       "Feliz Navidad, Milagros.",
       "Con cariño,"
     ],
-    "firma": "tu caballero G",
-    "revelacion": {
-      "lineas": ["Una última cosa, Milagros.", "Todo este tiempo, el caballero G tuvo un nombre."],
-      "nombre": "Gerardo A. V.",
-      "apodo": "tu caballero G"
-    }
+    "firma": "Gerardo A. V. tu caballero G"
   },
   "respuestas": null,
   "pistas": null,
@@ -1065,7 +1058,6 @@ de tu firma real (`media/...`) y, si quieres, un audio tuyo leyéndola como `med
 - [ ] Los 25 `mensaje` ya están escritos por el caballero G: léelos y ajústalos con tus palabras
 - [ ] Día 5 (en espera): elegir la canción de Carlos Rivera, sus 3 opciones falsas y una pista
 - [ ] Día 11 (en espera): el lugar especial, sus 3 pistas, las formas válidas de escribirlo y una pista extra
-- [ ] Día 25: revisar las dos frases de `revelacion.lineas` (las escribí yo para el telón)
 - [ ] Revisar las pistas del día 1 ("Es una sola palabra", "Empieza con R") y del 7 ("Las amarillas fueron en otra ocasión")
 - [ ] Día 15: revisar las 10 pistas del crucigrama (las escribí con datos de este archivo) y las 2 pistas extra
 

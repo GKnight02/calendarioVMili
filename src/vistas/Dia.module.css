@@ -47,3 +47,23 @@
   color: var(--noche);
   background: var(--crema);
 }
+
+/* Pantalla de «no hagas trampa»: el caballero G niega con la cabeza */
+.trampa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e4);
+  padding: var(--e8) var(--e4);
+  text-align: center;
+  color: var(--crema);
+  font-size: var(--t-m);
+}
+
+.trampaTitulo {
+  font-size: var(--t-xl);
+  color: var(--girasol);
+  text-shadow:
+    0 2px 0 var(--girasol-oscuro),
+    0 6px 0 var(--azul-noche);
+}

@@ -1,0 +1,155 @@
+/* La cámara mira con perspectiva; el mundo gira con el puntero y la escena se balancea sola */
+.mundo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--px, 0) * 4deg)) rotateX(calc(var(--py, 0) * -3deg));
+  transition: transform 500ms var(--suave);
+}
+.balanceo {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: balancear 18s var(--ola) infinite alternate;
+}
+@keyframes balancear {
+  from { transform: rotateY(-2.5deg) rotateX(1deg); }
+  to { transform: rotateY(2.5deg) rotateX(-1deg); }
+}
+
+.cuadro {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  margin: 0;
+  transform-style: preserve-3d;
+  translate: -50% -50%;
+  transform: translate3d(var(--x), var(--y), 0) rotateY(var(--ry)) rotateZ(var(--rz));
+  transition:
+    transform 1.8s var(--suave),
+    opacity 1.8s var(--suave),
+    filter 1.8s var(--suave);
+  animation: entra 1.8s var(--suave) backwards;
+  will-change: transform, opacity;
+}
+.edad0 { z-index: 4; }
+.edad1 {
+  z-index: 3;
+  opacity: 0.55;
+  filter: blur(2px);
+  transform: translate3d(calc(var(--x) + var(--ox) * 0.45), calc(var(--y) + var(--oy) * 0.45), -520px) rotateY(calc(var(--ry) * -1.8)) rotateZ(calc(var(--rz) * -1));
+}
+.edad2 {
+  z-index: 2;
+  opacity: 0.22;
+  filter: blur(5px);
+  transform: translate3d(calc(var(--x) + var(--ox) * 0.8), calc(var(--y) + var(--oy) * 0.8), -1000px) rotateY(calc(var(--ry) * -2.4)) rotateZ(calc(var(--rz) * -2));
+}
+.edad3 {
+  z-index: 1;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(calc(var(--x) + var(--ox)), calc(var(--y) + var(--oy)), -1500px) rotateY(calc(var(--ry) * -3)) rotateZ(calc(var(--rz) * -3));
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(var(--ex), var(--ey), -500px) rotateY(calc(var(--ry) * -4)) rotateZ(calc(var(--rz) * 6)) scale(0.7);
+  }
+}
+
+/* Flotar: cada cuadro respira y deriva un poco, para que nunca esté quieto */
+.flota {
+  transform-style: preserve-3d;
+  animation: flotar var(--dur) var(--ola) infinite alternate;
+}
+@keyframes flotar {
+  from { transform: translate3d(0, 0, 0) rotateX(2deg) rotateY(-1.5deg); }
+  to { transform: translate3d(1.6vw, -1.8vh, 50px) rotateX(-2deg) rotateY(2.5deg); }
+}
+
+/* ---------- Marcos: cada uno pide un tamaño distinto de foto, sin recortarla ---------- */
+.marco {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--hueso);
+  box-shadow:
+    var(--p) var(--p) 0 0 var(--noche),
+    0 36px 60px -12px color-mix(in srgb, var(--cielo-alto) 80%, transparent);
+}
+.foto {
+  display: block;
+  max-width: min(72vw, 780px);
+  max-height: 44vh;
+  object-fit: contain;
+}
+.foto:is(span) {
+  width: auto;
+  height: min(42vh, 440px);
+  aspect-ratio: var(--ar);
+  max-width: 72vw;
+}
+
+.polaroid {
+  padding: 12px 12px 40px;
+}
+.polaroid figcaption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  text-align: center;
+  font-size: var(--t-s);
+  color: var(--noche);
+}
+.madera {
+  padding: 16px;
+  background: var(--madera);
+  box-shadow:
+    inset 0 0 0 4px var(--caramelo),
+    inset 0 0 0 10px var(--crema),
+    var(--p) var(--p) 0 0 var(--noche),
+    0 36px 60px -12px color-mix(in srgb, var(--cielo-alto) 80%, transparent);
+}
+.cinta {
+  padding: 6px;
+  overflow: visible;
+}
+.cinta::before,
+.cinta::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  width: 56px;
+  height: 20px;
+  background: color-mix(in srgb, var(--girasol) 70%, transparent);
+}
+.cinta::before { top: -8px; left: -16px; transform: rotate(-38deg); }
+.cinta::after { bottom: -8px; right: -16px; transform: rotate(-38deg); }
+
+/* Brillo que cruza el cuadro de vez en cuando */
+.brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--hueso) 32%, transparent) 46% 54%, transparent 62%);
+  transform: translateX(-130%);
+  animation: brillar 7s var(--suave) 2s infinite;
+}
+@keyframes brillar {
+  0% { transform: translateX(-130%); }
+  30%, 100% { transform: translateX(130%); }
+}
+
+@media (max-width: 700px) {
+  .foto { max-width: 84vw; max-height: 34vh; }
+  .foto:is(span) { height: min(32vh, 320px); max-width: 84vw; }
+  .cuadro { top: 35%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balanceo, .flota, .brillo, .cuadro { animation: none; }
+  .cuadro, .mundo { transition: none; }
+}

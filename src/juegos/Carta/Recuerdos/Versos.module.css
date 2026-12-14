@@ -1,0 +1,127 @@
+.letra {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Cada sitio fija dónde cae el verso, desde dónde llega (--ex, --ey) y cuánto se inclina (--giro) */
+.verso {
+  position: absolute;
+  max-width: min(50vw, 560px);
+  --ex: 0px;
+  --ey: 0px;
+  --giro: 0deg;
+  transform: rotate(var(--giro));
+  animation: llegar 900ms var(--rebote) backwards;
+}
+.sale {
+  animation: irse 800ms var(--suave) forwards;
+}
+.sitio0 { left: 50%; bottom: 4vh; max-width: min(86vw, 760px); text-align: center; translate: -50% 0; --ey: 12vh; }
+.sitio1 { left: 4vw; bottom: 6vh; text-align: left; --ex: -40vw; --ey: 4vh; --giro: -3deg; }
+.sitio2 { right: 4vw; bottom: 14vh; text-align: right; --ex: 40vw; --ey: -4vh; --giro: 3deg; }
+.sitio3 { left: 50%; bottom: 10vh; max-width: min(80vw, 700px); text-align: center; translate: -50% 0; --ex: -30vw; --ey: 10vh; --giro: -5deg; }
+.sitio4 { left: 4vw; bottom: 14vh; text-align: left; --ex: -40vw; --ey: -4vh; --giro: 2.5deg; }
+.sitio5 { right: 4vw; bottom: 5vh; text-align: right; --ex: 40vw; --ey: 6vh; --giro: -2.5deg; }
+.sitio6 { left: 50%; bottom: 8vh; max-width: min(80vw, 700px); text-align: center; translate: -50% 0; --ex: 30vw; --ey: 8vh; --giro: 5deg; }
+
+@keyframes llegar {
+  from {
+    opacity: 0;
+    transform: translate(var(--ex), var(--ey)) rotate(calc(var(--giro) * 3)) scale(0.8);
+  }
+}
+@keyframes irse {
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--ex) * -0.6), calc(var(--ey) * -0.9)) rotate(calc(var(--giro) * -2)) scale(1.12);
+  }
+}
+
+.respira {
+  animation: respirar 5s var(--ola) infinite alternate;
+}
+@keyframes respirar {
+  from { transform: translate(0, 0); }
+  to { transform: translate(0.6vw, -0.8vh); }
+}
+
+.es {
+  font-family: var(--titulo);
+  font-size: clamp(20px, 3.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--crema);
+  opacity: 1;
+  text-shadow:
+    var(--p) var(--p) 0 var(--noche),
+    0 0 18px color-mix(in srgb, var(--cielo-alto) 80%, transparent);
+}
+.palabra {
+  display: inline-block;
+  margin-right: 0.28em;
+  color: color-mix(in srgb, var(--crema) 60%, var(--azul-claro));
+  animation: subir 520ms var(--rebote) calc(var(--w) * 70ms) backwards;
+  transition: color 250ms var(--suave);
+}
+.cantada {
+  color: var(--girasol);
+}
+@keyframes subir {
+  from { opacity: 0; transform: translateY(0.7em) rotate(6deg); }
+}
+
+.original {
+  margin-top: var(--e2);
+  font-size: clamp(14px, 1.9vw, 18px);
+  color: var(--azul-claro);
+  text-shadow: 2px 2px 0 var(--noche);
+  animation: aparecer 700ms var(--suave) 500ms backwards;
+}
+
+@media (max-width: 700px) {
+  .verso { max-width: 88vw; }
+  .sitio1, .sitio4 { left: 6vw; }
+  .sitio2, .sitio5 { right: 6vw; }
+  .sitio1, .sitio5, .sitio3 { bottom: 4vh; }
+  .sitio2, .sitio4, .sitio6 { bottom: 9vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verso, .sale, .palabra, .respira, .original { animation: none; }
+}
+
+/* Mensajes de la intro: grandes, al centro, con la foto atenuada detrás */
+.mensaje {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cielo-alto) 58%, transparent);
+  animation: aparecer 700ms var(--suave) backwards;
+}
+.mensajeSale {
+  animation: apagar 800ms var(--suave) forwards;
+}
+@keyframes apagar {
+  to { opacity: 0; }
+}
+.mensaje .verso {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  right: auto;
+  max-width: 86vw;
+  text-align: center;
+  translate: -50% -50%;
+}
+.mensaje .es {
+  font-size: clamp(34px, 7vw, 80px);
+  line-height: 1.12;
+  color: var(--hueso);
+}
+.mensaje .palabra { color: var(--girasol); }
+@media (prefers-reduced-motion: reduce) {
+  .mensaje, .mensajeSale { animation: none; }
+}

@@ -3,6 +3,7 @@ import { api, ErrorApi, mensajeDeError, type Modo } from '../api/cliente';
 import { BotonPixel, EnlacePixel } from '../componentes/BotonPixel/BotonPixel';
 import { Confeti } from '../componentes/Confeti/Confeti';
 import { Dialogo } from '../componentes/Dialogo/Dialogo';
+import { Caballero } from '../componentes/Caballero/Caballero';
 import { Cargando, ErrorPixel } from '../componentes/Estados/Estados';
 import { NivelSuperado } from '../componentes/NivelSuperado/NivelSuperado';
 import { TarjetaVale } from '../componentes/TarjetaVale/TarjetaVale';
@@ -132,6 +133,19 @@ export function Dia({ n, modo, onVolver, onVales, onCompletado, onSinSesion }: P
 
   if (error) {
     const aunNo = error instanceof ErrorApi && error.codigo === 'aun_no';
+    if (aunNo && modo === 'ella') {
+      return (
+        <main className={`${comun.pagina} ${comun.angosta}`}>
+          {encabezado}
+          <section className={estilos.trampa} role="alert">
+            <Caballero guion="niega" escala={6} />
+            <h2 className={estilos.trampaTitulo}>¡No hagas trampa!</h2>
+            <p>Este día todavía no abre. Ven cuando le toque, que vale la pena esperar.</p>
+            <BotonPixel onClick={onVolver}>Volver al calendario</BotonPixel>
+          </section>
+        </main>
+      );
+    }
     return (
       <main className={`${comun.pagina} ${comun.angosta}`}>
         {encabezado}

@@ -1,0 +1,1362 @@
+/* Cada capa es una tira ancha que se desliza: --pan va de 0 (ciudad) a 1 (parque) */
+.capa {
+  --uo: min(var(--u), 1.25vw);
+  --escalon: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 28%, 100% 28%, 100% 72%, 88% 72%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 72%, 0 72%, 0 28%, 12% 28%, 12% 12%, 25% 12%);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  transform: translateX(calc(var(--pan, 0) * var(--recorre) * -1));
+  translate: calc(var(--px, 0) * var(--sigue) * 1vw + var(--deriva, 0) * var(--vaiven, 0) * 1vw) 0;
+  transition: transform 1000ms linear;
+  animation: deriva 46s ease-in-out infinite alternate;
+}
+/* La cámara nunca se queda quieta: se mece despacio, y cada capa lo hace a su ritmo (profundidad) */
+@property --deriva {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes deriva {
+  to { --deriva: 1; }
+}
+.lejos { width: 250vw; --recorre: 150vw; --sigue: -0.6; --vaiven: -3; z-index: 1; }
+.medio { width: 325vw; --recorre: 225vw; --sigue: -1.4; --vaiven: -7; z-index: 2; }
+.cerca { width: 400vw; --recorre: 300vw; --sigue: -2.6; --vaiven: -14; z-index: 3; }
+
+/* ---------- Lejos ---------- */
+.skyline {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--u) * 6);
+  width: 160vw;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--b4) 38%, var(--noche));
+}
+.skyline i {
+  flex: none;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  background: currentColor;
+  box-shadow: inset calc(var(--u) * -0.4) 0 0 color-mix(in srgb, var(--noche) 25%, transparent);
+}
+.torre {
+  position: absolute;
+  left: 52vw;
+  bottom: calc(var(--u) * 6);
+  width: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 34);
+  background: color-mix(in srgb, var(--b4) 38%, var(--noche));
+}
+.torre s {
+  position: absolute;
+  top: calc(var(--u) * -0.4);
+  left: 50%;
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.9);
+  margin-left: calc(var(--u) * -0.45);
+  background: var(--fresa);
+  box-shadow: 0 0 10px var(--luz-fresa);
+  animation: parpadeo 1.6s steps(1) infinite;
+}
+@keyframes parpadeo {
+  50% { opacity: 0.15; }
+}
+.arboleda {
+  position: absolute;
+  left: 150vw;
+  bottom: calc(var(--u) * 6);
+  width: 100vw;
+  height: calc(var(--u) * 14);
+  color: color-mix(in srgb, var(--b4) 30%, var(--noche));
+}
+.arboleda polygon { fill: currentColor; }
+
+/* Noria: gira entera y las cabinas se mantienen derechas */
+.noria {
+  position: absolute;
+  left: 210vw;
+  bottom: calc(var(--u) * 6);
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 27);
+  overflow: visible;
+  color: color-mix(in srgb, var(--b3) 25%, var(--noche));
+}
+.aro, .radios, .pata { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.pata { stroke-width: 2.4; }
+.centro { fill: currentColor; }
+.luces {
+  fill: none;
+  stroke: var(--girasol);
+  stroke-width: 2.4;
+  stroke-dasharray: 1 6;
+  opacity: calc(var(--n, 0) * 1);
+  filter: drop-shadow(0 0 3px var(--luz-girasol));
+  animation: titilarLuces 1.4s steps(1) infinite;
+}
+@keyframes titilarLuces {
+  50% { stroke-dashoffset: 3.5; }
+}
+.gira {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: girar 80s linear infinite;
+}
+.cabina {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: girar 80s linear infinite reverse;
+}
+.cabina0 { fill: var(--fresa); }
+.cabina1 { fill: var(--girasol); }
+.cabina2 { fill: var(--azul-claro); }
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Medio ---------- */
+.fila {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--u) * 5);
+  width: 140vw;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 1.7);
+  overflow: hidden;
+  padding-top: calc(var(--u) * 6);
+}
+.edificio {
+  --apagada: color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 55%), var(--noche));
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(var(--c), calc(var(--u) * 1.1));
+  gap: calc(var(--u) * 0.8) calc(var(--u) * 0.6);
+  align-content: start;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 0.6) calc(var(--u) * 1.2);
+  box-shadow: inset calc(var(--u) * -0.5) 0 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.tono0 { background: color-mix(in srgb, var(--b3) 38%, var(--noche)); }
+.tono1 { background: color-mix(in srgb, var(--b2) 32%, var(--noche)); }
+.tono2 { background: color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 40%), var(--azul-noche)); }
+.edificio i {
+  --k: clamp(0, calc((var(--n, 0) - var(--t)) * 28), 1);
+  display: block;
+  height: calc(var(--u) * 1.3);
+  background: color-mix(in srgb, var(--girasol) calc(var(--k) * 100%), var(--apagada));
+  box-shadow: 0 0 calc(var(--k) * var(--u) * 0.7) calc(var(--k) * 1px) color-mix(in srgb, var(--girasol) calc(var(--k) * 45%), transparent);
+  transition: background 800ms var(--suave);
+}
+.techo1::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: calc(var(--u) * 0.3);
+  height: calc(var(--u) * 3);
+  background: inherit;
+}
+.techo1::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + var(--u) * 2.6);
+  left: 50%;
+  margin-left: calc(var(--u) * -0.2);
+  width: calc(var(--u) * 0.7);
+  height: calc(var(--u) * 0.7);
+  background: var(--fresa);
+  animation: parpadeo 2.2s steps(1) infinite;
+}
+.techo2::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 18%;
+  width: 42%;
+  height: calc(var(--u) * 1.8);
+  background: inherit;
+  box-shadow: inset 0 calc(var(--u) * -0.4) 0 color-mix(in srgb, var(--noche) 30%, transparent);
+}
+
+/* Árboles del parque */
+.arbol {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--u) * var(--s));
+  height: calc(var(--u) * var(--s) * 1.3);
+}
+.tronco {
+  position: absolute;
+  bottom: 0;
+  left: 41%;
+  width: 18%;
+  height: 46%;
+  background: color-mix(in srgb, var(--madera) calc(var(--dia, 1) * 60% + 25%), var(--noche));
+}
+.copa, .brillo {
+  position: absolute;
+  clip-path: var(--escalon);
+}
+.copa {
+  left: 0;
+  right: 0;
+  bottom: 28%;
+  height: 72%;
+  background: color-mix(in srgb, color-mix(in srgb, var(--hoja) calc(100% - var(--tono) * 35%), var(--azul)) calc(var(--dia, 1) * 55% + 25%), var(--noche));
+  box-shadow: inset calc(var(--u) * -0.9) calc(var(--u) * -0.9) 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.brillo {
+  left: 12%;
+  width: 46%;
+  bottom: 62%;
+  height: 28%;
+  background: color-mix(in srgb, var(--girasol) calc(var(--dia, 1) * 18%), var(--hoja));
+  opacity: 0.45;
+}
+
+/* ---------- Cerca: la calle ---------- */
+.calle {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 272vw;
+  height: calc(var(--u) * 6);
+  background: linear-gradient(
+    color-mix(in srgb, var(--crema) calc(var(--dia, 1) * 55% + 12%), var(--noche)) 0 calc(var(--u) * 2),
+    color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 40% + 10%), var(--noche)) calc(var(--u) * 2) calc(var(--u) * 2.4),
+    color-mix(in srgb, var(--azul-noche) calc(var(--dia, 1) * 50% + 10%), var(--noche)) calc(var(--u) * 2.4)
+  );
+}
+.calle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 1.2);
+  height: calc(var(--u) * 0.3);
+  background: repeating-linear-gradient(90deg, var(--hueso) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 6));
+  opacity: 0.7;
+}
+
+.farola {
+  position: absolute;
+  bottom: calc(var(--u) * 4.2);
+  width: 0;
+  height: calc(var(--u) * 9);
+}
+.poste {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u) * -0.2);
+  width: calc(var(--u) * 0.4);
+  height: 100%;
+  background: color-mix(in srgb, var(--azul-noche) 70%, var(--noche));
+}
+.foco {
+  position: absolute;
+  top: calc(var(--u) * -0.2);
+  left: calc(var(--u) * -0.9);
+  width: calc(var(--u) * 1.8);
+  height: calc(var(--u) * 0.7);
+  background: color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 100%), var(--azul-noche));
+  box-shadow: 0 0 calc(var(--n, 0) * var(--u) * 2) color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 60%), transparent);
+  transition: background 800ms;
+}
+.cono {
+  position: absolute;
+  top: calc(var(--u) * 0.5);
+  left: calc(var(--u) * -3.6);
+  width: calc(var(--u) * 7.2);
+  height: calc(var(--u) * 8.4);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  background: color-mix(in srgb, var(--girasol) 24%, transparent);
+  opacity: calc(var(--n, 0) * 1);
+  animation: vibrar 4s steps(1) infinite;
+}
+@keyframes vibrar {
+  93% { filter: brightness(0.7); }
+}
+
+/* Coches */
+.coche {
+  position: absolute;
+  bottom: calc(var(--u) * 0.5);
+  width: calc(var(--u) * 5.4);
+  height: calc(var(--u) * 2.4);
+  animation: conducir 16s linear infinite;
+}
+.izquierda { bottom: calc(var(--u) * 2.5); animation-name: conducirIzq; animation-duration: 21s; animation-delay: -9s; }
+.derecha { animation-delay: -3s; }
+.lento { animation-duration: 28s; animation-delay: -20s; bottom: calc(var(--u) * 0.1); }
+.carroceria {
+  position: absolute;
+  inset: 0;
+  background-color: var(--carro);
+  clip-path: polygon(0 50%, 14% 50%, 22% 12%, 36% 0, 66% 0, 80% 12%, 90% 50%, 100% 50%, 100% 88%, 92% 88%, 92% 100%, 70% 100%, 70% 88%, 30% 88%, 30% 100%, 8% 100%, 8% 88%, 0 88%);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 70% + 20%), var(--noche)), color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 70% + 20%), var(--noche))),
+    linear-gradient(var(--girasol), var(--girasol));
+  background-size: 52% 30%, 8% 14%;
+  background-position: 56% 10%, 98% 58%;
+  background-repeat: no-repeat;
+  filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
+}
+.haz {
+  position: absolute;
+  left: 100%;
+  top: 30%;
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 2.4);
+  clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 60%);
+  background: color-mix(in srgb, var(--girasol) 30%, transparent);
+  opacity: calc(var(--n, 0) * 1);
+}
+.izquierda .carroceria,
+.izquierda .haz { transform: scaleX(-1); }
+.izquierda .haz { transform: scaleX(-1); transform-origin: left center; left: calc(var(--u) * -6); }
+@keyframes conducir {
+  from { transform: translateX(calc(var(--u) * -14)); }
+  to { transform: translateX(272vw); }
+}
+@keyframes conducirIzq {
+  from { transform: translateX(272vw); }
+  to { transform: translateX(calc(var(--u) * -14)); }
+}
+
+/* Peatones en la acera */
+.peaton {
+  position: absolute;
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 2.2);
+  background:
+    linear-gradient(var(--crema), var(--crema)) 50% 0 / 62% 30% no-repeat,
+    linear-gradient(var(--c, var(--fresa)), var(--c, var(--fresa))) 50% 36% / 100% 42% no-repeat,
+    linear-gradient(var(--noche), var(--noche)) 50% 100% / 70% 24% no-repeat;
+  animation:
+    pasear 26s linear infinite,
+    bote 0.5s steps(1) infinite;
+}
+.peaton0 { left: 30vw; --c: var(--girasol); }
+.peaton1 { left: 82vw; --c: var(--azul-claro); animation-duration: 34s, 0.5s; animation-delay: -10s, 0s; }
+.peaton2 { left: 124vw; --c: var(--hoja); animation-duration: 30s, 0.44s; animation-delay: -5s, 0s; }
+@keyframes pasear {
+  0% { transform: translateX(0) scaleX(1); }
+  49.9% { transform: translateX(26vw) scaleX(1); }
+  50% { transform: translateX(26vw) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(-1); }
+}
+@keyframes bote {
+  50% { translate: 0 calc(var(--u) * -0.25); }
+}
+
+/* Entrada al parque */
+.arco {
+  position: absolute;
+  left: 264vw;
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 11);
+}
+.arco i {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--u) * 1.6);
+  height: 100%;
+  background: color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 55%), var(--azul-noche));
+  box-shadow: inset calc(var(--u) * -0.4) 0 0 color-mix(in srgb, var(--noche) 30%, transparent);
+}
+.arco i:first-child { left: 0; }
+.arco i:nth-child(2) { right: 0; }
+.arco b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--u) * 1.4);
+  background: color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 55%), var(--azul-noche));
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 1.1), color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 100%), transparent) calc(var(--u) * 1.1) calc(var(--u) * 1.6));
+}
+
+/* ---------- Cerca: el parque ---------- */
+.cesped {
+  position: absolute;
+  left: 272vw;
+  bottom: 0;
+  width: 128vw;
+  height: calc(var(--u) * 6);
+  background: linear-gradient(
+    color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 60% + 14%), var(--noche)) 0 calc(var(--u) * 2.4),
+    color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 45% + 8%), var(--noche)) calc(var(--u) * 2.4)
+  );
+}
+.sendero {
+  position: absolute;
+  left: 272vw;
+  bottom: calc(var(--u) * 3.4);
+  width: 128vw;
+  height: calc(var(--u) * 1.2);
+  background: color-mix(in srgb, var(--crema) calc(var(--dia, 1) * 45% + 12%), var(--noche));
+}
+.banca {
+  position: absolute;
+  bottom: calc(var(--u) * 4.4);
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 2.4);
+  background:
+    linear-gradient(var(--madera), var(--madera)) 0 0 / 100% 24% no-repeat,
+    linear-gradient(var(--madera), var(--madera)) 0 62% / 100% 22% no-repeat,
+    linear-gradient(var(--noche), var(--noche)) 8% 100% / 8% 40% no-repeat,
+    linear-gradient(var(--noche), var(--noche)) 92% 100% / 8% 40% no-repeat;
+  filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
+}
+.flor {
+  position: absolute;
+  width: calc(var(--u) * 0.5);
+  height: calc(var(--u) * var(--h));
+  background:
+    linear-gradient(var(--fl), var(--fl)) 50% 0 / 100% 38% no-repeat,
+    linear-gradient(var(--hoja), var(--hoja)) 50% 100% / 30% 62% no-repeat;
+  transform-origin: bottom;
+  animation: mecer 3.2s var(--ola) infinite alternate;
+}
+.flor0 { --fl: var(--fresa); }
+.flor1 { --fl: var(--girasol); animation-delay: -1s; }
+.flor2 { --fl: var(--hueso); animation-delay: -2s; }
+@keyframes mecer {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+.estanque {
+  position: absolute;
+  left: 324vw;
+  bottom: calc(var(--u) * 0.4);
+  width: 22vw;
+  height: calc(var(--u) * 2.4);
+  background: color-mix(in srgb, var(--azul) calc(var(--dia, 1) * 55% + 10%), var(--azul-noche));
+  box-shadow: inset 0 calc(var(--u) * 0.4) 0 color-mix(in srgb, var(--azul-claro) 25%, transparent);
+  overflow: hidden;
+}
+.estanque i {
+  position: absolute;
+  left: 40%;
+  height: calc(var(--u) * 0.3);
+  background: var(--hueso);
+  opacity: calc(var(--n, 0) * 0.8);
+  animation: reflejo 3s var(--ola) infinite alternate;
+}
+.estanque i:nth-child(1) { top: 25%; width: 20%; }
+.estanque i:nth-child(2) { top: 50%; width: 12%; left: 44%; animation-delay: -1s; }
+.estanque i:nth-child(3) { top: 75%; width: 6%; left: 47%; animation-delay: -2s; }
+@keyframes reflejo {
+  from { transform: translateX(-30%); }
+  to { transform: translateX(30%); }
+}
+.perro {
+  position: absolute;
+  left: 370vw;
+  bottom: calc(var(--u) * 4);
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gira, .cabina, .coche, .peaton, .flor, .estanque i, .torre s, .cono, .luces { animation: none; }
+  .capa { transition: none; animation: none; }
+  .avion, .helicoptero, .globo, .bandada, .bandada i, .tren, .brazo, .cable, .vapor i, .cartel, .sirena, .rueda, .palomas i, .sRojo, .sAmbar, .sVerde, .bici { animation: none; }
+}
+
+
+/* =====================================================================
+   Más vida en la ciudad
+   ===================================================================== */
+
+/* ---------- Cielo (no depende de la cámara) ---------- */
+.cielo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.avion {
+  position: absolute;
+  top: 11%;
+  left: 0;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 1.4);
+  animation: cruzar 52s linear infinite;
+  animation-delay: -8s;
+}
+.avion i {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 80% + 15%), var(--azul-noche));
+  clip-path: polygon(0 40%, 62% 18%, 70% 0, 80% 0, 76% 18%, 96% 30%, 100% 50%, 96% 70%, 60% 80%, 46% 100%, 36% 100%, 42% 78%, 8% 62%);
+}
+.avion s {
+  position: absolute;
+  right: 92%;
+  top: 46%;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 0.28);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hueso) 55%, transparent) 0 calc(var(--u) * 1.4), transparent calc(var(--u) * 1.4) calc(var(--u) * 1.8));
+  transform-origin: right center;
+}
+.avion::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 40%;
+  width: calc(var(--u) * 0.4);
+  height: calc(var(--u) * 0.4);
+  background: var(--fresa);
+  box-shadow: 0 0 calc(var(--n, 0) * var(--u) * 1.6) var(--luz-fresa);
+  animation: parpadeo 1.2s steps(1) infinite;
+}
+@keyframes cruzar {
+  from { transform: translateX(calc(var(--u) * -32)); }
+  to { transform: translateX(105vw); }
+}
+@keyframes cruzarAtras {
+  from { transform: translateX(105vw); }
+  to { transform: translateX(calc(var(--u) * -20)); }
+}
+
+.helicoptero {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 2);
+  animation: cruzarAtras 64s linear infinite;
+  animation-delay: -30s;
+}
+.helicoptero i {
+  position: absolute;
+  left: 18%;
+  bottom: 0;
+  width: 66%;
+  height: 56%;
+  background: color-mix(in srgb, var(--azul) calc(var(--dia, 1) * 70% + 20%), var(--noche));
+  clip-path: polygon(0 20%, 70% 0, 100% 50%, 70% 100%, 14% 100%, 0 70%);
+}
+.helicoptero i::after {
+  content: '';
+  position: absolute;
+  right: -75%;
+  top: 8%;
+  width: 78%;
+  height: 22%;
+  background: inherit;
+}
+.helicoptero b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  height: calc(var(--u) * 0.22);
+  background: var(--noche);
+  animation: aspas 0.24s steps(1) infinite;
+}
+@keyframes aspas {
+  0% { transform: scaleX(1); }
+  33% { transform: scaleX(0.55); }
+  66% { transform: scaleX(0.9); }
+}
+.helicoptero s {
+  position: absolute;
+  left: 38%;
+  top: 84%;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 20);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: color-mix(in srgb, var(--hueso) 24%, transparent);
+  opacity: calc(var(--n, 0) * 1);
+  transform-origin: top center;
+  animation: barrer 6s var(--ola) infinite alternate;
+}
+@keyframes barrer {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+
+.globo {
+  position: absolute;
+  top: 30%;
+  left: 14%;
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 5);
+  animation: sube 40s var(--ola) infinite alternate;
+}
+.globo i {
+  position: absolute;
+  inset: 0 0 24% 0;
+  clip-path: var(--escalon);
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 20%, var(--girasol) 20% 40%, var(--crema) 40% 60%);
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+}
+.globo b {
+  position: absolute;
+  left: 34%;
+  bottom: 0;
+  width: 32%;
+  height: 16%;
+  background: var(--madera);
+  box-shadow: 0 calc(var(--u) * -0.7) 0 calc(var(--u) * -0.12) var(--noche);
+}
+.globo::after {
+  content: '';
+  position: absolute;
+  inset: 40% 30% 40% 30%;
+  background: var(--girasol);
+  opacity: calc(var(--n, 0) * 0.9);
+  filter: blur(6px);
+}
+@keyframes sube {
+  from { transform: translate(0, calc(var(--u) * 2)) rotate(-3deg); }
+  to { transform: translate(34vw, calc(var(--u) * -3)) rotate(3deg); }
+}
+
+/* Aves de día, murciélagos de noche */
+.bandada {
+  position: absolute;
+  top: 18%;
+  left: 0;
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 5);
+}
+.bandada i {
+  position: absolute;
+  left: calc(var(--i) * 22% + (var(--i) * 7%));
+  top: calc(var(--i) * 17% - (var(--i) * var(--i) * 3%));
+  width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 0.9);
+  background: var(--noche);
+  animation: aletear 0.5s steps(1) infinite;
+  animation-delay: calc(var(--i) * -0.13s);
+}
+.aves {
+  opacity: clamp(0, calc((var(--dia, 1) - 0.35) * 5), 1);
+  animation: cruzar 36s linear infinite;
+  animation-delay: -4s;
+}
+.murcis {
+  top: 30%;
+  opacity: clamp(0, calc((var(--n, 0) - 0.4) * 5), 1);
+  animation: cruzarAtras 30s linear infinite;
+  animation-delay: -12s;
+}
+.murcis i {
+  background: color-mix(in srgb, var(--noche) 80%, var(--violeta));
+  width: calc(var(--u) * 1.2);
+  animation-duration: 0.28s;
+}
+@keyframes aletear {
+  0% { clip-path: polygon(0 0, 22% 0, 50% 58%, 78% 0, 100% 0, 50% 100%); }
+  50% { clip-path: polygon(0 52%, 25% 38%, 50% 62%, 75% 38%, 100% 52%, 50% 100%); }
+}
+
+/* ---------- Lejos: viaducto con tren ---------- */
+.viaducto {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--u) * 6);
+  width: 160vw;
+  height: calc(var(--u) * 10);
+  background:
+    linear-gradient(color-mix(in srgb, var(--b3) 30%, var(--noche)), color-mix(in srgb, var(--b3) 30%, var(--noche))) 0 0 / 100% calc(var(--u) * 0.8) no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--b3) 26%, var(--noche)) 0 calc(var(--u) * 0.9), transparent calc(var(--u) * 0.9) calc(var(--u) * 9)) 0 calc(var(--u) * 0.8) / 100% calc(100% - var(--u) * 0.8) no-repeat;
+  z-index: 0;
+}
+.tren {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 1.9);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 100%), color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 80%), var(--noche))) 0 calc(var(--u) * 1), transparent calc(var(--u) * 1) calc(var(--u) * 1.5)) 0 24% / 100% 38% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--fresa) calc(var(--dia, 1) * 55% + 25%), var(--noche)), color-mix(in srgb, var(--fresa) calc(var(--dia, 1) * 55% + 25%), var(--noche)));
+  clip-path: polygon(0 24%, 4% 0, 100% 0, 100% 100%, 0 100%);
+  animation: tren 17s linear infinite;
+  animation-delay: -6s;
+}
+.tren s {
+  position: absolute;
+  left: 100%;
+  top: 36%;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 0.9);
+  background: color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 40%), transparent);
+}
+@keyframes tren {
+  from { transform: translateX(calc(var(--u) * -24)); }
+  to { transform: translateX(160vw); }
+}
+
+/* ---------- Medio: 3D en los edificios, carteles, vapor y grúas ---------- */
+.lado {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: calc(var(--u) * 1.5);
+  height: 100%;
+  background: color-mix(in srgb, var(--noche) 48%, var(--azul-noche));
+  clip-path: polygon(0 0, 100% calc(var(--u) * 0.9), 100% 100%, 0 100%);
+}
+.cartel {
+  position: absolute;
+  bottom: calc(100% + var(--u) * 1.4);
+  left: 12%;
+  width: 62%;
+  height: calc(var(--u) * 2.4);
+  background:
+    repeating-linear-gradient(90deg, var(--neon) 0 calc(var(--u) * 0.7), transparent calc(var(--u) * 0.7) calc(var(--u) * 1.1)) 50% 50% / 80% 30% no-repeat,
+    color-mix(in srgb, var(--azul-noche) 70%, var(--noche));
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.2) color-mix(in srgb, var(--neon) calc(var(--n, 0) * 80%), var(--noche)),
+    0 0 calc(var(--n, 0) * var(--u) * 1.6) color-mix(in srgb, var(--neon) calc(var(--n, 0) * 70%), transparent);
+  font-style: normal;
+  animation: neon 3.4s steps(1) infinite;
+}
+.cartel::before,
+.cartel::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: calc(var(--u) * 0.3);
+  height: calc(var(--u) * 1.4);
+  background: color-mix(in srgb, var(--azul-noche) 60%, var(--noche));
+}
+.cartel::before { left: 14%; }
+.cartel::after { right: 14%; }
+.cartel0 { --neon: var(--fresa); }
+.cartel1 { --neon: var(--azul-claro); animation-delay: -1.1s; }
+.cartel2 { --neon: var(--girasol); animation-delay: -2.2s; }
+@keyframes neon {
+  0%, 62%, 68%, 100% { filter: brightness(1); }
+  64%, 66% { filter: brightness(0.45); }
+}
+/* Algunas ventanas hacen guiños: gente que ve la tele, luces que se prenden y se apagan */
+.edificio i:nth-child(11n + 3) {
+  animation: tele 5.5s steps(1) infinite;
+  animation-delay: calc(var(--t) * -9s);
+}
+.edificio i:nth-child(17n + 8) {
+  animation: tele 9s steps(1) infinite reverse;
+  animation-delay: calc(var(--t) * -7s);
+}
+@keyframes tele {
+  0%, 38% { filter: none; }
+  40%, 72% { filter: hue-rotate(160deg) brightness(1.25); }
+  74%, 100% { filter: brightness(0.7); }
+}
+.vapor {
+  position: absolute;
+  bottom: calc(100% + var(--u) * 1.8);
+  left: 26%;
+  width: 0;
+  height: 0;
+}
+.vapor i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--u) * 1.3);
+  height: calc(var(--u) * 1.3);
+  background: color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 40% + 12%), var(--azul-claro));
+  opacity: 0;
+  animation: humear 5.5s linear infinite;
+}
+.vapor i:nth-child(2) { animation-delay: -1.8s; }
+.vapor i:nth-child(3) { animation-delay: -3.6s; }
+@keyframes humear {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0.75; }
+  100% { transform: translate(calc(var(--u) * 3), calc(var(--u) * -9)) scale(2); opacity: 0; }
+}
+
+/* Grúas de construcción: el brazo gira (se ve de perfil, así que se estira y se encoge) */
+.grua {
+  position: absolute;
+  bottom: calc(var(--u) * 5);
+  width: 0;
+  height: calc(var(--u) * 33);
+}
+.torreGrua {
+  position: absolute;
+  left: calc(var(--u) * -0.7);
+  bottom: 0;
+  width: calc(var(--u) * 1.4);
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 calc(var(--u) * 0.9), color-mix(in srgb, var(--girasol-oscuro) calc(var(--dia, 1) * 60% + 20%), var(--noche)) calc(var(--u) * 0.9) calc(var(--u) * 1.15)),
+    color-mix(in srgb, var(--noche) 78%, var(--azul-noche));
+  box-shadow: inset calc(var(--u) * 0.2) 0 0 color-mix(in srgb, var(--girasol-oscuro) calc(var(--dia, 1) * 50% + 20%), var(--noche)), inset calc(var(--u) * -0.2) 0 0 color-mix(in srgb, var(--girasol-oscuro) calc(var(--dia, 1) * 50% + 20%), var(--noche));
+}
+.brazo {
+  position: absolute;
+  left: calc(var(--u) * -7);
+  top: calc(var(--u) * 1);
+  width: calc(var(--u) * 21);
+  height: calc(var(--u) * 1.1);
+  background: color-mix(in srgb, var(--girasol-oscuro) calc(var(--dia, 1) * 65% + 15%), var(--noche));
+  transform-origin: 33% 50%;
+  animation: giraGrua 22s var(--ola) infinite alternate;
+  animation-delay: calc(var(--r) * -9s);
+}
+@keyframes giraGrua {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(-0.55); }
+}
+.cable {
+  position: absolute;
+  left: 82%;
+  top: 100%;
+  width: calc(var(--u) * 0.14);
+  height: calc(var(--u) * 7);
+  background: var(--noche);
+  transform-origin: top;
+  animation: izar 11s var(--ola) infinite alternate;
+}
+@keyframes izar {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1.3); }
+}
+.carga {
+  position: absolute;
+  left: 79%;
+  top: calc(100% + var(--u) * 7);
+  width: calc(var(--u) * 1.8);
+  height: calc(var(--u) * 1.3);
+  background: var(--caramelo);
+  box-shadow: inset 0 calc(var(--u) * -0.35) 0 var(--madera);
+  display: none;
+}
+.lucecita {
+  position: absolute;
+  left: calc(var(--u) * -0.35);
+  top: calc(var(--u) * -0.7);
+  width: calc(var(--u) * 0.7);
+  height: calc(var(--u) * 0.7);
+  background: var(--fresa);
+  box-shadow: 0 0 calc(var(--u) * 1.2) var(--luz-fresa);
+  animation: parpadeo 1.8s steps(1) infinite;
+}
+
+/* ---------- Cerca: semáforos, autobús, ciclista, patrulla, palomas ---------- */
+.semaforo {
+  position: absolute;
+  bottom: calc(var(--u) * 4.2);
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 6);
+  background:
+    linear-gradient(var(--azul-noche), var(--azul-noche)) 50% 100% / 26% 58% no-repeat,
+    linear-gradient(var(--noche), var(--noche)) 50% 0 / 100% 46% no-repeat;
+}
+.semaforo i {
+  position: absolute;
+  left: 20%;
+  width: 60%;
+  height: 11%;
+  filter: brightness(0.25);
+}
+.sRojo { top: 3%; background: var(--fresa); animation: luzRoja 14s steps(1) infinite; }
+.sAmbar { top: 18%; background: var(--girasol); animation: luzAmbar 14s steps(1) infinite; }
+.sVerde { top: 33%; background: var(--hoja); animation: luzVerde 14s steps(1) infinite; }
+@keyframes luzRoja { 0% { filter: brightness(1.4); } 46% { filter: brightness(0.25); } }
+@keyframes luzVerde { 0% { filter: brightness(0.25); } 50% { filter: brightness(1.4); } 90% { filter: brightness(0.25); } }
+@keyframes luzAmbar { 0% { filter: brightness(0.25); } 90% { filter: brightness(1.4); } }
+
+.bus { width: calc(var(--u) * 11); height: calc(var(--u) * 3.3); animation-duration: 38s; animation-delay: -15s; bottom: calc(var(--u) * 0.1); }
+.bus .carroceria {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 90% 100%, 90% 86%, 78% 86%, 78% 100%, 24% 100%, 24% 86%, 12% 86%, 12% 100%, 0 100%);
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 90%), color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 70% + 20%), var(--noche))) 0 calc(var(--u) * 1.5), transparent calc(var(--u) * 1.5) calc(var(--u) * 2));
+  background-size: 92% 34%;
+  background-position: 4% 16%;
+}
+.bus .haz { top: 54%; }
+
+.patrulla { width: calc(var(--u) * 5); animation-duration: 40s; animation-delay: -22s; }
+.sirena {
+  position: absolute;
+  left: 38%;
+  top: calc(var(--u) * -0.5);
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 0.5);
+  background: linear-gradient(90deg, var(--fresa) 50%, var(--azul-claro) 50%);
+  animation: sirenear 0.5s steps(1) infinite;
+}
+@keyframes sirenear {
+  0% { filter: brightness(1.5) drop-shadow(0 0 6px var(--luz-fresa)); }
+  50% { filter: brightness(0.5); transform: scaleX(-1); }
+}
+
+.bici {
+  position: absolute;
+  bottom: calc(var(--u) * 2.6);
+  left: 0;
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 2.6);
+  animation: conducirIzq 27s linear infinite;
+  animation-delay: -4s;
+}
+.rueda {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--u) * 1.2);
+  height: calc(var(--u) * 1.2);
+  clip-path: var(--escalon);
+  background: conic-gradient(var(--noche) 0 25%, var(--crema) 25% 50%, var(--noche) 50% 75%, var(--crema) 75%);
+  animation: girar 0.5s linear infinite;
+}
+.rueda2 { left: auto; right: 0; }
+.ciclista {
+  position: absolute;
+  left: 22%;
+  bottom: calc(var(--u) * 0.8);
+  width: calc(var(--u) * 1.4);
+  height: calc(var(--u) * 1.9);
+  background:
+    linear-gradient(var(--crema), var(--crema)) 60% 0 / 36% 28% no-repeat,
+    linear-gradient(var(--fresa), var(--fresa)) 50% 34% / 70% 40% no-repeat,
+    linear-gradient(var(--azul-noche), var(--azul-noche)) 50% 100% / 90% 22% no-repeat;
+  animation: bote 0.5s steps(1) infinite;
+}
+
+.peaton3 { left: 58vw; --c: var(--fresa); animation-duration: 32s, 0.48s; animation-delay: -16s, 0s; }
+.peaton4 { left: 104vw; --c: var(--crema); animation-duration: 38s, 0.54s; animation-delay: -22s, 0s; }
+
+/* Palomas: picotean en la acera y de repente alzan el vuelo */
+.palomas {
+  position: absolute;
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 1);
+}
+.palomas i {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.7);
+  background: color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 40% + 10%), var(--noche));
+  clip-path: polygon(0 40%, 60% 0, 100% 20%, 100% 60%, 70% 100%, 20% 100%);
+  animation: picotear 0.9s steps(1) infinite, volar 19s linear infinite;
+  animation-delay: 0s, calc(var(--r) * -6s);
+}
+.palomas i:nth-child(1) { left: 0; }
+.palomas i:nth-child(2) { left: 40%; animation-delay: -0.3s, calc(var(--r) * -6s - 0.4s); }
+.palomas i:nth-child(3) { left: 78%; animation-delay: -0.6s, calc(var(--r) * -6s - 0.8s); }
+@keyframes picotear {
+  50% { transform: translateY(calc(var(--u) * 0.15)) rotate(14deg); }
+}
+@keyframes volar {
+  0%, 82% { translate: 0 0; visibility: visible; }
+  92% { translate: calc(var(--u) * 10) calc(var(--u) * -9); }
+  99% { translate: calc(var(--u) * 22) calc(var(--u) * -20); visibility: visible; }
+  99.5%, 100% { translate: 0 0; visibility: hidden; }
+}
+
+/* =====================================================================
+   El óvalo de la cruz (medido en --uo: nunca más ancho que 60vw)
+   ===================================================================== */
+.ovalo {
+  --uo: min(var(--u), 1.25vw);
+  --piedra: color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 55% + 25%), var(--azul-noche));
+  --sombra: color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 40% + 10%), var(--noche));
+  position: absolute;
+  left: 98vw;
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--uo) * 48);
+  height: calc(var(--uo) * 34);
+}
+.ovalo .arbol { width: calc(var(--uo) * var(--s)); height: calc(var(--uo) * var(--s) * 1.5); }
+.cespedOvalo {
+  position: absolute;
+  left: calc(var(--uo) * -3);
+  right: calc(var(--uo) * -3);
+  bottom: 0;
+  height: calc(var(--uo) * 3.4);
+  background: color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 60% + 20%), var(--noche));
+  box-shadow: inset 0 calc(var(--uo) * 0.5) 0 color-mix(in srgb, var(--girasol) calc(var(--dia, 1) * 14%), transparent);
+  clip-path: polygon(0 100%, 0 70%, 3% 70%, 3% 36%, 9% 36%, 9% 0, 91% 0, 91% 36%, 97% 36%, 97% 70%, 100% 70%, 100% 100%);
+}
+/* Escalinata: pirámide de peldaños, con la franja del centro pintada de azul */
+.escalinata {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--uo) * 2);
+  height: calc(var(--uo) * 5);
+}
+.escalinata i {
+  position: absolute;
+  bottom: calc(var(--uo) * var(--k) * 1);
+  left: calc(50% - var(--uo) * (22 - var(--k) * 2.2));
+  width: calc(var(--uo) * (44 - var(--k) * 4.4));
+  height: calc(var(--uo) * 1);
+  background: linear-gradient(90deg, var(--piedra) 0 28%, color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 55% + 25%), var(--azul-noche)) 28% 72%, var(--piedra) 72%);
+  box-shadow: inset 0 calc(var(--uo) * -0.3) 0 var(--sombra), 0 calc(var(--uo) * 0.12) 0 color-mix(in srgb, var(--noche) 40%, transparent);
+}
+.cruz {
+  position: absolute;
+  left: calc(50% - var(--uo) * 7);
+  bottom: calc(var(--uo) * 7);
+  width: calc(var(--uo) * 14);
+  height: calc(var(--uo) * 25);
+}
+.fuste {
+  position: absolute;
+  left: calc(50% - var(--uo) * 1.3);
+  bottom: 0;
+  width: calc(var(--uo) * 2.6);
+  height: 100%;
+  background: linear-gradient(90deg, var(--piedra) 0 62%, var(--sombra) 62%);
+  box-shadow: inset calc(var(--uo) * 0.3) 0 0 color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 30%), transparent);
+}
+.fuste::after {
+  content: '';
+  position: absolute;
+  left: 44%;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--uo) * 0.16);
+  background: color-mix(in srgb, var(--sombra) 70%, transparent);
+}
+.travesano {
+  position: absolute;
+  left: 0;
+  top: calc(var(--uo) * 4.4);
+  width: 100%;
+  height: calc(var(--uo) * 1.5);
+  background: var(--piedra);
+  box-shadow: inset 0 calc(var(--uo) * -0.5) 0 var(--sombra), 0 calc(var(--uo) * -0.45) 0 calc(var(--uo) * -0.2) var(--piedra);
+}
+.travesano::before {
+  content: '';
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  top: calc(var(--uo) * -0.45);
+  height: calc(var(--uo) * 0.45);
+  background: color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 70% + 20%), var(--azul-noche));
+}
+.focoCruz {
+  position: absolute;
+  left: calc(50% - var(--uo) * 4);
+  bottom: calc(var(--uo) * -0.2);
+  width: calc(var(--uo) * 8);
+  height: calc(var(--uo) * 20);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  background: color-mix(in srgb, var(--girasol) 26%, transparent);
+  opacity: calc(var(--n, 0) * 1);
+  transform: scaleY(-1);
+  transform-origin: center;
+  z-index: -1;
+}
+.macizo {
+  position: absolute;
+  bottom: calc(var(--uo) * 2.4);
+  width: calc(var(--uo) * 12);
+  height: calc(var(--uo) * 1.3);
+  background:
+    repeating-linear-gradient(90deg, var(--fresa) 0 calc(var(--uo) * 0.6), var(--girasol) calc(var(--uo) * 0.6) calc(var(--uo) * 1.1), var(--fresa) calc(var(--uo) * 1.1) calc(var(--uo) * 1.6), var(--hoja) calc(var(--uo) * 1.6) calc(var(--uo) * 2.2));
+  filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
+  clip-path: polygon(0 100%, 0 55%, 8% 55%, 8% 20%, 20% 20%, 20% 0, 80% 0, 80% 20%, 92% 20%, 92% 55%, 100% 55%, 100% 100%);
+}
+.macizoIzq { left: calc(var(--uo) * 8); }
+.macizoDer { right: calc(var(--uo) * 8); }
+.arbusto {
+  position: absolute;
+  bottom: calc(var(--uo) * 2.2);
+  width: calc(var(--uo) * var(--s) * 1.3);
+  height: calc(var(--uo) * var(--s));
+  clip-path: var(--escalon);
+  background: color-mix(in srgb, color-mix(in srgb, var(--hoja) calc(100% - var(--tono) * 40%), var(--azul)) calc(var(--dia, 1) * 55% + 25%), var(--noche));
+  box-shadow: inset calc(var(--uo) * -0.7) calc(var(--uo) * -0.7) 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.agave {
+  position: absolute;
+  bottom: calc(var(--uo) * 2.2);
+  width: 0;
+  height: 0;
+}
+.agave i {
+  position: absolute;
+  left: calc(var(--uo) * -0.45);
+  bottom: 0;
+  width: calc(var(--uo) * 0.9);
+  height: calc(var(--uo) * 5);
+  background: color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 60% + 25%), var(--noche));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--a));
+  animation: mecerHoja 4.5s var(--ola) infinite alternate;
+  animation-delay: calc(var(--r) * -2s);
+}
+@keyframes mecerHoja {
+  to { transform: rotate(calc(var(--a) + 5deg)); }
+}
+
+/* Lo que se ve detrás del óvalo: la tienda amarilla con su torre verde y la valla publicitaria */
+.tienda {
+  position: absolute;
+  left: 124vw;
+  bottom: calc(var(--u) * 5);
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 10);
+  background: color-mix(in srgb, var(--girasol) calc(var(--dia, 1) * 55% + 15%), var(--azul-noche));
+  box-shadow: inset 0 calc(var(--u) * -0.9) 0 color-mix(in srgb, var(--girasol-oscuro) calc(var(--dia, 1) * 60%), var(--noche)), inset calc(var(--u) * -0.7) 0 0 color-mix(in srgb, var(--noche) 25%, transparent);
+}
+.tienda::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--u) * 0.8);
+  background: color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 55% + 20%), var(--noche));
+}
+.vitrina {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--u) * 3.6);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 100%), color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 55%), var(--noche))) 0 calc(var(--u) * 2.4), var(--noche) calc(var(--u) * 2.4) calc(var(--u) * 2.8)) 0 50% / 100% 70% no-repeat,
+    color-mix(in srgb, var(--azul-noche) 80%, var(--noche));
+  box-shadow: 0 calc(var(--u) * -0.3) calc(var(--n, 0) * var(--u) * 1.4) color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 40%), transparent);
+}
+.toldo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 0.9);
+  background: repeating-linear-gradient(90deg, var(--hoja) 0 calc(var(--u) * 1.4), var(--crema) calc(var(--u) * 1.4) calc(var(--u) * 2.8));
+  filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
+}
+.torreVerde {
+  position: absolute;
+  left: calc(var(--u) * 13);
+  bottom: 100%;
+  width: calc(var(--u) * 5.5);
+  height: calc(var(--u) * 6);
+  background: color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 55% + 20%), var(--noche));
+  box-shadow: inset calc(var(--u) * -0.6) 0 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.torreVerde u {
+  position: absolute;
+  left: 22%;
+  top: 22%;
+  width: 56%;
+  aspect-ratio: 1;
+  background: var(--girasol);
+  clip-path: var(--escalon);
+  box-shadow: 0 0 calc(var(--n, 0) * var(--u) * 2) var(--luz-girasol);
+  text-decoration: none;
+}
+.valla {
+  position: absolute;
+  left: 148vw;
+  bottom: calc(var(--u) * 15);
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 7);
+}
+.valla i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--u) * 4.4);
+  background: color-mix(in srgb, var(--azul-noche) 80%, var(--noche));
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.3) color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 25%), var(--noche)), 0 calc(var(--u) * -0.3) calc(var(--n, 0) * var(--u) * 1.5) color-mix(in srgb, var(--hueso) calc(var(--n, 0) * 50%), transparent);
+}
+.valla b {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  top: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 2.6);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--azul-noche) 70%, var(--noche)) 0 24%, transparent 24% 76%, color-mix(in srgb, var(--azul-noche) 70%, var(--noche)) 76%);
+  margin-top: 0;
+}
+
+/* =====================================================================
+   Los departamentos (después del óvalo): fachadas de frente, como en la calle
+   ===================================================================== */
+.dptos {
+  --ud: min(var(--u), 1vw);
+  position: absolute;
+  left: 160vw;
+  bottom: calc(var(--u) * 5);
+  display: flex;
+  align-items: flex-end;
+}
+.jardin {
+  position: absolute;
+  left: -2vw;
+  right: -2vw;
+  bottom: calc(var(--ud) * -1.4);
+  height: calc(var(--ud) * 1.6);
+  background:
+    repeating-linear-gradient(90deg, var(--fresa) 0 calc(var(--ud) * 0.5), transparent calc(var(--ud) * 0.5) calc(var(--ud) * 1.7), var(--hueso) calc(var(--ud) * 1.7) calc(var(--ud) * 2.1), transparent calc(var(--ud) * 2.1) calc(var(--ud) * 3.4), #d97aa0 calc(var(--ud) * 3.4) calc(var(--ud) * 3.9), transparent calc(var(--ud) * 3.9) calc(var(--ud) * 5)) 0 20% / 100% calc(var(--ud) * 0.5) no-repeat,
+    color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 60% + 20%), var(--noche));
+  z-index: 2;
+}
+.dpto {
+  --pared: color-mix(in srgb, #f6e3dc calc(var(--dia, 1) * 60% + 12%), var(--azul-noche));
+  position: relative;
+  flex: none;
+  width: calc(var(--ud) * var(--w));
+  height: calc(var(--ud) * (var(--p) * 4.2 + 0.8));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 25%), transparent), transparent 18%) ,
+    var(--pared);
+  box-shadow:
+    inset calc(var(--ud) * -0.5) 0 0 color-mix(in srgb, var(--noche) 22%, transparent),
+    inset 0 calc(var(--ud) * 0.7) 0 color-mix(in srgb, var(--noche) 14%, var(--pared));
+}
+.d_cal2 { --pared: color-mix(in srgb, #efd9d0 calc(var(--dia, 1) * 58% + 12%), var(--azul-noche)); }
+.d_salmon { --pared: color-mix(in srgb, #d9826b calc(var(--dia, 1) * 62% + 8%), var(--azul-noche)); }
+/* hendidura vertical de la pared, como en las fachadas reales */
+.dpto::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--ud) * 0.14);
+  background: color-mix(in srgb, var(--noche) 38%, transparent);
+}
+
+/* Ventanas: marco claro, vidrio oscuro y cortinas */
+.ven {
+  --k: clamp(0, calc((var(--n, 0) * 0.6 - var(--t, 1)) * 24), 1);
+  position: absolute;
+  top: calc(var(--ud) * (var(--f) * 4.2 + 1.2));
+  width: calc(var(--ud) * 2.7);
+  height: calc(var(--ud) * 2.6);
+  background:
+    linear-gradient(color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 24%), transparent), transparent) 0 0 / 100% 45% no-repeat,
+    color-mix(in srgb, var(--girasol) calc(var(--k) * 100%), color-mix(in srgb, var(--azul-noche) 78%, var(--noche)));
+  box-shadow:
+    0 0 0 calc(var(--ud) * 0.22) color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 80% + 10%), var(--noche)),
+    0 0 0 calc(var(--ud) * 0.4) color-mix(in srgb, var(--noche) 25%, transparent),
+    0 0 calc(var(--k) * var(--ud) * 0.9) color-mix(in srgb, var(--girasol) calc(var(--k) * 45%), transparent);
+  transition: background 800ms var(--suave);
+}
+.ven::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--ud) * 0.5), color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 40%), transparent) calc(var(--ud) * 0.5) calc(var(--ud) * 0.62));
+  opacity: 0;
+}
+.v_cortina::after {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 85% + 10%), var(--azul-noche)) 0 22%, transparent 22% 70%, color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 85% + 10%), var(--azul-noche)) 70%);
+}
+.v_mostaza { background: color-mix(in srgb, var(--girasol-oscuro) calc(var(--dia, 1) * 80% + 15%), var(--noche)); }
+.v_oscura { background: color-mix(in srgb, var(--noche) 92%, var(--azul-noche)); }
+.v_reja::after, .baja::after {
+  opacity: 1;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--noche) 88%, transparent) 0 calc(var(--ud) * 0.16), transparent calc(var(--ud) * 0.16) calc(var(--ud) * 0.52)), repeating-linear-gradient(0deg, color-mix(in srgb, var(--noche) 88%, transparent) 0 calc(var(--ud) * 0.16), transparent calc(var(--ud) * 0.16) calc(var(--ud) * 0.9));
+}
+.chica { width: calc(var(--ud) * 2.1); height: calc(var(--ud) * 2.2); }
+.baja { top: auto; bottom: calc(var(--ud) * 1.1); width: calc(var(--ud) * 3.2); height: calc(var(--ud) * 2.4); }
+.puerta {
+  position: absolute;
+  bottom: calc(var(--ud) * 0.4);
+  width: calc(var(--ud) * 2.1);
+  height: calc(var(--ud) * 3.7);
+  background: linear-gradient(90deg, transparent 0 55%, color-mix(in srgb, var(--noche) 25%, transparent) 55%), color-mix(in srgb, var(--madera) calc(var(--dia, 1) * 80% + 15%), var(--noche));
+  box-shadow: 0 0 0 calc(var(--ud) * 0.22) color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 70%), var(--noche));
+}
+.porton {
+  position: absolute;
+  bottom: calc(var(--ud) * 0.4);
+  width: calc(var(--ud) * 3.6);
+  height: calc(var(--ud) * 4);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--noche) 90%, transparent) 0 calc(var(--ud) * 0.18), transparent calc(var(--ud) * 0.18) calc(var(--ud) * 0.55)),
+    color-mix(in srgb, var(--azul-noche) 70%, var(--noche));
+  box-shadow: 0 0 0 calc(var(--ud) * 0.4) color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 75% + 10%), var(--noche));
+}
+/* Balcón abierto en la torre salmón: hueco oscuro con baranda */
+.balcon {
+  position: absolute;
+  left: 14%;
+  right: 12%;
+  top: calc(var(--ud) * (var(--f) * 4.2 + 0.9));
+  height: calc(var(--ud) * 3.5);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 60%), var(--noche)) 0 calc(var(--ud) * 0.14), transparent calc(var(--ud) * 0.14) calc(var(--ud) * 0.5)) 0 100% / 100% 36% no-repeat,
+    color-mix(in srgb, var(--azul-noche) 80%, var(--noche));
+}
+.parabola {
+  position: absolute;
+  bottom: 100%;
+  left: 8%;
+  width: calc(var(--ud) * 1.4);
+  height: calc(var(--ud) * 1.4);
+  background: var(--fresa);
+  clip-path: polygon(0 30%, 50% 0, 100% 30%, 70% 100%, 30% 100%);
+  transform: rotate(-20deg);
+  margin-bottom: calc(var(--ud) * 0.2);
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+}
+
+/* Calle de arenilla con lo que hay estacionado */
+.gravilla {
+  position: absolute;
+  left: 168vw;
+  bottom: calc(var(--u) * 3.6);
+  width: 100vw;
+  height: calc(var(--u) * 2.6);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--madera) 45%, transparent) 0 3px, transparent 3px 19px) 0 30% / 100% 3px repeat-x,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--hueso) 40%, transparent) 0 2px, transparent 2px 31px) 0 70% / 100% 3px repeat-x,
+    color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 38% + 8%), color-mix(in srgb, var(--crema) calc(var(--dia, 1) * 45%), var(--azul-noche)));
+  clip-path: polygon(0 100%, 0 70%, 1.5% 70%, 1.5% 30%, 3% 30%, 3% 0, 97% 0, 97% 30%, 98.5% 30%, 98.5% 70%, 100% 70%, 100% 100%);
+}
+.setos {
+  position: absolute;
+  left: 200vw;
+  bottom: calc(var(--u) * 6);
+  height: 0;
+}
+.setos i {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--uo) * var(--s) * 1.5);
+  height: calc(var(--uo) * var(--s));
+  clip-path: var(--escalon);
+  background: color-mix(in srgb, color-mix(in srgb, var(--hoja) calc(100% - var(--tono) * 40%), var(--azul)) calc(var(--dia, 1) * 55% + 25%), var(--noche));
+  box-shadow: inset calc(var(--uo) * -0.6) calc(var(--uo) * -0.6) 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.estacionado { animation: none; bottom: calc(var(--u) * 4); }
+.estacionado .haz { display: none; }
+.suv { width: calc(var(--u) * 6); height: calc(var(--u) * 3); }
+.suv .carroceria { clip-path: polygon(0 40%, 8% 40%, 13% 6%, 22% 0, 84% 0, 94% 40%, 100% 44%, 100% 88%, 92% 88%, 92% 100%, 72% 100%, 72% 88%, 28% 88%, 28% 100%, 8% 100%, 8% 88%, 0 88%); background-size: 62% 34%, 6% 12%; background-position: 40% 8%, 98% 58%; }
+.escarabajo { width: calc(var(--u) * 6); height: calc(var(--u) * 3.1); }
+.escarabajo .carroceria {
+  clip-path: polygon(0 56%, 6% 56%, 10% 40%, 20% 24%, 30% 10%, 40% 0, 62% 0, 72% 12%, 82% 30%, 90% 46%, 100% 56%, 100% 88%, 92% 88%, 92% 100%, 72% 100%, 72% 88%, 26% 88%, 26% 100%, 6% 100%, 6% 88%, 0 88%);
+  background-size: 36% 28%, 7% 12%;
+  background-position: 44% 12%, 4% 62%;
+}
+.bolardo {
+  position: absolute;
+  bottom: calc(var(--u) * 3.8);
+  width: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 3.4);
+  background: repeating-linear-gradient(180deg, var(--fresa) 0 calc(var(--u) * 0.85), var(--hueso) calc(var(--u) * 0.85) calc(var(--u) * 1.7));
+  filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
+}
+.peaton5 { left: 214vw; --c: var(--azul); bottom: calc(var(--u) * 5.2); animation-duration: 34s, 0.46s; animation-delay: -12s, 0s; }

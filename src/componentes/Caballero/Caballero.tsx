@@ -35,6 +35,29 @@ const GUIONES = {
     pasos: [['caballero_espada', 420], ['caballero_feliz', 260], ['caballero_espada', 420], ['caballero_saluda', 240], ['caballero_saluda2', 240]],
     desde: 0,
   },
+  /** Niega con la cabeza: «no se hace trampa». */
+  niega: {
+    pasos: [
+      ['caballero_niega_centro', 350],
+      ['caballero_niega_izq1', 70],
+      ['caballero_niega_izq', 220],
+      ['caballero_niega_izq1', 70],
+      ['caballero_niega_centro', 60],
+      ['caballero_niega_der1', 70],
+      ['caballero_niega_der', 220],
+      ['caballero_niega_der1', 70],
+      ['caballero_niega_centro', 60],
+      ['caballero_niega_izq1', 70],
+      ['caballero_niega_izq', 220],
+      ['caballero_niega_izq1', 70],
+      ['caballero_niega_centro', 60],
+      ['caballero_niega_der1', 70],
+      ['caballero_niega_der', 220],
+      ['caballero_niega_der1', 70],
+      ['caballero_niega_centro', 500],
+    ],
+    desde: 0,
+  },
 } satisfies Record<string, Guion>;
 
 export type GuionCaballero = keyof typeof GUIONES;

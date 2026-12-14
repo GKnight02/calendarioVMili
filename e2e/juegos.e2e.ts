@@ -1237,7 +1237,7 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
     expect(N(await p.texto())).toContain(N(`Pagina ${i + 1} de ${config.lineas.length}`));
     await p.clic(`document.querySelector('[role=group]')`);
     const ultima = i === config.lineas.length - 1;
-    const siguiente = ultima ? '¿Quién es G?' : 'Seguir';
+    const siguiente = ultima ? 'Abrir mi regalo' : 'Seguir';
     await p.esperar(`${BOTON(siguiente)} && !${BOTON(siguiente)}.disabled`, 4000, 'terminar de escribir la página');
     // En la segunda página se prueba "Atrás": vuelve a la primera ya escrita, sin volver a teclearla.
     if (i === 1) {
@@ -1250,16 +1250,8 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
     if (ultima) await p.captura(join(CAPTURAS, 'carta', '25-pagina-8-firma.png'));
     await p.clicTexto(siguiente);
   }
-  // La revelación: telón, tambores, humo y el nombre sobre la placa.
-  for (const fase of ['abre', 'tambor', 'puf', 'nombre']) {
-    await p.esperar(`document.querySelector('[data-revelacion]')?.dataset.revelacion === '${fase}'`, 30000, `la fase ${fase}`);
-    await p.pausa(fase === 'puf' ? 250 : 500);
-    await p.captura(join(CAPTURAS, 'carta', `25-revela-${fase}.png`));
-  }
-  await p.esperar(`document.querySelector('[data-revelacion]')?.dataset.revelacion === 'listo'`, 40000, 'la revelación del caballero G');
-  const nombre = config.revelacion?.nombre ?? 'Gerardo A. V.';
-  expect(await p.js(`document.querySelector('[aria-label="${nombre}"]') !== null`), 'la placa con el nombre').toBe(true);
-  await p.clicTexto('Abrir mi regalo');
+  // Recuerdos: se prueba el salto directo a la pizarra y el visor de fotos.
+  await p.clicTexto('Saltar');
   await p.clicTexto('Recibir');
   return 'ganado';
 }
