@@ -26,8 +26,8 @@ const REVELADO_RAPIDO_MS = 2200;
 
 function Verso({ linea, siguienteMs, ms, indice, sale }: { linea: LineaLetra; siguienteMs: number; ms: number; indice: number; sale: boolean }) {
   const palabras = linea.es.split(/\s+/).filter(Boolean);
-  // El estribillo "Podría ser alguien que deberías conocer!" se pinta más rápido que el resto.
-  const rapida = /^Podría ser alguien/i.test(linea.es);
+  // Todo verso que diga "conocer" (el estribillo) se pinta más rápido que el resto.
+  const rapida = /conocer/i.test(linea.es);
   const duracion = rapida ? REVELADO_RAPIDO_MS : Math.min(Math.max(siguienteMs - linea.ms, 800), MAX_REVELADO_MS) * 0.85;
   const cantadas = sale ? palabras.length : Math.min(palabras.length, Math.ceil(((ms - linea.ms) / duracion) * palabras.length));
   const t = sitioDe(indice);

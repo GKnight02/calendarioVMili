@@ -1,6 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
 import { Sprite } from '../../../sprites/Sprite';
-import { tocar } from '../../../hooks/useSonido';
 import estilos from './Cierre.module.css';
 
 /** Si no hay audio que esperar, cuánto dura el cierre. */
@@ -20,10 +19,6 @@ const CORAZONES = Array.from({ length: 16 }, (_, i) => ({
  * "Te quiero Milagros" con un corazón latiendo. Dura lo que dure la canción y luego pasa solo a la pizarra.
  */
 export function Cierre({ cancionTermino, sinAudio, onTerminar }: { cancionTermino: boolean; sinAudio: boolean; onTerminar: () => void }) {
-  useEffect(() => {
-    tocar('premio');
-  }, []);
-
   // Se queda hasta que acabe la canción; solo sin audio usa un tiempo fijo.
   useEffect(() => {
     if (!cancionTermino && !sinAudio) return;
