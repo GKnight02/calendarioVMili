@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { BotonPixel } from '../../../componentes/BotonPixel/BotonPixel';
 import { tocar } from '../../../hooks/useSonido';
 import { AUDIO, DESFASE_LETRA_MS, FOTOS, LETRA_ESPANOL, LETRA_ORIGINAL} from './fotos';
 import { unirLetra, type LineaLetra } from './letra';
+import { Cierre } from './Cierre';
 import { Fondo } from './Fondo';
 import { Imagen } from './Imagen';
 import { Versos } from './Versos';
@@ -13,7 +14,7 @@ import estilos from './Recuerdos.module.css';
 const FIN_POR_DEFECTO_MS = 154_000;
 const TAMANOS = ['grande', 'normal', 'alta', 'normal', 'ancha', 'normal', 'normal', 'alta', 'ancha', 'normal', 'grande', 'normal'];
 
-type Fase = 'inicio' | 'reproduciendo' | 'pizarra';
+type Fase = 'inicio' | 'reproduciendo' | 'cierre' | 'pizarra';
 
 function useLetra() {
   const [estado, setEstado] = useState<{ lineas: LineaLetra[]; listo: boolean }>({ lineas: [], listo: false });
@@ -145,7 +146,8 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
         const t = a.currentTime * 1000 - DESFASE_LETRA_MS;
         setMs(t);
         if (t >= finMs) {
-          setFase('pizarra');
+          // Tras el último verso queda una pausa: se aprovecha para el cierre antes de la pizarra.
+          setFase('cierre');
           return;
         }
       }
@@ -158,6 +160,11 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   useEffect(() => {
     const a = audio.current;
     return () => a?.pause();
+  }, []);
+
+  const irAPizarra = useCallback(() => {
+    audio.current?.pause();
+    setFase('pizarra');
   }, []);
 
   function empezar() {
@@ -202,7 +209,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
         </div>
       )}
 
-      {fase === 'reproduciendo' && (
+      {(fase === 'reproduciendo' || fase === 'cierre') && (
         <>
           <div className={estilos.camara} ref={camara} onPointerMove={moverCamara}>
             <Fondo paso={Math.round(Math.min(1, Math.max(0, ms / finMs)) * 200)} />
@@ -211,11 +218,14 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
           <Versos lineas={letra.lineas} ms={ms} />
           <Tarjeta ms={ms} />
           {sinAudio && <p className={estilos.aviso}>TODO: falta public/cicada/cicada.mp3</p>}
+          {fase === 'cierre' && <Cierre onTerminar={irAPizarra} />}
           <div className={estilos.controles}>
-            <BotonPixel variante="noche" tamano="chico" onClick={alternarPausa} sonido={false}>
-              {pausa ? 'Seguir' : 'Pausa'}
-            </BotonPixel>
-            <BotonPixel variante="noche" tamano="chico" onClick={() => setFase('pizarra')} sonido={false}>
+            {fase === 'reproduciendo' && (
+              <BotonPixel variante="noche" tamano="chico" onClick={alternarPausa} sonido={false}>
+                {pausa ? 'Seguir' : 'Pausa'}
+              </BotonPixel>
+            )}
+            <BotonPixel variante="noche" tamano="chico" onClick={irAPizarra} sonido={false}>
               Ir a la pizarra
             </BotonPixel>
           </div>

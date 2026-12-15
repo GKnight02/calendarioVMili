@@ -1,0 +1,123 @@
+.cierre {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--fresa) 38%, transparent), transparent 62%),
+    color-mix(in srgb, var(--cielo-alto) 90%, transparent);
+  animation: entra 1400ms var(--suave) backwards;
+}
+@keyframes entra {
+  from { opacity: 0; }
+}
+
+.lluvia { position: absolute; inset: 0; pointer-events: none; }
+.lluvia span {
+  position: absolute;
+  top: -10%;
+  opacity: 0.55;
+  animation: baja linear infinite;
+}
+@keyframes baja {
+  from { transform: translateY(-10vh) rotate(-8deg); }
+  50% { transform: translateY(55vh) rotate(8deg); }
+  to { transform: translateY(115vh) rotate(-8deg); }
+}
+
+.centro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  text-align: center;
+  padding: var(--e6);
+}
+
+.halo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  translate: -50% -8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--luz-fresa), transparent 68%);
+  animation: latido 1.2s var(--ola) infinite;
+}
+
+.corazon {
+  position: relative;
+  animation:
+    llega 900ms var(--rebote) 500ms backwards,
+    latido 1.2s var(--ola) 1.4s infinite;
+  filter: drop-shadow(0 0 18px var(--fresa)) drop-shadow(var(--p) var(--p) 0 var(--noche));
+}
+@keyframes llega {
+  from { opacity: 0; transform: scale(0.1) rotate(-20deg); }
+}
+@keyframes latido {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.14); }
+  36% { transform: scale(1); }
+  54% { transform: scale(1.08); }
+}
+
+/* "Te quiero": letra a letra, con contorno oscuro y relieve fresa */
+.teQuiero {
+  font-family: var(--titulo);
+  font-size: clamp(44px, 11vw, 120px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--hueso);
+  text-shadow:
+    4px 0 0 var(--noche), -4px 0 0 var(--noche), 0 4px 0 var(--noche), 0 -4px 0 var(--noche),
+    4px 4px 0 var(--noche), -4px 4px 0 var(--noche), 4px -4px 0 var(--noche), -4px -4px 0 var(--noche),
+    0 9px 0 var(--fresa), 0 0 30px var(--luz-fresa);
+}
+.teQuiero span {
+  display: inline-block;
+  animation:
+    letra 520ms var(--rebote) calc(1200ms + var(--i) * 90ms) backwards,
+    ondea 2.2s var(--ola) calc(2400ms + var(--i) * 120ms) infinite alternate;
+}
+@keyframes letra {
+  from { opacity: 0; transform: translateY(0.6em) scale(1.7) rotate(8deg); }
+}
+@keyframes ondea {
+  from { translate: 0 0.03em; }
+  to { translate: 0 -0.06em; }
+}
+
+/* "Milagros": dorado, más ancho, aparece después como un letrero */
+.nombre {
+  font-family: var(--titulo);
+  font-size: clamp(38px, 9.5vw, 104px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--girasol);
+  text-shadow:
+    4px 0 0 var(--madera), -4px 0 0 var(--madera), 0 4px 0 var(--madera), 0 -4px 0 var(--madera),
+    0 9px 0 var(--noche), 0 0 34px var(--luz-girasol);
+  animation: nombre 900ms var(--rebote) 2300ms backwards;
+}
+@keyframes nombre {
+  from { opacity: 0; transform: scale(2.2); letter-spacing: 0.4em; }
+}
+
+.filete {
+  width: min(70vw, 520px);
+  height: var(--p);
+  background: repeating-linear-gradient(90deg, var(--girasol) 0 12px, transparent 12px 20px);
+  animation: filete 900ms var(--suave) 3000ms backwards;
+}
+@keyframes filete {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cierre, .halo, .corazon, .teQuiero span, .nombre, .filete, .lluvia span { animation: none; }
+}

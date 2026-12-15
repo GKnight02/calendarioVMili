@@ -22,10 +22,13 @@ const ENTRADAS = ['entraDeslizar', 'entraCaer', 'entraZoom'];
 /** Cinco diseños de letra que se turnan: cada verso se ve distinto. */
 const ESTILOS = ['pixel', 'neon', 'historieta', 'dorado', 'hielo'];
 const MAX_REVELADO_MS = 4500;
+const REVELADO_RAPIDO_MS = 2200;
 
 function Verso({ linea, siguienteMs, ms, indice, sale }: { linea: LineaLetra; siguienteMs: number; ms: number; indice: number; sale: boolean }) {
   const palabras = linea.es.split(/\s+/).filter(Boolean);
-  const duracion = Math.min(Math.max(siguienteMs - linea.ms, 800), MAX_REVELADO_MS) * 0.85;
+  // El estribillo "Podría ser alguien que deberías conocer!" se pinta más rápido que el resto.
+  const rapida = /^Podría ser alguien/i.test(linea.es);
+  const duracion = rapida ? REVELADO_RAPIDO_MS : Math.min(Math.max(siguienteMs - linea.ms, 800), MAX_REVELADO_MS) * 0.85;
   const cantadas = sale ? palabras.length : Math.min(palabras.length, Math.ceil(((ms - linea.ms) / duracion) * palabras.length));
   const t = sitioDe(indice);
   const posicion = { '--sx': `${t.sx}vw`, '--sy': `${t.sy}vh`, '--ax': `${t.ax}%`, '--ay': `${t.ay}%`, '--ex': `${t.ex}vw`, '--ey': `${t.ey}vh`, '--giro': `${t.giro}deg`, '--ancho': `${t.ancho}vw`, textAlign: t.al } as CSSProperties;
