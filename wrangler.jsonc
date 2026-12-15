@@ -9,10 +9,9 @@
   },
   "d1_databases": [
     {
-      "binding": "DB",
+      "binding": "calendario_db",
       "database_name": "calendario-db",
-      // Tras `npx wrangler d1 create calendario-db`, pega aquí el id que te muestre.
-      "database_id": "PEGAR_AQUI_EL_ID",
+      "database_id": "9ceea1b0-32a5-4b5b-9307-3b4f77aecba5",
       "migrations_dir": "migrations"
     }
   ],
@@ -20,7 +19,7 @@
     // Día 1 abre esta fecha a las 00:00 de Lima. Con 2026-12-01 el día 25 cae en Navidad.
     "FECHA_INICIO": "2026-12-01",
     // Tu número con código de país, sin "+".
-    "WHATSAPP": "51999999999"
+    "WHATSAPP": "51902472114"
   }
   // FECHA_SIMULADA va solo en .dev.vars (local), nunca aquí.
 }
