@@ -128,3 +128,5 @@ Se editan en `wrangler.jsonc` y se publican con un push a `prod`.
 | Cambiar contenido de los días | `npm run contenido` + `npm run db:remoto` + push |
 | Cambiar una clave | `npx wrangler secret put NOMBRE` |
 | Publicar a mano sin push | `npm run deploy` |
+
+> Prueba de despliegue automático: este push a `prod` debe aparecer en Workers & Pages → Deployments.
