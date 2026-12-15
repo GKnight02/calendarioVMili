@@ -4,6 +4,7 @@ import { Escena } from './componentes/Escena/Escena';
 import { Cargando, ErrorPixel } from './componentes/Estados/Estados';
 import { mensajeDeError } from './api/cliente';
 import { useEstado } from './hooks/useEstado';
+import { useMusica } from './hooks/useMusica';
 import type { Vista } from './tipos';
 import { Calendario } from './vistas/Calendario';
 import { Dia } from './vistas/Dia';
@@ -50,6 +51,7 @@ const sinSesionNecesaria = (v: Vista) =>
   v.v === 'admin' || v.v === 'muestrario' || v.v === 'sala' || (v.v === 'dia' && v.prueba);
 
 export function App() {
+  useMusica();
   const [vista, setVista] = useState<Vista>(() => rutaAVista(window.location.pathname));
   const { estado, cargando, sinSesion, error, recargar } = useEstado(!sinSesionNecesaria(vista));
 

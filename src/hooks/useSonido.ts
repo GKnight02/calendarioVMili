@@ -47,7 +47,7 @@ let silenciado = false;
 const oyentes = new Set<() => void>();
 let ctx: AudioContext | null = null;
 
-function audio(): AudioContext | null {
+export function audio(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -84,7 +84,9 @@ export function alternarSilencio() {
   oyentes.forEach((f) => f());
 }
 
-function suscribir(f: () => void) {
+export const estaEnSilencio = () => silenciado;
+
+export function suscribir(f: () => void) {
   oyentes.add(f);
   return () => oyentes.delete(f);
 }

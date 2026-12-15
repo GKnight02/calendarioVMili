@@ -6,6 +6,7 @@ import { Caballero } from '../../componentes/Caballero/Caballero';
 import { Dialogo } from '../../componentes/Dialogo/Dialogo';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
+import { useSinMusica } from '../../hooks/useMusica';
 import { Aviso, pendiente, rutaMedia, useEnvio } from '../comun';
 import { Recuerdos } from './Recuerdos';
 import estilos from './Carta.module.css';
@@ -83,6 +84,8 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
   const [escribiendo, setEscribiendo] = useState(!yaLeida);
   const [sentido, setSentido] = useState<'sig' | 'ant'>('sig');
   const { enviando, aviso, enviar } = useEnvio();
+  // Sin música de fondo en toda la carta: sobre, lectura, recopilatorio y regalo.
+  useSinMusica('carta');
 
   function abrirSobre() {
     tocar('abrir');
