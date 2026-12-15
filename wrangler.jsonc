@@ -9,7 +9,7 @@
   },
   "d1_databases": [
     {
-      "binding": "calendario_db",
+      "binding": "DB",
       "database_name": "calendario-db",
       "database_id": "9ceea1b0-32a5-4b5b-9307-3b4f77aecba5",
       "migrations_dir": "migrations"
