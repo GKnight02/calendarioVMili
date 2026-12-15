@@ -3,20 +3,38 @@ import { lineaActiva, type LineaLetra } from './letra';
 import { MENSAJES_INTRO } from './fotos';
 import estilos from './Versos.module.css';
 
-/** Sitios de la pantalla donde aparece cada verso; van rotando para que la letra recorra todo el cuadro. */
-const ORDEN = [0, 1, 2, 3, 4, 5, 6, 2, 5, 3];
+/**
+ * Sitios de la pantalla donde aparece cada verso. sx, sy = punto (en vw / vh); ax, ay = qué parte del texto
+ * se ancla ahí (%); ex, ey = desde dónde llega. Recorren todo el cuadro y las fotos se apartan hacia el lado opuesto.
+ */
+export type Sitio = { sx: number; sy: number; ax: number; ay: number; al: 'left' | 'center' | 'right'; ex: number; ey: number; giro: number; ancho: number };
+export const SITIOS: Sitio[] = [
+  { sx: 3, sy: 93, ax: 0, ay: -100, al: 'left', ex: -30, ey: 6, giro: -2, ancho: 40 },
+  { sx: 97, sy: 93, ax: -100, ay: -100, al: 'right', ex: 30, ey: 6, giro: 2, ancho: 40 },
+  { sx: 50, sy: 93, ax: -50, ay: -100, al: 'center', ex: 0, ey: 10, giro: 0, ancho: 64 },
+  { sx: 3, sy: 52, ax: 0, ay: -50, al: 'left', ex: -30, ey: 0, giro: -2, ancho: 28 },
+  { sx: 97, sy: 52, ax: -100, ay: -50, al: 'right', ex: 30, ey: 0, giro: 2, ancho: 28 },
+];
+/** Orden: esquina inferior izquierda, derecha, centro inferior y los dos lados medios, alternando. */
+const ORDEN = [2, 0, 1, 3, 4, 2, 1, 0, 4, 3, 2, 0, 3, 1, 4];
+export const sitioDe = (indice: number): Sitio => SITIOS[ORDEN[((indice % ORDEN.length) + ORDEN.length) % ORDEN.length]];
+const ENTRADAS = ['entraDeslizar', 'entraCaer', 'entraZoom'];
+/** Cinco diseños de letra que se turnan: cada verso se ve distinto. */
+const ESTILOS = ['pixel', 'neon', 'historieta', 'dorado', 'hielo'];
 const MAX_REVELADO_MS = 4500;
 
 function Verso({ linea, siguienteMs, ms, indice, sale }: { linea: LineaLetra; siguienteMs: number; ms: number; indice: number; sale: boolean }) {
   const palabras = linea.es.split(/\s+/).filter(Boolean);
   const duracion = Math.min(Math.max(siguienteMs - linea.ms, 800), MAX_REVELADO_MS) * 0.85;
   const cantadas = sale ? palabras.length : Math.min(palabras.length, Math.ceil(((ms - linea.ms) / duracion) * palabras.length));
+  const t = sitioDe(indice);
+  const posicion = { '--sx': `${t.sx}vw`, '--sy': `${t.sy}vh`, '--ax': `${t.ax}%`, '--ay': `${t.ay}%`, '--ex': `${t.ex}vw`, '--ey': `${t.ey}vh`, '--giro': `${t.giro}deg`, '--ancho': `${t.ancho}vw`, textAlign: t.al } as CSSProperties;
   return (
-    <div className={`${estilos.verso} ${estilos[`sitio${ORDEN[indice % ORDEN.length]}`]} ${sale ? estilos.sale : ''}`}>
+    <div className={`${estilos.verso} ${estilos[ENTRADAS[(indice + Math.floor(indice / 3)) % ENTRADAS.length]]} ${estilos[`e_${ESTILOS[(indice * 2 + 1) % ESTILOS.length]}`]} ${sale ? estilos.sale : ''}`} style={posicion}>
       <div className={estilos.respira}>
         <p className={estilos.es}>
           {palabras.map((p, i) => (
-            <span key={i} className={`${estilos.palabra} ${i < cantadas ? estilos.cantada : ''}`} style={{ '--w': i } as CSSProperties}>
+            <span key={i} className={`${estilos.palabra} ${i < cantadas ? estilos.cantada : ''}`} style={{ '--w': i, '--o': i % 2 ? 1 : -1 } as CSSProperties}>
               {p}
             </span>
           ))}

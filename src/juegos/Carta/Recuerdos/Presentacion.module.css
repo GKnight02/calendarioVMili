@@ -14,14 +14,14 @@
   animation: balancear 18s var(--ola) infinite alternate;
 }
 @keyframes balancear {
-  from { transform: rotateY(-2.5deg) rotateX(1deg); }
-  to { transform: rotateY(2.5deg) rotateX(-1deg); }
+  from { transform: rotateY(-1deg) rotateX(0.4deg); }
+  to { transform: rotateY(1deg) rotateX(-0.4deg); }
 }
 
 .cuadro {
   position: absolute;
   left: 50%;
-  top: 36%;
+  top: 41%;
   margin: 0;
   transform-style: preserve-3d;
   translate: -50% -50%;
@@ -66,8 +66,8 @@
   animation: flotar var(--dur) var(--ola) infinite alternate;
 }
 @keyframes flotar {
-  from { transform: translate3d(0, 0, 0) rotateX(2deg) rotateY(-1.5deg); }
-  to { transform: translate3d(1.6vw, -1.8vh, 50px) rotateX(-2deg) rotateY(2.5deg); }
+  from { transform: translate3d(0, 0, 0) rotateX(0.8deg) rotateY(-0.6deg); }
+  to { transform: translate3d(0.5vw, -0.6vh, 20px) rotateX(-0.8deg) rotateY(1deg); }
 }
 
 /* ---------- Marcos: cada uno pide un tamaño distinto de foto, sin recortarla ---------- */
@@ -147,7 +147,7 @@
 @media (max-width: 700px) {
   .foto { max-width: 84vw; max-height: 34vh; }
   .foto:is(span) { height: min(32vh, 320px); max-width: 84vw; }
-  .cuadro { top: 35%; }
+  .cuadro { top: 40%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .balanceo, .flota, .brillo, .cuadro { animation: none; }

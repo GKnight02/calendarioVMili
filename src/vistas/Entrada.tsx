@@ -110,7 +110,7 @@ export function Entrada({ onEntrar }: { onEntrar: () => void }) {
       </p>
 
       <Dialogo
-        texto="Hola. Esto lo hice para ti. Para entrar, escribe nuestra frase secreta."
+        texto="Hola. Esto lo hice para ti. Para entrar, dime: ¿cómo se llama el peluche rosa que te cuida cada noche mientras duermes?"
         personaje="girasol"
         className={estilos.dialogo}
       />
@@ -119,7 +119,7 @@ export function Entrada({ onEntrar }: { onEntrar: () => void }) {
         <div className={estilos.etiqueta}>
           <Sprite dibujo="candado" escala={2} className={`${estilos.candado} ${intento ? estilos.candadoError : ''}`} key={`c${intento}`} />
           <label htmlFor="frase" className={estilos.label}>
-            La frase
+            Su nombre
           </label>
         </div>
         <input
@@ -131,7 +131,7 @@ export function Entrada({ onEntrar }: { onEntrar: () => void }) {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="escríbela aquí"
+          placeholder="escribe su nombre"
           enterKeyHint="go"
         />
         <BotonPixel type="submit" tamano="grande" ancho disabled={enviando || !frase.trim()} sonido={false}>

@@ -6,26 +6,25 @@
   overflow: hidden;
 }
 
-/* Cada sitio fija dónde cae el verso, desde dónde llega (--ex, --ey) y cuánto se inclina (--giro) */
+/* El sitio llega por variables (--sx, --sy, --ax, --ay): el verso puede caer en cualquier parte del cuadro */
 .verso {
   position: absolute;
-  max-width: min(50vw, 560px);
+  left: var(--sx);
+  top: var(--sy);
+  translate: var(--ax) var(--ay);
+  width: max-content;
+  max-width: min(var(--ancho, 50vw), 760px);
   --ex: 0px;
   --ey: 0px;
   --giro: 0deg;
   transform: rotate(var(--giro));
-  animation: llegar 900ms var(--rebote) backwards;
 }
+.entraDeslizar { animation: llegar 900ms var(--rebote) backwards; }
+.entraCaer { animation: caer 850ms var(--rebote) backwards; }
+.entraZoom { animation: zoom 800ms var(--suave) backwards; }
 .sale {
   animation: irse 800ms var(--suave) forwards;
 }
-.sitio0 { left: 50%; bottom: 4vh; max-width: min(86vw, 760px); text-align: center; translate: -50% 0; --ey: 12vh; }
-.sitio1 { left: 4vw; bottom: 6vh; text-align: left; --ex: -40vw; --ey: 4vh; --giro: -3deg; }
-.sitio2 { right: 4vw; bottom: 14vh; text-align: right; --ex: 40vw; --ey: -4vh; --giro: 3deg; }
-.sitio3 { left: 50%; bottom: 10vh; max-width: min(80vw, 700px); text-align: center; translate: -50% 0; --ex: -30vw; --ey: 10vh; --giro: -5deg; }
-.sitio4 { left: 4vw; bottom: 14vh; text-align: left; --ex: -40vw; --ey: -4vh; --giro: 2.5deg; }
-.sitio5 { right: 4vw; bottom: 5vh; text-align: right; --ex: 40vw; --ey: 6vh; --giro: -2.5deg; }
-.sitio6 { left: 50%; bottom: 8vh; max-width: min(80vw, 700px); text-align: center; translate: -50% 0; --ex: 30vw; --ey: 8vh; --giro: 5deg; }
 
 @keyframes llegar {
   from {
@@ -33,10 +32,23 @@
     transform: translate(var(--ex), var(--ey)) rotate(calc(var(--giro) * 3)) scale(0.8);
   }
 }
+@keyframes caer {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--ex) * 0.3), -24vh) rotate(calc(var(--giro) * -4)) scale(1.1);
+  }
+  60% { transform: translate(0, 1.2vh) rotate(var(--giro)) scale(1.03, 0.94); }
+}
+@keyframes zoom {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--giro) * -2)) scale(2.2);
+  }
+}
 @keyframes irse {
   to {
     opacity: 0;
-    transform: translate(calc(var(--ex) * -0.6), calc(var(--ey) * -0.9)) rotate(calc(var(--giro) * -2)) scale(1.12);
+    transform: translate(calc(var(--ex) * -0.6), calc(var(--ey) * -0.9 - 3vh)) rotate(calc(var(--giro) * -2)) scale(1.12);
   }
 }
 
@@ -53,21 +65,35 @@
   font-size: clamp(20px, 3.2vw, 34px);
   font-weight: 700;
   line-height: 1.15;
-  color: var(--crema);
+  color: var(--tx, var(--crema));
   opacity: 1;
-  text-shadow:
-    var(--p) var(--p) 0 var(--noche),
-    0 0 18px color-mix(in srgb, var(--cielo-alto) 80%, transparent);
+  text-shadow: var(--sombra, var(--p) var(--p) 0 var(--noche), 0 0 18px color-mix(in srgb, var(--cielo-alto) 80%, transparent));
 }
 .palabra {
   display: inline-block;
   margin-right: 0.28em;
-  color: color-mix(in srgb, var(--crema) 60%, var(--azul-claro));
-  animation: subir 520ms var(--rebote) calc(var(--w) * 70ms) backwards;
+  color: var(--no, color-mix(in srgb, var(--crema) 60%, var(--azul-claro)));
+  animation:
+    subir 520ms var(--rebote) calc(var(--w) * 70ms) backwards,
+    ondear 1.9s var(--ola) calc(var(--w) * 140ms) infinite alternate;
   transition: color 250ms var(--suave);
 }
+/* Cada palabra "golpea" cuando se canta: sube de tamaño y se asienta, y el brillo se queda */
 .cantada {
-  color: var(--girasol);
+  color: var(--si, var(--girasol));
+  animation:
+    subir 520ms var(--rebote) calc(var(--w) * 70ms) backwards,
+    ondear 1.9s var(--ola) calc(var(--w) * 140ms) infinite alternate,
+    golpe 420ms var(--rebote);
+}
+@keyframes ondear {
+  from { translate: 0 0.04em; }
+  to { translate: 0 calc(var(--o, 1) * -0.1em); }
+}
+@keyframes golpe {
+  0% { scale: 1; }
+  35% { scale: 1.32; rotate: calc(var(--o, 1) * -4deg); }
+  100% { scale: 1; rotate: 0deg; }
 }
 @keyframes subir {
   from { opacity: 0; transform: translateY(0.7em) rotate(6deg); }
@@ -81,15 +107,40 @@
   animation: aparecer 700ms var(--suave) 500ms backwards;
 }
 
+/* ---------- Cinco diseños de letra legibles: todos llevan contorno oscuro ---------- */
+.e_pixel {
+  --sombra: 2px 0 0 var(--noche), -2px 0 0 var(--noche), 0 2px 0 var(--noche), 0 -2px 0 var(--noche), 4px 4px 0 var(--noche);
+}
+/* Neón: letra clara con contorno oscuro y halo fresa; la cantada se enciende en girasol */
+.e_neon {
+  --tx: var(--azul-claro); --no: var(--azul-claro); --si: var(--girasol);
+  --sombra: 2px 0 0 var(--noche), -2px 0 0 var(--noche), 0 2px 0 var(--noche), 0 -2px 0 var(--noche), 0 0 8px var(--fresa);
+}
+.e_neon .es { letter-spacing: 0.05em; }
+.e_neon .cantada { text-shadow: 2px 0 0 var(--noche), -2px 0 0 var(--noche), 0 2px 0 var(--noche), 0 -2px 0 var(--noche), 0 0 16px var(--girasol), 0 0 34px var(--girasol); }
+/* Historieta: mayúsculas gordas con contorno grueso */
+.e_historieta .es { text-transform: uppercase; font-size: clamp(22px, 3.6vw, 38px); letter-spacing: 0.03em; line-height: 1.05; }
+.e_historieta {
+  --tx: var(--hueso); --no: var(--hueso); --si: var(--girasol);
+  --sombra: 3px 0 0 var(--noche), -3px 0 0 var(--noche), 0 3px 0 var(--noche), 0 -3px 0 var(--noche), 3px 3px 0 var(--noche), -3px 3px 0 var(--noche), 3px -3px 0 var(--noche), -3px -3px 0 var(--noche), 6px 7px 0 var(--fresa);
+}
+/* Dorado: letras de girasol con borde marrón y sombra de relieve */
+.e_dorado {
+  --tx: var(--girasol); --no: var(--girasol); --si: var(--hueso);
+  --sombra: 2px 0 0 var(--madera), -2px 0 0 var(--madera), 0 2px 0 var(--madera), 0 -2px 0 var(--madera), 0 5px 0 var(--noche), 0 0 20px color-mix(in srgb, var(--girasol) 55%, transparent);
+}
+/* Hielo: azul claro con contorno azul noche y destello arriba */
+.e_hielo {
+  --tx: var(--azul-claro); --no: var(--azul-claro); --si: var(--girasol);
+  --sombra: 2px 0 0 var(--azul-noche), -2px 0 0 var(--azul-noche), 0 2px 0 var(--azul-noche), 0 -2px 0 var(--azul-noche), 4px 4px 0 var(--noche), 0 0 22px color-mix(in srgb, var(--azul) 70%, transparent);
+}
+.e_hielo .es { letter-spacing: 0.04em; }
+
 @media (max-width: 700px) {
-  .verso { max-width: 88vw; }
-  .sitio1, .sitio4 { left: 6vw; }
-  .sitio2, .sitio5 { right: 6vw; }
-  .sitio1, .sitio5, .sitio3 { bottom: 4vh; }
-  .sitio2, .sitio4, .sitio6 { bottom: 9vh; }
+  .verso { max-width: 86vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .verso, .sale, .palabra, .respira, .original { animation: none; }
+  .verso, .sale, .palabra, .cantada, .respira, .original { animation: none; }
 }
 
 /* Mensajes de la intro: grandes, al centro, con la foto atenuada detrás */
@@ -115,6 +166,7 @@
   max-width: 86vw;
   text-align: center;
   translate: -50% -50%;
+  width: auto;
 }
 .mensaje .es {
   font-size: clamp(34px, 7vw, 80px);

@@ -95,7 +95,7 @@ export function mensajeDeError(e: unknown): string {
     case 'aun_no':
       return 'Este día todavía no abre.';
     case 'frase_incorrecta':
-      return 'Mmm, esa no es. Prueba otra vez.';
+      return 'Mmm, ese no es su nombre. Prueba otra vez.';
     case 'credenciales':
       return 'Frase o clave incorrecta.';
     case 'mensaje_largo':
