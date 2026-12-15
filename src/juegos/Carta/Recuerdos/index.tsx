@@ -124,6 +124,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   const [ms, setMs] = useState(0);
   const [pausa, setPausa] = useState(false);
   const [sinAudio, setSinAudio] = useState(false);
+  const [cancionTermino, setCancionTermino] = useState(false);
   const [abierta, setAbierta] = useState<number | null>(null);
   const camara = useRef<HTMLDivElement>(null);
 
@@ -167,12 +168,19 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
     setFase('pizarra');
   }, []);
 
+  /** Si la canción acaba antes de lo previsto, se pasa al cierre; el cierre espera su final. */
+  function alAcabarCancion() {
+    setCancionTermino(true);
+    setFase((f) => (f === 'reproduciendo' ? 'cierre' : f));
+  }
+
   function empezar() {
     FOTOS.forEach((f) => {
       if (f.src) new Image().src = f.src;
     });
     const a = audio.current;
     setSinAudio(false);
+    setCancionTermino(false);
     setPausa(false);
     setAbierta(null);
     setMs(0);
@@ -195,7 +203,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
 
   return (
     <div className={estilos.recuerdos}>
-      <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} />
+      <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} onEnded={alAcabarCancion} />
 
       {fase === 'inicio' && (
         <div className={estilos.inicio}>
@@ -218,7 +226,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
           <Versos lineas={letra.lineas} ms={ms} />
           <Tarjeta ms={ms} />
           {sinAudio && <p className={estilos.aviso}>TODO: falta public/cicada/cicada.mp3</p>}
-          {fase === 'cierre' && <Cierre onTerminar={irAPizarra} />}
+          {fase === 'cierre' && <Cierre cancionTermino={cancionTermino} sinAudio={sinAudio} onTerminar={irAPizarra} />}
           <div className={estilos.controles}>
             {fase === 'reproduciendo' && (
               <BotonPixel variante="noche" tamano="chico" onClick={alternarPausa} sonido={false}>

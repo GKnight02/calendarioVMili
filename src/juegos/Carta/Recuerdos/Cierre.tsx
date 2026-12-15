@@ -3,8 +3,10 @@ import { Sprite } from '../../../sprites/Sprite';
 import { tocar } from '../../../hooks/useSonido';
 import estilos from './Cierre.module.css';
 
-/** Cuánto dura el cierre antes de pasar a la pizarra. */
+/** Si no hay audio que esperar, cuánto dura el cierre. */
 export const DURACION_CIERRE_MS = 7500;
+/** Cuánto se queda el cierre tras acabar la canción, para que no se corte de golpe. */
+const COLA_MS = 2500;
 
 const CORAZONES = Array.from({ length: 16 }, (_, i) => ({
   x: (i * 29 + 6) % 96,
@@ -15,14 +17,19 @@ const CORAZONES = Array.from({ length: 16 }, (_, i) => ({
 
 /**
  * Cierre de la canción: tras el último verso queda una pausa y aquí se dice, en grande,
- * "Te quiero Milagros" con un corazón latiendo. Al terminar pasa solo a la pizarra.
+ * "Te quiero Milagros" con un corazón latiendo. Dura lo que dure la canción y luego pasa solo a la pizarra.
  */
-export function Cierre({ onTerminar }: { onTerminar: () => void }) {
+export function Cierre({ cancionTermino, sinAudio, onTerminar }: { cancionTermino: boolean; sinAudio: boolean; onTerminar: () => void }) {
   useEffect(() => {
     tocar('premio');
-    const id = window.setTimeout(onTerminar, DURACION_CIERRE_MS);
+  }, []);
+
+  // Se queda hasta que acabe la canción; solo sin audio usa un tiempo fijo.
+  useEffect(() => {
+    if (!cancionTermino && !sinAudio) return;
+    const id = window.setTimeout(onTerminar, cancionTermino ? COLA_MS : DURACION_CIERRE_MS);
     return () => window.clearTimeout(id);
-  }, [onTerminar]);
+  }, [cancionTermino, sinAudio, onTerminar]);
 
   return (
     <div className={estilos.cierre} role="status" aria-label="Te quiero Milagros">
