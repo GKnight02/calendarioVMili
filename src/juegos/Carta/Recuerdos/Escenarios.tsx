@@ -162,6 +162,7 @@ function Farola({ x }: { x: number }) {
       <s className={estilos.cono} />
       <i className={estilos.poste} />
       <b className={estilos.foco} />
+      <s className={estilos.charco} />
     </div>
   );
 }
@@ -169,7 +170,9 @@ function Farola({ x }: { x: number }) {
 function Coche({ clase, color, sirena, x }: { clase: string; color: string; sirena?: boolean; x?: number }) {
   return (
     <div className={`${estilos.coche} ${clase}`} style={{ '--carro': color, ...(x === undefined ? {} : { left: `${x}vw` }) } as CSSProperties}>
+      <i className={estilos.estela} />
       <i className={estilos.carroceria} />
+      <i className={estilos.espejo} />
       <b className={estilos.haz} />
       {sirena && <s className={estilos.sirena} />}
     </div>
@@ -305,6 +308,20 @@ function ParqueoBase() {
 }
 const Parqueo = memo(ParqueoBase);
 
+/* ---------- Primer plano: hierba y arbustos oscuros que pasan más rápido que todo (falso 2.5D) ---------- */
+const ARBUSTOS_PRIMERO = [22, 117, 190, 281, 346, 420];
+function PrimeroBase() {
+  return (
+    <div className={`${estilos.capa} ${estilos.primero}`}>
+      <div className={estilos.hierba} />
+      {ARBUSTOS_PRIMERO.map((x, i) => (
+        <i key={x} className={estilos.mata} style={{ left: `${x}vw`, '--s': 0.7 + (i % 3) * 0.3 } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+const Primero = memo(PrimeroBase);
+
 /* ---------- Capa cercana: la calle, el parque y lo que se mueve ---------- */
 function CercaBase() {
   const farolasCiudad = [10, 38, 66, 94, 122, 150];
@@ -409,3 +426,4 @@ export const Cielo = memo(CieloBase);
 export const Lejos = memo(LejosBase);
 export const Medio = memo(MedioBase);
 export const Cerca = memo(CercaBase);
+export { Primero };

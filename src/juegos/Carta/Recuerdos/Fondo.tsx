@@ -1,6 +1,6 @@
 import { memo, useMemo, type CSSProperties } from 'react';
 import { Sprite } from '../../../sprites/Sprite';
-import { Cerca, Lejos, Medio, Cielo } from './Escenarios';
+import { Cerca, Lejos, Medio, Cielo, Primero } from './Escenarios';
 import estilos from './Fondo.module.css';
 
 /**
@@ -67,6 +67,8 @@ const LUCIERNAGAS = Array.from({ length: 24 }, (_, i) => ({
   r: -((i * 5) % 15),
   mx: ((i * 17) % 21) - 10,
 }));
+const CIUDAD_LEJOS = Array.from({ length: 16 }, (_, i) => ({ x: (i * 29 + 5) % 100, y: 58 + ((i * 11) % 14), d: 2 + (i % 4), r: -(i % 6), c: i % 3 }));
+const HOJAS = Array.from({ length: 9 }, (_, i) => ({ x: (i * 37 + 11) % 100, d: 11 + ((i * 5) % 9), r: -((i * 4) % 17), t: i % 2 ? 6 : 4, c: i % 3 }));
 const POLVO = Array.from({ length: 14 }, (_, i) => ({ x: (i * 67 + 13) % 100, d: 14 + ((i * 3) % 10), r: -((i * 7) % 20), t: i % 4 === 0 ? 4 : 2 }));
 
 function FondoBase({ paso }: { paso: number }) {
@@ -121,6 +123,15 @@ function FondoBase({ paso }: { paso: number }) {
         ))}
       </div>
 
+      {sol && <div className={estilos.aura} style={{ left: `${sol.x}%`, top: `${sol.y}%` }}><i /></div>}
+      {luna && <div className={`${estilos.aura} ${estilos.auraLuna}`} style={{ left: `${luna.x}%`, top: `${luna.y}%` }}><i /></div>}
+
+      <div className={estilos.bokehLejos}>
+        {CIUDAD_LEJOS.map((l, i) => (
+          <i key={i} className={estilos[`b${l.c}`]} style={{ left: `${l.x}%`, top: `${l.y}%`, animationDuration: `${l.d}s`, animationDelay: `${l.r}s` }} />
+        ))}
+      </div>
+
       <div className={estilos.hazes}>
         <i />
         <i />
@@ -129,8 +140,19 @@ function FondoBase({ paso }: { paso: number }) {
 
       <Cielo />
       <Lejos />
+      <div className={`${estilos.niebla} ${estilos.nieblaLejos}`}><i /><i /></div>
       <Medio />
+      <div className={`${estilos.niebla} ${estilos.nieblaMedia}`}><i /><i /></div>
       <Cerca />
+      <div className={estilos.sombraNubes}><i /><i /></div>
+      <div className={estilos.brillos}><i /></div>
+      <Primero />
+      <div className={estilos.hojas}>
+        {HOJAS.map((h, i) => (
+          <i key={i} className={estilos[`h${h.c}`]} style={{ left: `${h.x}%`, width: h.t, height: h.t, animationDuration: `${h.d}s`, animationDelay: `${h.r}s` }} />
+        ))}
+      </div>
+      <div className={estilos.destello} />
 
       <div className={estilos.luciernagas}>
         {LUCIERNAGAS.map((l, i) => (
@@ -143,6 +165,7 @@ function FondoBase({ paso }: { paso: number }) {
         ))}
       </div>
       <div className={estilos.velo} />
+      <div className={estilos.vineta} />
     </div>
   );
 }

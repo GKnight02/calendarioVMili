@@ -158,6 +158,191 @@
   background: linear-gradient(transparent, color-mix(in srgb, var(--noche) 55%, transparent));
 }
 
+/* ---------- Vida extra: todo con transform y opacity ---------- */
+/* Aura del sol y de la luna: halo que respira y rayos que giran despacio */
+.aura {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: var(--dia);
+  transition: left 600ms linear, top 600ms linear;
+}
+.aura i {
+  position: absolute;
+  left: -40vmax;
+  top: -40vmax;
+  width: 80vmax;
+  height: 80vmax;
+  background:
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--girasol) 7%, transparent) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 8%, transparent 52%);
+  mask-image: radial-gradient(circle, #000 0 8%, transparent 52%);
+  animation: rayos 90s linear infinite, respirar 7s var(--ola) infinite alternate;
+}
+.auraLuna { opacity: var(--n); }
+.auraLuna i {
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--azul-claro) 6%, transparent) 0 4deg, transparent 4deg 22deg);
+}
+@keyframes rayos { to { rotate: 360deg; } }
+@keyframes respirar {
+  from { scale: 0.9; }
+  to { scale: 1.06; }
+}
+
+/* Luces de la ciudad lejana que parpadean */
+.bokehLejos {
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--n) * 0.9);
+  pointer-events: none;
+}
+.bokehLejos i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--girasol);
+  box-shadow: 0 0 10px var(--luz-girasol);
+  animation: titilar 3s var(--ola) infinite alternate;
+}
+.bokehLejos .b1 { background: var(--fresa); box-shadow: 0 0 10px var(--luz-fresa); }
+.bokehLejos .b2 { background: var(--azul-claro); box-shadow: 0 0 10px color-mix(in srgb, var(--azul-claro) 60%, transparent); }
+
+/* Neblina por profundidad: dos tiras que se deslizan a distinta velocidad */
+.niebla {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nieblaLejos { bottom: 18%; z-index: 1; }
+.nieblaMedia { bottom: 8%; z-index: 2; }
+.niebla i {
+  position: absolute;
+  left: -60vw;
+  right: auto;
+  width: 220vw;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--b4) 26%, transparent) 55%, transparent);
+  animation: niebla 70s ease-in-out infinite alternate;
+}
+.niebla i + i { top: 25%; opacity: 0.7; animation-duration: 105s; animation-direction: alternate-reverse; }
+.nieblaMedia i { background: linear-gradient(transparent, color-mix(in srgb, var(--b3) 20%, transparent) 60%, transparent); animation-duration: 55s; }
+@keyframes niebla {
+  from { transform: translateX(-12vw); }
+  to { transform: translateX(22vw); }
+}
+
+/* Sombras de nubes que pasan por el suelo (de día) */
+.sombraNubes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: calc(var(--dia) * 0.9);
+}
+.sombraNubes i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38vw;
+  background: color-mix(in srgb, var(--noche) 16%, transparent);
+  clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
+  animation: sombraNube 95s linear infinite;
+}
+.sombraNubes i + i { width: 24vw; animation-duration: 140s; animation-delay: -60s; }
+@keyframes sombraNube {
+  from { transform: translateX(-45vw); }
+  to { transform: translateX(110vw); }
+}
+
+/* Destellos sobre el asfalto mojado (de noche) */
+.brillos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.5vh;
+  height: 5vh;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: calc(var(--n) * 0.8);
+}
+.brillos i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(100vw + 64px);
+  background:
+    linear-gradient(90deg, transparent 0 8px, color-mix(in srgb, var(--hueso) 55%, transparent) 8px 20px, transparent 20px) 0 20% / 64px 3px repeat-x,
+    linear-gradient(90deg, transparent 0 34px, color-mix(in srgb, var(--girasol) 40%, transparent) 34px 52px, transparent 52px) 0 70% / 64px 3px repeat-x;
+  animation: brillo 2.4s linear infinite;
+}
+@keyframes brillo {
+  from { transform: translateX(0); }
+  to { transform: translateX(-64px); }
+}
+
+/* Hojas y pétalos que caen al llegar al parque */
+.hojas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: clamp(0, calc((var(--pan) - 0.3) * 3), 1);
+}
+.hojas i {
+  position: absolute;
+  top: -4vh;
+  background: var(--caramelo);
+  animation: caer 14s linear infinite;
+}
+.hojas .h1 { background: var(--fresa); }
+.hojas .h2 { background: var(--girasol-oscuro); }
+@keyframes caer {
+  from { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(5vw, 26vh) rotate(90deg); }
+  50% { transform: translate(-2vw, 54vh) rotate(180deg); }
+  75% { transform: translate(6vw, 80vh) rotate(270deg); }
+  to { transform: translate(1vw, 108vh) rotate(360deg); }
+}
+
+/* Mancha de luz cálida que se desplaza y viñeta que da profundidad */
+.destello {
+  position: absolute;
+  top: -20vh;
+  left: -30vw;
+  width: 70vw;
+  height: 70vh;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--girasol) 14%, transparent), transparent 65%);
+  opacity: var(--dia);
+  animation: destello 38s ease-in-out infinite alternate;
+}
+@keyframes destello {
+  to { transform: translateX(80vw) translateY(12vh); }
+}
+.vineta {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: inset 0 0 12vmax color-mix(in srgb, var(--noche) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura i, .bokehLejos i, .niebla i, .sombraNubes i, .brillos i, .hojas i, .destello { animation: none; }
+  .aura { transition: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .estrellas i, .fugaz, .nubes i, .hazes i, .luciernagas i, .polvo i { animation: none; }
   .sol, .luna { transition: none; }
