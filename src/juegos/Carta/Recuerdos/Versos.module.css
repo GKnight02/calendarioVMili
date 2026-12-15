@@ -19,11 +19,11 @@
   --giro: 0deg;
   transform: rotate(var(--giro));
 }
-.entraDeslizar { animation: llegar 900ms var(--rebote) backwards; }
-.entraCaer { animation: caer 850ms var(--rebote) backwards; }
-.entraZoom { animation: zoom 800ms var(--suave) backwards; }
+.entraDeslizar { animation: llegar 560ms var(--rebote) backwards; }
+.entraCaer { animation: caer 520ms var(--rebote) backwards; }
+.entraZoom { animation: zoom 500ms var(--suave) backwards; }
 .sale {
-  animation: irse 800ms var(--suave) forwards;
+  animation: irse 450ms var(--suave) forwards;
 }
 
 @keyframes llegar {
@@ -74,7 +74,7 @@
   margin-right: 0.28em;
   color: var(--no, color-mix(in srgb, var(--crema) 60%, var(--azul-claro)));
   animation:
-    subir 520ms var(--rebote) calc(var(--w) * 70ms) backwards,
+    subir 340ms var(--rebote) calc(var(--w) * 40ms) backwards,
     ondear 1.9s var(--ola) calc(var(--w) * 140ms) infinite alternate;
   transition: color 250ms var(--suave);
 }
@@ -82,9 +82,9 @@
 .cantada {
   color: var(--si, var(--girasol));
   animation:
-    subir 520ms var(--rebote) calc(var(--w) * 70ms) backwards,
+    subir 340ms var(--rebote) calc(var(--w) * 40ms) backwards,
     ondear 1.9s var(--ola) calc(var(--w) * 140ms) infinite alternate,
-    golpe 420ms var(--rebote);
+    golpe 300ms var(--rebote);
 }
 @keyframes ondear {
   from { translate: 0 0.04em; }
