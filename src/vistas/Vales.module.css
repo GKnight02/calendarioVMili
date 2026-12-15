@@ -1,8 +1,224 @@
-.lista {
-  list-style: none;
+/* Una sola pantalla: encabezado, pestañas y una rejilla de fichas. El vale completo abre en una hoja. */
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--ancho-max);
+  height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 16px);
+  overflow: hidden;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin-bottom: var(--e4);
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e1) var(--e3) calc(var(--e1) + 2px);
+  font: 400 var(--t-s) var(--titulo);
+  color: var(--hueso);
+  background: var(--azul-noche);
+  border: 0;
+  cursor: pointer;
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche);
+  transition: transform 160ms var(--rebote);
+}
+.filtro:hover {
+  transform: translateY(-3px);
+}
+.activo {
+  color: var(--noche);
+  background: var(--girasol);
+}
+.cuenta {
+  min-width: 20px;
+  padding: 0 4px;
+  font-size: var(--t-xs);
+  text-align: center;
+  color: var(--hueso);
+  background: var(--noche);
+}
+.activo .cuenta {
+  color: var(--girasol);
+}
+
+/* la rejilla es lo único que se desliza, y solo si hay muchos vales */
+.rejilla {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--e6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  gap: var(--e3);
+  padding: 4px 6px 12px 4px;
+  margin: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--girasol-oscuro) var(--azul-noche);
+}
+@media (min-width: 560px) {
+  .rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .rejilla {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--e4);
+  }
+}
+
+.nada {
+  grid-column: 1 / -1;
+  padding: var(--e8) 0;
+  text-align: center;
+  color: var(--azul-claro);
+}
+
+.ficha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  width: 100%;
+  padding: var(--e3) var(--e2) var(--e2);
+  color: var(--noche);
+  background: var(--crema);
+  border: 0;
+  cursor: pointer;
+  text-align: center;
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    4px 4px 0 0 var(--noche);
+  animation: brotarFicha 420ms var(--rebote) both;
+  animation-delay: calc(var(--i) * 30ms);
+  transition: transform 180ms var(--rebote);
+}
+.ficha:hover,
+.ficha:focus-visible {
+  transform: translateY(-5px) rotate(-1deg);
+}
+.ficha[data-modelo='boleto'] {
+  background: linear-gradient(90deg, var(--crema) 0 86%, var(--girasol) 86% 88%, var(--crema) 88%);
+}
+.ficha[data-modelo='postal'] {
+  background: var(--hueso);
+}
+.ficha[data-modelo='sobre'] {
+  background: linear-gradient(to bottom, var(--crema) 0 22%, var(--hueso) 22%);
+}
+
+.disponible {
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    4px 4px 0 0 var(--noche),
+    0 0 18px 2px var(--luz-girasol);
+}
+.canjeado {
+  background: var(--crema);
+  filter: saturate(0.55) brightness(0.92);
+}
+
+.dia {
+  align-self: flex-start;
+  padding: 1px var(--e1) 2px;
+  font: 700 var(--t-xs) var(--titulo);
+  line-height: 1.1;
+  color: var(--hueso);
+  background: var(--hoja);
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche);
+}
+
+.icono {
+  --escala: 3;
+}
+@media (min-width: 900px) {
+  .icono {
+    --escala: 4;
+  }
+}
+
+.nombre {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.4em;
+  font-size: var(--t-xs);
+  line-height: 1.2;
+}
+
+.sello {
+  padding: 1px var(--e2) 2px;
+  font-size: var(--t-xs);
+  color: var(--noche);
+  background: color-mix(in srgb, var(--girasol) 45%, var(--crema));
+}
+.pedido .sello {
+  background: color-mix(in srgb, var(--azul-claro) 55%, var(--crema));
+}
+.canjeado .sello {
+  background: color-mix(in srgb, var(--hoja) 45%, var(--crema));
+}
+
+@keyframes brotarFicha {
+  from {
+    transform: translateY(14px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Hoja con el vale completo ---------- */
+.velo {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 72px var(--e4) var(--e4);
+  background: var(--velo-fuerte);
+  animation: aparecer 240ms var(--suave) both;
+}
+.hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  width: min(440px, 100%);
+  max-height: 100%;
+  min-height: 0;
+}
+.hojaCuerpo {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--e2);
+  scrollbar-width: thin;
 }
 
 .vacio {
@@ -19,4 +235,11 @@
 .vacioSprite {
   --escala: 5;
   animation: flotar 2.8s var(--ola) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha,
+  .velo {
+    animation: none;
+  }
 }

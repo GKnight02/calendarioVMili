@@ -117,3 +117,38 @@ export const nieve = [
   '.NWWWWWEWWWWWN..',
   'NWWWEWWWWWWEWWN.',
 ];
+
+/** Reno de perfil, mirando a la derecha: nariz fresa y cuernos caramelo. */
+export const reno = [
+  '..........K..K..',
+  '..........KKKK..',
+  '...........MM...',
+  '.........NMMMMN.',
+  '.........NMNMMMN',
+  '..........NMMMRN',
+  '.....NNNNNNMMMN.',
+  '...NNMMMMMMMNN..',
+  '..NMMMMMMMMMMN..',
+  '..NMMMMEEMMMMN..',
+  '..NMMMMEEMMMMN..',
+  '..NNMMMMMMMMNN..',
+  '...NMNN..NMNN...',
+  '...NMN....NMN...',
+  '...NMN....NMN...',
+  '...NNN....NNN...',
+];
+
+/** Trineo de Santa de perfil, mirando a la derecha. */
+export const trineo = [
+  '......WW........',
+  '.....RRRR.......',
+  '....NRRRRN......',
+  '....NEEEEN......',
+  '...NRRRRRRN.....',
+  '..NRRRRRRRRN....',
+  '.NRRRRRRRRRRRN..',
+  '.NKKKKKKKKKKKKN.',
+  'NNNNNNNNNNNNNNNN',
+  'YYYYYYYYYYYYYYYO',
+  '..O..........O..',
+];

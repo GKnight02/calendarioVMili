@@ -6,22 +6,119 @@
   z-index: -1;
   overflow: hidden;
   background: var(--cielo-alto);
+  perspective: 1100px;
+  perspective-origin: 50% 70%;
   pointer-events: none;
+}
+
+/* ---------- Fases del día: todo el color del ambiente sale de estas variables ---------- */
+.escena {
+  --u: 3px;
+  --c1: var(--cielo-alto);
+  --c2: #12102a;
+  --c3: var(--cielo-medio);
+  --c4: #221d48;
+  --c5: var(--violeta);
+  --c6: #3d3170;
+  --monte-lejos: #2b2f5e;
+  --monte-cerca: #232850;
+  --monte-nieve: color-mix(in srgb, var(--azul-claro) 70%, var(--azul-noche));
+  --nieve: #b9c6ea;
+  --nieve-sombra: #6f7cb8;
+  --nieve-oscura: #4a548f;
+  --pino-lejos: brightness(0.45);
+  --tinte: color-mix(in srgb, var(--azul-noche) 38%, transparent);
+  --ventana: var(--girasol);
+  --muro: #5a3a22;
+  --muro-claro: #6b4226;
+  --techo: #b23e4d;
+  --luz-farola: var(--luz-girasol);
+  --astros: 1;
+  --estrellas: 1;
+  --aurora: 1;
+  --sol: 0;
+  --luna: 1;
+  --nubes: 0;
+  --bruma: var(--cielo-alto);
+}
+.escena[data-fase='tarde'] {
+  --c1: #3d2f6b;
+  --c2: #6a3f7e;
+  --c3: #a24b7a;
+  --c4: #d9625f;
+  --c5: #f08a4b;
+  --c6: #f7b45a;
+  --monte-lejos: #7a5b8f;
+  --monte-cerca: #5d4577;
+  --monte-nieve: #f3c9b0;
+  --nieve: #f2cdb8;
+  --nieve-sombra: #b98aa6;
+  --nieve-oscura: #8a6a96;
+  --pino-lejos: brightness(0.6) sepia(0.4);
+  --tinte: color-mix(in srgb, var(--fresa) 14%, transparent);
+  --ventana: var(--girasol);
+  --estrellas: 0.45;
+  --aurora: 0;
+  --sol: 1;
+  --luna: 0;
+  --nubes: 1;
+  --bruma: #5d4577;
+}
+.escena[data-fase='dia'] {
+  --c1: #3f78c0;
+  --c2: #5a93d2;
+  --c3: #78a9dc;
+  --c4: #94bde6;
+  --c5: #b0d0ee;
+  --c6: #cbe1f4;
+  --monte-lejos: #9db8d6;
+  --monte-cerca: #86a4c8;
+  --monte-nieve: #ffffff;
+  --nieve: #f6faff;
+  --nieve-sombra: #cfe0f2;
+  --nieve-oscura: #a9c2dd;
+  --pino-lejos: brightness(0.85);
+  --tinte: transparent;
+  --ventana: color-mix(in srgb, var(--azul-claro) 70%, var(--hueso));
+  --luz-farola: transparent;
+  --estrellas: 0;
+  --aurora: 0;
+  --sol: 1;
+  --luna: 0;
+  --nubes: 1;
+  --bruma: #a9c2dd;
+}
+@media (min-width: 720px) {
+  .escena {
+    --u: 4px;
+  }
+}
+@media (min-width: 1200px) and (min-height: 700px) {
+  .escena {
+    --u: 5px;
+  }
 }
 
 /* Cielo en bandas: degradado con cortes duros, como una paleta limitada */
 .cielo {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--cielo-alto) 0 22%,
-    #12102a 22% 38%,
-    var(--cielo-medio) 38% 52%,
-    #221d48 52% 62%,
-    var(--violeta) 62% 72%,
-    #3d3170 72% 100%
-  );
+  background: linear-gradient(to bottom, var(--c1) 0 22%, var(--c2) 22% 38%, var(--c3) 38% 52%, var(--c4) 52% 62%, var(--c5) 62% 72%, var(--c6) 72% 100%);
+}
+
+/* en el día el cielo es claro: una sombra arriba mantiene legible el título */
+.tapaTitulo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--noche) 55%, transparent) 0 55%, color-mix(in srgb, var(--noche) 35%, transparent) 55% 85%, transparent 85%);
+  opacity: 0;
+}
+.escena[data-fase='dia'] .tapaTitulo {
+  opacity: 1;
+}
+.escena[data-fase='tarde'] .tapaTitulo {
+  opacity: 0.6;
 }
 
 /* Cada capa se desplaza según su profundidad (--prof, en px) */
@@ -33,6 +130,10 @@
 }
 
 /* ---------- Estrellas ---------- */
+.estrellas {
+  opacity: var(--estrellas);
+}
+
 .estrellas > span {
   position: absolute;
   background: var(--color);
@@ -77,16 +178,41 @@
   }
 }
 
-/* ---------- Luna ---------- */
-.lunaZona {
+/* ---------- Sol y luna ---------- */
+.astroZona {
   inset: auto;
   right: 8%;
   top: 7%;
 }
 
+.escena[data-fase='tarde'] .astroZona {
+  top: 36%;
+  right: 30%;
+}
+
 .luna {
   position: relative;
   filter: drop-shadow(0 0 18px var(--luz-hueso));
+  display: var(--luna-visible, block);
+}
+.escena:not([data-fase='noche']) .luna {
+  display: none;
+}
+
+.sol {
+  position: relative;
+  display: none;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  background: var(--girasol);
+  clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%);
+  filter: drop-shadow(0 0 24px var(--luz-girasol));
+}
+.escena:not([data-fase='noche']) .sol {
+  display: block;
+}
+.escena[data-fase='tarde'] .sol {
+  background: color-mix(in srgb, var(--fresa) 55%, var(--girasol));
 }
 
 /* halo en anillos con borde duro, que respira despacio */
@@ -106,6 +232,15 @@
   );
   animation: respirar 7s var(--ola) infinite;
 }
+.escena:not([data-fase='noche']) .halo {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--girasol) 26%, transparent) 0 30%,
+    color-mix(in srgb, var(--girasol) 14%, transparent) 30% 50%,
+    color-mix(in srgb, var(--girasol) 7%, transparent) 50% 70%,
+    transparent 70%
+  );
+}
 
 .halo2 {
   width: 400%;
@@ -115,7 +250,7 @@
 }
 
 @media (max-width: 719px) {
-  .lunaZona {
+  .astroZona {
     --escala: 2;
     right: 22px;
     top: 76px;
@@ -135,6 +270,9 @@
   opacity: 0;
   filter: drop-shadow(0 0 6px var(--luz-hueso));
   animation: fugaz 11s var(--suave) 3s infinite;
+}
+.escena:not([data-fase='noche']) .fugaz {
+  display: none;
 }
 
 @keyframes fugaz {
@@ -158,63 +296,498 @@
   }
 }
 
-/* ---------- Colinas en escalones ---------- */
-.colina {
-  inset: auto -6% -4%;
-  height: 40%;
+/* ---------- Aurora boreal (solo de noche) ---------- */
+.aurora {
+  inset: 0 -6% 40%;
+  opacity: var(--aurora);
 }
-
-.colina0 {
-  background: var(--violeta-claro);
-  opacity: 0.35;
-}
-
-.colina1 {
-  height: 34%;
-  background: var(--azul-noche);
-}
-
-.colina2 {
-  height: 26%;
-  background: var(--cielo-alto);
-}
-
-/* ---------- Luciérnagas ---------- */
-.luciernagas {
-  inset: 0 -6%;
-}
-
-.luciernagas > span {
+.aurora > span {
   position: absolute;
-  width: var(--p);
-  height: var(--p);
-  background: var(--girasol);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--girasol) 40%, transparent),
-    0 0 18px 6px var(--luz-girasol);
-  animation-name: deriva, pulso;
-  animation-iteration-count: infinite, infinite;
-  animation-timing-function: var(--ola), var(--ola);
-  animation-direction: alternate, alternate;
+  left: 0;
+  right: 0;
+  height: 34%;
+  clip-path: polygon(0 60%, 8% 40%, 16% 52%, 26% 24%, 36% 44%, 48% 16%, 58% 40%, 68% 20%, 78% 46%, 88% 28%, 100% 50%, 100% 100%, 0 100%);
+  animation: ondular 14s var(--ola) infinite alternate;
+}
+.cinta1 {
+  top: 6%;
+  background: linear-gradient(to top, transparent 0 18%, color-mix(in srgb, var(--hoja) 30%, transparent) 18% 46%, color-mix(in srgb, var(--hoja) 55%, transparent) 46% 74%, color-mix(in srgb, var(--azul-claro) 45%, transparent) 74% 100%);
+}
+.cinta2 {
+  top: 18%;
+  animation-duration: 18s !important;
+  animation-delay: -5s !important;
+  background: linear-gradient(to top, transparent 0 20%, color-mix(in srgb, var(--violeta-claro) 30%, transparent) 20% 50%, color-mix(in srgb, var(--azul-claro) 36%, transparent) 50% 100%);
+}
+.cinta3 {
+  top: 30%;
+  height: 24% !important;
+  animation-duration: 22s !important;
+  animation-delay: -9s !important;
+  background: linear-gradient(to top, transparent 0 25%, color-mix(in srgb, var(--hoja) 22%, transparent) 25% 100%);
+}
+@keyframes ondular {
+  from {
+    transform: translateX(-3%) scaleY(0.9);
+  }
+  to {
+    transform: translateX(3%) scaleY(1.12);
+  }
 }
 
-@keyframes deriva {
+/* ---------- Nubes en bloques (día y tarde) ---------- */
+.nubes {
+  opacity: var(--nubes);
+}
+.nubes > span {
+  position: absolute;
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 3);
+  background: var(--hueso);
+  box-shadow:
+    calc(var(--u) * 3) calc(var(--u) * -3) 0 0 var(--hueso),
+    calc(var(--u) * 6) calc(var(--u) * -3) 0 0 var(--hueso),
+    calc(var(--u) * 6) 0 0 0 var(--hueso),
+    calc(var(--u) * 9) 0 0 0 var(--hueso),
+    calc(var(--u) * -3) 0 0 0 var(--hueso);
+  animation: pasar 90s linear infinite;
+}
+.escena[data-fase='tarde'] .nubes > span {
+  background: color-mix(in srgb, var(--fresa) 25%, var(--hueso));
+  box-shadow:
+    calc(var(--u) * 3) calc(var(--u) * -3) 0 0 color-mix(in srgb, var(--fresa) 25%, var(--hueso)),
+    calc(var(--u) * 6) calc(var(--u) * -3) 0 0 color-mix(in srgb, var(--fresa) 25%, var(--hueso)),
+    calc(var(--u) * 6) 0 0 0 color-mix(in srgb, var(--fresa) 25%, var(--hueso)),
+    calc(var(--u) * 9) 0 0 0 color-mix(in srgb, var(--fresa) 25%, var(--hueso)),
+    calc(var(--u) * -3) 0 0 0 color-mix(in srgb, var(--fresa) 25%, var(--hueso));
+}
+.nube1 {
+  top: 14%;
+  left: 12%;
+}
+.nube2 {
+  top: 26%;
+  left: 58%;
+  animation-duration: 120s !important;
+  animation-delay: -40s !important;
+}
+.nube3 {
+  top: 8%;
+  left: 82%;
+  animation-duration: 150s !important;
+  animation-delay: -90s !important;
+}
+@keyframes pasar {
+  from {
+    translate: -20vw 0;
+  }
+  to {
+    translate: 30vw 0;
+  }
+}
+
+/* ---------- Montañas nevadas (picos en escalones) ---------- */
+.montana {
+  inset: auto -6% 14%;
+}
+.montanaLejos {
+  height: 34%;
+  background: linear-gradient(to bottom, var(--monte-nieve) 0 26%, var(--monte-lejos) 26% 100%);
+  clip-path: polygon(0 100%, 0 70%, 6% 70%, 6% 56%, 12% 56%, 12% 40%, 18% 40%, 18% 22%, 24% 22%, 24% 8%, 30% 8%, 30% 28%, 36% 28%, 36% 44%, 42% 44%, 42% 58%, 50% 58%, 50% 46%, 56% 46%, 56% 30%, 62% 30%, 62% 14%, 68% 14%, 68% 0, 74% 0, 74% 20%, 80% 20%, 80% 38%, 86% 38%, 86% 54%, 92% 54%, 92% 66%, 100% 66%, 100% 100%);
+}
+.montanaCerca {
+  height: 22%;
+  background: linear-gradient(to bottom, var(--monte-nieve) 0 20%, var(--monte-cerca) 20% 100%);
+  clip-path: polygon(0 100%, 0 52%, 8% 52%, 8% 34%, 16% 34%, 16% 16%, 24% 16%, 24% 0, 32% 0, 32% 22%, 40% 22%, 40% 42%, 48% 42%, 48% 60%, 58% 60%, 58% 40%, 66% 40%, 66% 20%, 74% 20%, 74% 6%, 82% 6%, 82% 26%, 90% 26%, 90% 44%, 100% 44%, 100% 100%);
+}
+
+/* ---------- Pinos lejanos ---------- */
+.pinosLejos {
+  inset: auto -6% 13%;
+  height: 12%;
+}
+.pinoLejos {
+  --escala: 2;
+  position: absolute;
+  filter: var(--pino-lejos);
+}
+
+/* ---------- Taller de Santa y su patio ---------- */
+.mundo {
+  inset: 0 -6%;
+  /* diorama 3D: la pieza se inclina con el puntero y cada elemento tiene su propia profundidad */
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--mx) * var(--prof) * -1px), calc(var(--my) * var(--prof) * -0.6px), 0) rotateY(calc(var(--mx) * -4deg)) rotateX(calc(var(--my) * 2deg));
+  transform-origin: 50% 100%;
+}
+.taller {
+  translate: 0 0 60px;
+}
+.arbolGrande,
+.corral {
+  translate: 0 0 30px;
+}
+.farola,
+.muneco {
+  translate: 0 0 15px;
+}
+
+.taller {
+  position: absolute;
+  left: 9%;
+  bottom: 11%;
+  width: calc(var(--u) * 56);
+  height: calc(var(--u) * 46);
+}
+
+.muro {
+  position: absolute;
+  left: calc(var(--u) * 4);
+  right: calc(var(--u) * 4);
+  bottom: 0;
+  height: calc(var(--u) * 26);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--u) * 3 - 2px), color-mix(in srgb, var(--noche) 35%, transparent) calc(var(--u) * 3 - 2px) calc(var(--u) * 3)),
+    var(--muro-claro);
+  box-shadow:
+    0 0 0 calc(var(--u) / 2) var(--noche),
+    inset calc(var(--u) * -2) 0 0 0 color-mix(in srgb, var(--noche) 25%, transparent);
+}
+
+.techo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 26);
+  height: calc(var(--u) * 18);
+  background: linear-gradient(to bottom, var(--nieve) 0 38%, var(--nieve-sombra) 38% 46%, var(--techo) 46% 100%);
+  clip-path: polygon(0 100%, 0 82%, 8% 82%, 8% 66%, 16% 66%, 16% 50%, 24% 50%, 24% 34%, 32% 34%, 32% 18%, 40% 18%, 40% 0, 60% 0, 60% 18%, 68% 18%, 68% 34%, 76% 34%, 76% 50%, 84% 50%, 84% 66%, 92% 66%, 92% 82%, 100% 82%, 100% 100%);
+}
+
+.estrellaTecho {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 42);
+  translate: -50% 0;
+  z-index: 2;
+}
+.estrellaSprite {
+  --escala: 2;
+  filter: drop-shadow(0 0 10px var(--luz-girasol));
+  animation: respirar 4s var(--ola) infinite;
+}
+
+.chimenea {
+  position: absolute;
+  left: calc(var(--u) * 38);
+  bottom: calc(var(--u) * 34);
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 12);
+  background: repeating-linear-gradient(to bottom, var(--techo) 0 calc(var(--u) * 2), color-mix(in srgb, var(--noche) 40%, var(--techo)) calc(var(--u) * 2) calc(var(--u) * 2 + 2px));
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--nieve), 0 0 0 calc(var(--u) / 2) var(--noche);
+}
+.chimenea i {
+  position: absolute;
+  left: calc(var(--u) * 1);
+  bottom: calc(var(--u) * 12);
+  width: calc(var(--u) * 4);
+  height: calc(var(--u) * 4);
+  background: var(--nieve);
+  box-shadow: 0 0 0 calc(var(--u) / 2) color-mix(in srgb, var(--nieve-sombra) 70%, transparent);
+  animation: humo 5s var(--suave) infinite;
+}
+.chimenea i:nth-child(2) {
+  animation-delay: -1.7s;
+}
+.chimenea i:nth-child(3) {
+  animation-delay: -3.4s;
+}
+@keyframes humo {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+  }
+  70% {
+    transform: translate(calc(var(--u) * 5), calc(var(--u) * -18)) scale(1.5);
+  }
+  100% {
+    transform: translate(calc(var(--u) * 7), calc(var(--u) * -24)) scale(0);
+  }
+}
+
+.guirnalda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 1);
+  height: calc(var(--u) * 2);
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 calc(var(--u) * 2), transparent calc(var(--u) * 2) calc(var(--u) * 4), var(--girasol) calc(var(--u) * 4) calc(var(--u) * 6), transparent calc(var(--u) * 6) calc(var(--u) * 8), var(--azul-claro) calc(var(--u) * 8) calc(var(--u) * 10), transparent calc(var(--u) * 10) calc(var(--u) * 12));
+  filter: drop-shadow(0 0 4px var(--luz-girasol));
+  animation: parpadeo 1.8s steps(2, jump-none) infinite;
+}
+@keyframes parpadeo {
+  0% {
+    filter: brightness(1.5) drop-shadow(0 0 5px var(--luz-girasol));
+  }
+  100% {
+    filter: brightness(0.7);
+  }
+}
+
+.ventana {
+  position: absolute;
+  top: calc(var(--u) * 8);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  background:
+    linear-gradient(var(--noche), var(--noche)) center / 100% calc(var(--u) / 2) no-repeat,
+    linear-gradient(var(--noche), var(--noche)) center / calc(var(--u) / 2) 100% no-repeat,
+    var(--ventana);
+  box-shadow:
+    0 0 0 calc(var(--u) / 2) var(--noche),
+    0 calc(var(--u) * 1) 0 calc(var(--u) / 2) var(--nieve);
+}
+.escena:not([data-fase='dia']) .ventana {
+  filter: drop-shadow(0 0 14px var(--luz-girasol));
+}
+.ventanaA {
+  left: calc(var(--u) * 4);
+}
+.ventanaB {
+  right: calc(var(--u) * 4);
+}
+
+.puerta {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 15);
+  background: radial-gradient(circle at 78% 55%, var(--girasol) 0 calc(var(--u) * 0.7), transparent calc(var(--u) * 0.7)), var(--fresa);
+  box-shadow: 0 0 0 calc(var(--u) / 2) var(--noche), inset 0 calc(var(--u) * 2) 0 0 color-mix(in srgb, var(--noche) 30%, transparent);
+}
+.cartelTaller {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 1);
+  translate: -50% 0;
+  width: 0;
+  height: 0;
+}
+
+.regalos {
+  position: absolute;
+  right: calc(var(--u) * -6);
+  bottom: 0;
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+}
+.regalos > * {
+  --escala: 2;
+  position: absolute;
+}
+.regaloA {
+  left: 0;
+  bottom: 0;
+}
+.regaloB {
+  left: calc(var(--u) * 7);
+  bottom: 0;
+}
+.regaloC {
+  left: calc(var(--u) * 3.5);
+  bottom: calc(var(--u) * 7);
+}
+
+.muneco {
+  --escala: 3;
+  position: absolute;
+  left: 35%;
+  bottom: 11%;
+  animation: bambolear 5s var(--ola) infinite alternate;
+  transform-origin: 50% 100%;
+}
+@keyframes bambolear {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+
+.farola {
+  position: absolute;
+  bottom: 11%;
+}
+.farola::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 280%;
+  aspect-ratio: 1;
+  translate: -50% -20%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--girasol) 24%, transparent) 0 30%, color-mix(in srgb, var(--girasol) 12%, transparent) 30% 55%, transparent 55%);
+}
+.escena[data-fase='dia'] .farola::before {
+  display: none;
+}
+.farolaA {
+  left: 29%;
+}
+.farolaB {
+  left: 66%;
+}
+.baston {
+  --escala: 3;
+  position: relative;
+}
+
+.arbolGrande {
+  position: absolute;
+  left: 52%;
+  bottom: 11%;
+  display: flex;
+  align-items: flex-end;
+}
+.arbolSprite {
+  --escala: 4;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--girasol) 40%, transparent));
+}
+.arbolB {
+  --escala: 6;
+  margin-left: calc(var(--u) * -3);
+}
+@media (min-width: 720px) {
+  .arbolSprite {
+    --escala: 6;
+  }
+  .arbolB {
+    --escala: 8;
+  }
+}
+
+.corral {
+  position: absolute;
+  left: 74%;
+  bottom: 11%;
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 22);
+}
+.reno {
+  --escala: 3;
+  position: absolute;
+  bottom: calc(var(--u) * 2);
+  transform-origin: 50% 100%;
+  animation: saltar 2.6s var(--rebote) infinite;
+}
+.reno1 {
+  left: 0;
+}
+.reno2 {
+  left: calc(var(--u) * 15);
+  scale: -1 1;
+  animation: cabecear 3s var(--ola) infinite alternate;
+}
+.reno3 {
+  left: calc(var(--u) * 30);
+  animation: caminar 14s linear infinite;
+}
+@keyframes saltar {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  62% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  74% {
+    transform: translateY(calc(var(--u) * -4)) scale(0.94, 1.08) rotate(-3deg);
+  }
+  88% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+}
+@keyframes cabecear {
+  from {
+    transform: rotate(-2deg) translateY(0);
+  }
+  to {
+    transform: rotate(3deg) translateY(calc(var(--u) * 0.8));
+  }
+}
+/* camina de ida y vuelta por el corral: se voltea al llegar al borde, con un pasito rebotando */
+@keyframes caminar {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  44% {
+    transform: translateX(calc(var(--u) * -12)) scaleX(1);
+  }
+  50% {
+    transform: translateX(calc(var(--u) * -12)) scaleX(-1);
+  }
+  94% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+.valla {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--u) * 9);
+  background:
+    linear-gradient(var(--madera), var(--madera)) 0 calc(var(--u) * 2) / 100% calc(var(--u) * 1.5) no-repeat,
+    linear-gradient(var(--madera), var(--madera)) 0 calc(var(--u) * 5.5) / 100% calc(var(--u) * 1.5) no-repeat,
+    repeating-linear-gradient(90deg, var(--caramelo) 0 calc(var(--u) * 2), transparent calc(var(--u) * 2) calc(var(--u) * 8));
+  box-shadow: 0 calc(var(--u) * -1) 0 -1px var(--nieve);
+}
+
+/* tinte de la hora sobre todo lo que está atrás (las luces van encima o con su propio brillo) */
+.tinte {
+  position: absolute;
+  inset: 0;
+  background: var(--tinte);
+}
+
+/* ---------- Suelo nevado en escalones ---------- */
+.suelo {
+  position: absolute;
+  inset: auto -2% 0;
+  height: 16%;
+  background: linear-gradient(to bottom, var(--nieve) 0 30%, var(--nieve-sombra) 30% 70%, var(--nieve-oscura) 70% 100%);
+  clip-path: polygon(0 100%, 0 40%, 6% 40%, 6% 24%, 14% 24%, 14% 10%, 22% 10%, 22% 24%, 30% 24%, 30% 36%, 40% 36%, 40% 20%, 50% 20%, 50% 8%, 60% 8%, 60% 22%, 70% 22%, 70% 34%, 80% 34%, 80% 18%, 90% 18%, 90% 30%, 100% 30%, 100% 100%);
+}
+
+/* ---------- Nieve cayendo ---------- */
+.copos {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.copos > span {
+  position: absolute;
+  top: -10px;
+  width: 3px;
+  height: 3px;
+  background: var(--hueso);
+  animation: caer var(--dur) linear var(--retraso) infinite;
+}
+.copos > .copoGrande {
+  width: 5px;
+  height: 5px;
+  box-shadow: 5px 0 0 0 var(--hueso), -5px 0 0 0 var(--hueso), 0 5px 0 0 var(--hueso), 0 -5px 0 0 var(--hueso);
+}
+@keyframes caer {
   from {
     transform: translate(0, 0);
   }
   to {
-    transform: translate(var(--dx), var(--dy));
-  }
-}
-
-@keyframes pulso {
-  0%,
-  30% {
-    opacity: 0.1;
-  }
-  70%,
-  100% {
-    opacity: 1;
+    transform: translate(var(--vaiven), 108vh);
   }
 }
 
@@ -225,14 +798,120 @@
   right: 0;
   bottom: 0;
   height: 30%;
-  background: linear-gradient(to top, color-mix(in srgb, var(--cielo-alto) 80%, transparent), transparent);
+  background: linear-gradient(to top, color-mix(in srgb, var(--bruma) 70%, transparent), transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fugaz {
+  .fugaz,
+  .copos {
     display: none;
   }
   .capa {
     transform: none;
   }
+  .escena * {
+    animation: none !important;
+  }
+}
+
+/* ---------- Trineo volador (de noche y de tarde) ---------- */
+.vuelo {
+  position: absolute;
+  left: 0;
+  top: 14%;
+  width: 100%;
+  height: 0;
+}
+.tiro {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 1);
+  animation: cruzar 38s linear 4s infinite;
+}
+.escena[data-fase='dia'] .tiro {
+  display: none;
+}
+.renoVuela,
+.trineo {
+  --escala: 2;
+  animation: galope 0.9s var(--ola) infinite alternate;
+}
+.renoVuela2 {
+  animation-delay: -0.45s;
+}
+.trineo {
+  animation-delay: -0.2s;
+  filter: drop-shadow(0 0 8px var(--luz-girasol));
+}
+.estela {
+  position: absolute;
+  right: 100%;
+  bottom: calc(var(--u) * 2);
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 2);
+  background: linear-gradient(90deg, transparent 0 20%, var(--girasol) 20% 28%, transparent 28% 40%, var(--hueso) 40% 46%, transparent 46% 60%, var(--azul-claro) 60% 66%, transparent 66% 80%, var(--girasol) 80% 86%, transparent 86%);
+  scale: -1 1;
+  transform-origin: 100% 50%;
+}
+@keyframes cruzar {
+  0% {
+    transform: translate(-30vw, 0);
+  }
+  48%,
+  100% {
+    transform: translate(120vw, calc(var(--u) * -6));
+  }
+}
+@keyframes galope {
+  from {
+    translate: 0 calc(var(--u) * 0.8);
+    rotate: -3deg;
+  }
+  to {
+    translate: 0 calc(var(--u) * -1.2);
+    rotate: 3deg;
+  }
+}
+
+/* ---------- Vida extra: brillos, luces y ventanas ---------- */
+.escena:not([data-fase='dia']) .ventanaA {
+  animation: titilarLuz 5.5s var(--ola) infinite;
+}
+.escena:not([data-fase='dia']) .ventanaB {
+  animation: titilarLuz 7s var(--ola) -2s infinite;
+}
+@keyframes titilarLuz {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 14px var(--luz-girasol)) brightness(1);
+  }
+  45% {
+    filter: drop-shadow(0 0 8px var(--luz-girasol)) brightness(0.82);
+  }
+  60% {
+    filter: drop-shadow(0 0 18px var(--luz-girasol)) brightness(1.15);
+  }
+}
+.farola::before {
+  animation: respirar 3.5s var(--ola) infinite;
+}
+.arbolSprite {
+  animation: luces 2.4s var(--ola) infinite alternate;
+}
+.arbolB {
+  animation-delay: -1.2s;
+}
+@keyframes luces {
+  from {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--girasol) 30%, transparent)) brightness(0.95);
+  }
+  to {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--fresa) 50%, transparent)) brightness(1.15);
+  }
+}
+.valla {
+  animation: none;
 }

@@ -42,30 +42,18 @@
   color: var(--azul-claro);
 }
 
-/* ocupa el alto disponible y deja que la lista se deslice por dentro */
+/* ocupa el alto disponible; el mensaje se queda dentro, sin deslizar toda la página */
 .ajustada {
   flex: 1;
   min-height: 0;
 }
 
-.ajustada .lista {
+.ajustada .nota {
   flex: 1;
   min-height: 0;
-  max-height: none;
-}
-
-/* las más nuevas arriba; si son muchas, la lista se desliza dentro del panel */
-.lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  max-height: 420px;
-  margin: 0;
-  padding: 0 var(--e2) var(--e1) 0;
-  list-style: none;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--girasol-oscuro) var(--azul-noche);
+  scrollbar-color: var(--girasol-oscuro) var(--crema);
 }
 
 .nota {
@@ -79,8 +67,7 @@
     -2px 0 0 0 var(--noche),
     2px 0 0 0 var(--noche),
     4px 4px 0 0 var(--noche);
-  animation: brotarNota 520ms var(--rebote) both;
-  animation-delay: calc(var(--i) * 70ms + 700ms);
+  animation: brotarNota 380ms var(--rebote) both;
 }
 
 .reciente {
@@ -113,7 +100,7 @@
 
 .texto {
   margin: 0;
-  font-size: var(--t-s);
+  font-size: var(--t-m);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -131,7 +118,82 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel,
-  .nota {
+  .nota,
+  .flecha {
     animation: none;
   }
+}
+
+/* ---------- Paginación: flechas y un cuadrito por día ---------- */
+.paginas {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.flecha {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font: 700 var(--t-m) var(--titulo);
+  line-height: 1;
+  color: var(--noche);
+  background: var(--girasol);
+  border: 0;
+  cursor: pointer;
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche),
+    0 4px 0 2px var(--girasol-oscuro);
+  transition: transform 160ms var(--rebote);
+}
+.flecha:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.flecha:disabled {
+  background: var(--azul-noche);
+  color: var(--azul);
+  cursor: default;
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche);
+}
+
+.puntos {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.punto {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 2px;
+  font: 400 var(--t-xs) var(--titulo);
+  line-height: 1;
+  color: var(--hueso);
+  background: var(--azul-noche);
+  border: 0;
+  cursor: pointer;
+  box-shadow:
+    0 -2px 0 0 var(--noche),
+    0 2px 0 0 var(--noche),
+    -2px 0 0 0 var(--noche),
+    2px 0 0 0 var(--noche);
+}
+.punto:hover {
+  background: var(--azul);
+}
+.activo {
+  color: var(--noche);
+  background: var(--girasol);
 }

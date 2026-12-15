@@ -9,7 +9,8 @@ import { Aviso, useEnvio, useJuego } from '../comun';
 import estilos from './Hamburguesa.module.css';
 
 /** pisos: cuántas capas lleva la hamburguesa (pan de abajo y pan de arriba incluidos). */
-type Config = { enunciado: string; pisos?: number };
+/** rapidas: cuántas de las últimas capas van en ronda rápida (la grúa se acelera). */
+type Config = { enunciado: string; pisos?: number; rapidas?: number };
 
 const MEDIO = ['capa_carne', 'capa_queso', 'capa_tomate', 'capa_lechuga'];
 const NOMBRES: Record<string, string> = {
@@ -38,6 +39,7 @@ export default function Hamburguesa({ config, enviarPuntaje, dia }: PropsJuego<C
   const orden = Array.from({ length: pisos }, (_, i) =>
     i === 0 ? 'capa_pan_base' : i === pisos - 1 ? 'capa_pan_tope' : MEDIO[(i - 1) % MEDIO.length],
   );
+  const rapidas = Math.max(0, Math.min(config.rapidas ?? 0, pisos - 3));
   const velocidad = por(dificultad, [2.1, 2.5, 3.0]);
   const recorrido = por(dificultad, [0.8, 0.9, 0.95]);
   const tolerancia = por(dificultad, [0.2, 0.15, 0.11]);
@@ -123,7 +125,9 @@ export default function Hamburguesa({ config, enviarPuntaje, dia }: PropsJuego<C
       s.lastX = lastX;
       s.cx = (lastX + g.W / 2) / 2;
       s.amp = recorrido * (g.W / 2 - g.pw / 2);
-      s.vel = velocidad * (1 + 0.05 * idx);
+      const rapida = idx >= pisos - rapidas;
+      s.vel = velocidad * (1 + 0.05 * idx) * (rapida ? 1.7 : 1);
+      if (rapida && idx === pisos - rapidas) decir('¡Ronda rápida!');
       s.t = idx % 2 === 0 ? -Math.PI / 2 : Math.PI / 2;
       s.x = s.cx + s.amp * Math.sin(s.t);
       setActual(idx);

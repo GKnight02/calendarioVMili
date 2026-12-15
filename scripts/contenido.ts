@@ -40,7 +40,7 @@ export const CAMPOS: Record<string, Campos> = {
   sopaletras: { obligatorios: ['enunciado', 'palabras'], opcionales: ['tamano', 'semilla', 'direcciones'], habilidad: true },
   rompecabezas: { obligatorios: ['enunciado'], opcionales: ['imagen', 'sprite', 'piezas'], habilidad: true },
   panqueques: { obligatorios: ['enunciado'], opcionales: ['meta'], habilidad: true },
-  hamburguesa: { obligatorios: ['enunciado'], opcionales: ['pisos'], habilidad: true },
+  hamburguesa: { obligatorios: ['enunciado'], opcionales: ['pisos', 'rapidas'], habilidad: true },
   polluelo: { obligatorios: ['enunciado'], opcionales: [], habilidad: true },
   ramo: { obligatorios: ['enunciado'], opcionales: ['ramos'], habilidad: true },
   peluchera: { obligatorios: ['enunciado'], opcionales: ['pedido', 'intentos'], habilidad: true },

@@ -44,7 +44,7 @@ import { conejo, gato, pato, ositoDorado } from './peluches';
 import { gallina, polluelo, polluelo_paso, polluelo_salto } from './granja';
 import { boleto, claqueta, palomitas, refresco } from './cine';
 import { casitaJardin, perroLunar } from './escenas';
-import { arbolito, arbolitoB, baston, calcetin, campana, muneco, nieve } from './navidad';
+import { arbolito, arbolitoB, baston, calcetin, campana, muneco, nieve, reno, trineo } from './navidad';
 import { CUADROS_CABALLERO } from './caballero';
 import { frasco, mariposa, toalla, vela, velaApagada } from './spa';
 import { copa, cuchillo, jarra, mano, pan, salsero, servilleta } from './cena';
@@ -175,6 +175,8 @@ export const SPRITES: Record<string, Dibujo> = {
   // adornos navideños del estante
   arbolito,
   arbolito_b: arbolitoB,
+  reno,
+  trineo,
   muneco,
   calcetin,
   baston,

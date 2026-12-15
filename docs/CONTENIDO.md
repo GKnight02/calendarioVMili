@@ -148,7 +148,7 @@ En `diferencias`, las zonas (o los cambios del dibujo) van en `config` y el nave
 | 3 | ordenar | Tu ranking dulce | Vale por un chocolate a elegir (Sublime, Triángulo, Princesa o Vizio) |
 | 4 | memoria | Parejas en flor (16 parejas) | Vale por un abrazo de 1 minuto |
 | 5 | pregunta | Adivina quién canta (en espera) | Vale por un masaje de manos de 10 minutos |
-| 6 | sopaletras | Todo lo que te gusta (12 palabras) | Vale por un desayuno |
+| 6 | sopaletras | Todo lo que te gusta (16 palabras) | Vale por un desayuno |
 | 7 | ramo | Ramos a pedido (4 ramos) | Vale por una bolsa de gomitas |
 | 8 | rompecabezas | Un perrito en 25 piezas | Vale por un crepe |
 | 9 | polluelo | Mamá gallina | Vale por una cajita de Ferrero Rocher |
@@ -333,15 +333,15 @@ Parte 3: audio (`audio` dentro de la parte): pon el fragmento en `public/media` 
   "tipo": "sopaletras",
   "config": {
     "ambiente": "mercado",
-    "enunciado": "Encuentra las 12 palabras",
-    "tamano": 12,
+    "enunciado": "Encuentra las 16 palabras",
+    "tamano": 15,
     "semilla": 6,
-    "direcciones": ["horizontal", "vertical"],
-    "palabras": ["FRESA", "PAPAYA", "CREPE", "GIRASOL", "FERRERO", "TULIPAN", "ROSA", "COCO", "BOMBON", "GOMITAS", "CHOCOLATE", "PRINCESA"]
+    "direcciones": ["horizontal", "vertical", "diagonal"],
+    "palabras": ["FRESA", "PAPAYA", "CREPE", "GIRASOL", "FERRERO", "TULIPAN", "ROSA", "COCO", "BOMBON", "GOMITAS", "CHOCOLATE", "PRINCESA", "ROCHER", "MARGARITA", "CARAMELO", "PASTEL"]
   },
   "respuestas": null,
   "pistas": null,
-  "puntaje_min": 12,
+  "puntaje_min": 16,
   "premio": "Vale por un desayuno",
   "premio_sprite": "taza",
   "media_premio": null,
@@ -789,7 +789,7 @@ gas ═┐┬┤─┐│                gas ═┘┴┤─┐│
 
 Una grúa balancea cada ingrediente (pan, carne, queso, tomate, lechuga...) y hay que soltarlo justo sobre la pila.
 Centrado es "perfecto"; algo desviado se acomoda y la pila tambalea; muy de lado se cae de la mesa y cuesta una
-vida (3 en media). Con `pisos: 8` la partida dura poco más de un minuto. El pan de arriba cierra la hamburguesa.
+vida (3 en media). Con `pisos: 11` y `rapidas: 3` las últimas 3 capas forman una ronda rápida (la grúa va mucho más veloz). El pan de arriba cierra la hamburguesa.
 Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
 
 ```json
@@ -800,11 +800,12 @@ Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
   "config": {
     "ambiente": "hamburgueseria",
     "enunciado": "Apila los ingredientes sin que se caiga",
-    "pisos": 8
+    "pisos": 11,
+    "rapidas": 3
   },
   "respuestas": null,
   "pistas": [],
-  "puntaje_min": 8,
+  "puntaje_min": 11,
   "premio": "Vale por una hamburguesa",
   "premio_sprite": "hamburguesa",
   "media_premio": null,

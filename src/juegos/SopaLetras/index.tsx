@@ -17,17 +17,17 @@ type Hallada = { palabra: string; celdas: number[] };
 export default function SopaLetras({ config, enviarPuntaje, dia }: PropsJuego<Config>) {
   const palabras = useMemo(() => (config.palabras ?? []).map(limpiar).filter((p) => p.length > 1), [config.palabras]);
   const { dificultad } = useJuego();
-  const pedido = Math.min(14, Math.max(config.tamano ?? 9, ...palabras.map((p) => p.length)));
+  const pedido = Math.min(16, Math.max(config.tamano ?? 9, ...palabras.map((p) => p.length)));
   const clave = `${(config.direcciones ?? []).join()}|${dificultad}`;
-  // Si las palabras no caben en el tamaño pedido, el tablero crece (hasta 14) en vez de quedar imposible.
+  // Si las palabras no caben en el tamaño pedido, el tablero crece (hasta 16) en vez de quedar imposible.
   const { letras, tamano } = useMemo(() => {
     const semilla = config.semilla ?? semillaDe(palabras.join()) + dia;
     const pasos = direccionesDe(config.direcciones, dificultad);
-    for (let t = pedido; t <= 14; t++) {
+    for (let t = pedido; t <= 16; t++) {
       const g = generar(palabras, t, semilla, pasos);
       if (g) return { letras: g, tamano: t };
     }
-    return { letras: generar(palabras, 14, semilla, [[1, 0], [0, 1]]) ?? Array<string>(14 * 14).fill('A'), tamano: 14 };
+    return { letras: generar(palabras, 16, semilla, [[1, 0], [0, 1]]) ?? Array<string>(16 * 16).fill('A'), tamano: 16 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [palabras, pedido, dia, config.semilla, clave]);
 
