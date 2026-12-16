@@ -353,34 +353,6 @@
   50% { translate: 0 calc(var(--u) * -0.25); }
 }
 
-/* Entrada al parque */
-.arco {
-  position: absolute;
-  left: 264vw;
-  bottom: calc(var(--u) * 4);
-  width: calc(var(--u) * 14);
-  height: calc(var(--u) * 11);
-}
-.arco i {
-  position: absolute;
-  bottom: 0;
-  width: calc(var(--u) * 1.6);
-  height: 100%;
-  background: color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 55%), var(--azul-noche));
-  box-shadow: inset calc(var(--u) * -0.4) 0 0 color-mix(in srgb, var(--noche) 30%, transparent);
-}
-.arco i:first-child { left: 0; }
-.arco i:nth-child(2) { right: 0; }
-.arco b {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--u) * 1.4);
-  background: color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 55%), var(--azul-noche));
-  background-image: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 1.1), color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 100%), transparent) calc(var(--u) * 1.1) calc(var(--u) * 1.6));
-}
-
 /* ---------- Cerca: el parque ---------- */
 .cesped {
   position: absolute;
@@ -392,68 +364,6 @@
     color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 60% + 14%), var(--noche)) 0 calc(var(--u) * 2.4),
     color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 45% + 8%), var(--noche)) calc(var(--u) * 2.4)
   );
-}
-.sendero {
-  position: absolute;
-  left: 272vw;
-  bottom: calc(var(--u) * 3.4);
-  width: 128vw;
-  height: calc(var(--u) * 1.2);
-  background: color-mix(in srgb, var(--crema) calc(var(--dia, 1) * 45% + 12%), var(--noche));
-}
-.banca {
-  position: absolute;
-  bottom: calc(var(--u) * 4.4);
-  width: calc(var(--u) * 5);
-  height: calc(var(--u) * 2.4);
-  background:
-    linear-gradient(var(--madera), var(--madera)) 0 0 / 100% 24% no-repeat,
-    linear-gradient(var(--madera), var(--madera)) 0 62% / 100% 22% no-repeat,
-    linear-gradient(var(--noche), var(--noche)) 8% 100% / 8% 40% no-repeat,
-    linear-gradient(var(--noche), var(--noche)) 92% 100% / 8% 40% no-repeat;
-  filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
-}
-.flor {
-  position: absolute;
-  width: calc(var(--u) * 0.5);
-  height: calc(var(--u) * var(--h));
-  background:
-    linear-gradient(var(--fl), var(--fl)) 50% 0 / 100% 38% no-repeat,
-    linear-gradient(var(--hoja), var(--hoja)) 50% 100% / 30% 62% no-repeat;
-  transform-origin: bottom;
-  animation: mecer 3.2s var(--ola) infinite alternate;
-}
-.flor0 { --fl: var(--fresa); }
-.flor1 { --fl: var(--girasol); animation-delay: -1s; }
-.flor2 { --fl: var(--hueso); animation-delay: -2s; }
-@keyframes mecer {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(6deg); }
-}
-.estanque {
-  position: absolute;
-  left: 324vw;
-  bottom: calc(var(--u) * 0.4);
-  width: 22vw;
-  height: calc(var(--u) * 2.4);
-  background: color-mix(in srgb, var(--azul) calc(var(--dia, 1) * 55% + 10%), var(--azul-noche));
-  box-shadow: inset 0 calc(var(--u) * 0.4) 0 color-mix(in srgb, var(--azul-claro) 25%, transparent);
-  overflow: hidden;
-}
-.estanque i {
-  position: absolute;
-  left: 40%;
-  height: calc(var(--u) * 0.3);
-  background: var(--hueso);
-  opacity: calc(var(--n, 0) * 0.8);
-  animation: reflejo 3s var(--ola) infinite alternate;
-}
-.estanque i:nth-child(1) { top: 25%; width: 20%; }
-.estanque i:nth-child(2) { top: 50%; width: 12%; left: 44%; animation-delay: -1s; }
-.estanque i:nth-child(3) { top: 75%; width: 6%; left: 47%; animation-delay: -2s; }
-@keyframes reflejo {
-  from { transform: translateX(-30%); }
-  to { transform: translateX(30%); }
 }
 .perro {
   position: absolute;
@@ -553,7 +463,7 @@
   .mata, .estela, .charco { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gira, .cabina, .coche, .peaton, .flor, .estanque i, .torre s, .cono, .luces { animation: none; }
+  .gira, .cabina, .coche, .peaton, .torre s, .cono, .luces { animation: none; }
   .capa { transition: none; animation: none; }
   .avion, .helicoptero, .globo, .bandada, .bandada i, .tren, .brazo, .cable, .vapor i, .cartel, .sirena, .rueda, .palomas i, .sRojo, .sAmbar, .sVerde, .bici { animation: none; }
 }

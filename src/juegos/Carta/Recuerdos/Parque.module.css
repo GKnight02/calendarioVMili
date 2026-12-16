@@ -1,0 +1,469 @@
+/* El parque: todo se mide en --up desde el centro de la plaza (como el óvalo, nunca más ancho que la pantalla) */
+.parque,
+.fondoParque {
+  --up: min(var(--u), 1.6vw);
+  --pino: color-mix(in srgb, color-mix(in srgb, var(--caramelo) 70%, var(--girasol-oscuro)) calc(var(--dia, 1) * 62% + 22%), var(--noche));
+  --pinoClaro: color-mix(in srgb, var(--girasol) calc(var(--dia, 1) * 22% + 6%), var(--pino));
+  --pinoSombra: color-mix(in srgb, var(--noche) 38%, var(--pino));
+  --hierro: color-mix(in srgb, var(--noche) 94%, var(--azul-noche));
+  --concreto: color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 45% + 18%), var(--azul-noche));
+  --flor: color-mix(in srgb, var(--fresa) 60%, var(--girasol-oscuro));
+  --corteza: color-mix(in srgb, color-mix(in srgb, var(--caramelo) 52%, var(--crema)) calc(var(--dia, 1) * 55% + 25%), var(--noche));
+  --hojaOscura: color-mix(in srgb, color-mix(in srgb, var(--hoja) 78%, var(--noche)) calc(var(--dia, 1) * 55% + 28%), var(--noche));
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.parque {
+  left: 350vw;
+  bottom: 0;
+}
+.fondoParque {
+  left: 275vw;
+  bottom: calc(var(--u) * 5.2);
+}
+
+/* ---------- Plaza de concreto con pétalos caídos ---------- */
+.plaza {
+  position: absolute;
+  left: calc(var(--up) * -34);
+  bottom: calc(var(--up) * 0.8);
+  width: calc(var(--up) * 68);
+  height: calc(var(--up) * 5);
+  background:
+    linear-gradient(90deg, transparent 0 9px, var(--flor) 9px 13px, transparent 13px) 0 28% / 71px 4px repeat-x,
+    linear-gradient(90deg, transparent 0 21px, var(--flor) 21px 24px, transparent 24px) 0 52% / 53px 3px repeat-x,
+    linear-gradient(90deg, transparent 0 5px, var(--flor) 5px 9px, transparent 9px) 0 76% / 97px 4px repeat-x,
+    linear-gradient(90deg, transparent 0 30px, color-mix(in srgb, var(--girasol-oscuro) 80%, var(--flor)) 30px 33px, transparent 33px) 0 40% / 83px 3px repeat-x,
+    var(--concreto);
+  clip-path: polygon(14% 100%, 14% 78%, 5% 78%, 5% 52%, 0 52%, 0 30%, 6% 30%, 6% 14%, 16% 14%, 16% 0, 84% 0, 84% 14%, 94% 14%, 94% 30%, 100% 30%, 100% 52%, 95% 52%, 95% 78%, 86% 78%, 86% 100%);
+  box-shadow:
+    inset 0 calc(var(--up) * 0.5) 0 color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 25%), transparent),
+    inset 0 calc(var(--up) * -0.6) 0 color-mix(in srgb, var(--noche) 22%, transparent);
+}
+.sombraSuelo {
+  position: absolute;
+  left: calc(var(--up) * -27);
+  bottom: calc(var(--up) * 1);
+  width: calc(var(--up) * 54);
+  height: calc(var(--up) * 3.6);
+  background: color-mix(in srgb, var(--noche) 22%, transparent);
+  clip-path: polygon(6% 0, 94% 0, 100% 40%, 96% 100%, 4% 100%, 0 40%);
+}
+
+/* ---------- Pérgola: postes, techo blanco y viga ---------- */
+.posteTras,
+.posteFrente {
+  position: absolute;
+  left: calc(var(--up) * var(--x) - var(--up) * 0.6);
+}
+.posteTras {
+  bottom: calc(var(--up) * 3.8);
+  width: calc(var(--up) * 1);
+  height: calc(var(--up) * 7.2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pinoClaro) 80%, var(--noche)) 0 30%, color-mix(in srgb, var(--pino) 78%, var(--noche)) 30% 72%, color-mix(in srgb, var(--pinoSombra) 80%, var(--noche)) 72%);
+}
+.posteFrente {
+  bottom: calc(var(--up) * 2);
+  width: calc(var(--up) * 1.5);
+  height: calc(var(--up) * 9.6);
+  background: linear-gradient(90deg, var(--pinoClaro) 0 28%, var(--pino) 28% 70%, var(--pinoSombra) 70%);
+}
+/* Los postes se ensanchan donde se unen en dos tablones, como en las fotos */
+.posteFrente::before {
+  content: '';
+  position: absolute;
+  left: 38%;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--up) * 0.14);
+  background: color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.posteFrente::after {
+  content: '';
+  position: absolute;
+  left: -40%;
+  bottom: 0;
+  width: 180%;
+  height: calc(var(--up) * 0.9);
+  background: var(--concreto);
+  box-shadow: inset 0 calc(var(--up) * -0.3) 0 color-mix(in srgb, var(--noche) 25%, transparent);
+}
+.techo {
+  position: absolute;
+  left: calc(var(--up) * -30);
+  bottom: calc(var(--up) * 10.4);
+  width: calc(var(--up) * 60);
+  height: calc(var(--up) * 3);
+  clip-path: polygon(0 100%, 7% 0, 93% 0, 100% 100%);
+  background:
+    linear-gradient(color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 60% + 20%), transparent), transparent) 0 0 / 100% 22% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--up) * 5.4), var(--pino) calc(var(--up) * 5.4) calc(var(--up) * 5.9)),
+    color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 12%), color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 45% + 30%), var(--azul-noche)));
+}
+.viga {
+  position: absolute;
+  left: calc(var(--up) * -30);
+  bottom: calc(var(--up) * 9.9);
+  width: calc(var(--up) * 60);
+  height: calc(var(--up) * 0.9);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--up) * 5.4), color-mix(in srgb, var(--noche) 55%, transparent) calc(var(--up) * 5.4) calc(var(--up) * 5.9)),
+    linear-gradient(var(--pinoClaro) 0 28%, var(--pino) 28%);
+  box-shadow: 0 calc(var(--up) * 0.4) 0 color-mix(in srgb, var(--noche) 30%, transparent);
+}
+
+/* ---------- Bancas: hierro negro con listones de madera ---------- */
+.banco {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * var(--y));
+  width: calc(var(--up) * 8 * var(--s));
+  height: calc(var(--up) * 3.2 * var(--s));
+  background:
+    linear-gradient(var(--pino), var(--pino)) 0 4% / 100% 13% no-repeat,
+    linear-gradient(var(--pinoClaro), var(--pinoClaro)) 0 24% / 100% 13% no-repeat,
+    linear-gradient(var(--pino), var(--pino)) 0 48% / 100% 14% no-repeat,
+    linear-gradient(var(--hierro), var(--hierro)) 5% 0 / 5% 66% no-repeat,
+    linear-gradient(var(--hierro), var(--hierro)) 95% 0 / 5% 66% no-repeat,
+    linear-gradient(var(--hierro), var(--hierro)) 8% 100% / 8% 44% no-repeat,
+    linear-gradient(var(--hierro), var(--hierro)) 92% 100% / 8% 44% no-repeat,
+    linear-gradient(var(--hierro), var(--hierro)) 0 100% / 22% 12% no-repeat,
+    linear-gradient(var(--hierro), var(--hierro)) 100% 100% / 22% 12% no-repeat;
+}
+
+/* ---------- Gente ---------- */
+.persona {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * var(--y));
+  width: calc(var(--up) * 1.4);
+  height: calc(var(--up) * 2.6);
+  background:
+    linear-gradient(var(--hierro), var(--hierro)) 50% 0 / 78% 30% no-repeat,
+    linear-gradient(var(--c), var(--c)) 50% 34% / 100% 44% no-repeat,
+    linear-gradient(var(--azul-noche), var(--azul-noche)) 0 100% / 100% 24% no-repeat;
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+}
+.sentada { animation: respirarP 4.5s var(--ola) infinite alternate; transform-origin: 50% 100%; }
+@keyframes respirarP {
+  to { transform: scaleY(1.04); }
+}
+/* El niño con la camiseta blanca con franja roja cruza la plaza */
+.nino {
+  position: absolute;
+  left: calc(var(--up) * -16);
+  bottom: calc(var(--up) * 1.6);
+  width: calc(var(--up) * 1.1);
+  height: calc(var(--up) * 2.2);
+  background:
+    linear-gradient(var(--crema), var(--crema)) 50% 0 / 62% 26% no-repeat,
+    linear-gradient(135deg, var(--hueso) 0 34%, var(--fresa) 34% 66%, var(--hueso) 66%) 50% 30% / 100% 44% no-repeat,
+    linear-gradient(var(--noche), var(--noche)) 50% 100% / 70% 26% no-repeat;
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+  animation: cruzarPlaza 30s linear infinite, boteP 0.5s steps(1) infinite;
+}
+@keyframes cruzarPlaza {
+  0% { transform: translateX(0) scaleX(1); }
+  49.9% { transform: translateX(calc(var(--up) * 30)) scaleX(1); }
+  50% { transform: translateX(calc(var(--up) * 30)) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(-1); }
+}
+@keyframes boteP {
+  50% { translate: 0 calc(var(--up) * -0.2); }
+}
+
+/* ---------- Flamboyán ---------- */
+.flam {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * var(--b));
+  width: calc(var(--up) * var(--w));
+  height: calc(var(--up) * var(--h));
+}
+.follaje {
+  position: absolute;
+  clip-path: var(--escalon);
+  background: color-mix(in srgb, color-mix(in srgb, var(--hoja) calc(100% - var(--t) * 35%), var(--azul)) calc(var(--dia, 1) * 55% + 22%), var(--noche));
+  box-shadow: inset calc(var(--up) * -0.8) calc(var(--up) * -0.8) 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.racimo {
+  position: absolute;
+  width: calc(var(--up) * var(--s) * 1.2);
+  height: calc(var(--up) * var(--s));
+  clip-path: var(--escalon);
+  background: color-mix(in srgb, var(--flor) calc(var(--dia, 1) * 30% + 70%), var(--noche));
+  box-shadow:
+    inset calc(var(--up) * 0.4) calc(var(--up) * 0.4) 0 color-mix(in srgb, var(--girasol) calc(var(--dia, 1) * 55% + 10%), transparent),
+    inset calc(var(--up) * -0.4) calc(var(--up) * -0.4) 0 color-mix(in srgb, var(--noche) 30%, transparent);
+  text-decoration: none;
+  animation: flamear 6s var(--ola) infinite alternate;
+}
+@keyframes flamear {
+  from { transform: translate(0, 0); }
+  to { transform: translate(calc(var(--up) * 0.3), calc(var(--up) * 0.15)); }
+}
+.vaina {
+  position: absolute;
+  width: calc(var(--up) * 0.28);
+  background: color-mix(in srgb, color-mix(in srgb, var(--madera) 72%, var(--violeta)) calc(var(--dia, 1) * 55% + 30%), var(--noche));
+  transform-origin: 50% 0;
+  animation: colgar 5s var(--ola) infinite alternate;
+}
+@keyframes colgar {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.tronco {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * var(--b));
+  width: 0;
+  height: 0;
+}
+.tronco i {
+  position: absolute;
+  left: calc(var(--up) * var(--w) * -0.5);
+  bottom: 0;
+  width: calc(var(--up) * var(--w));
+  height: calc(var(--up) * var(--h));
+  background:
+    repeating-linear-gradient(0deg, transparent 0 calc(var(--up) * 2.2), color-mix(in srgb, var(--noche) 28%, transparent) calc(var(--up) * 2.2) calc(var(--up) * 2.4)),
+    linear-gradient(90deg, color-mix(in srgb, var(--crema) calc(var(--dia, 1) * 18%), var(--corteza)) 0 26%, var(--corteza) 26% 66%, color-mix(in srgb, var(--noche) 35%, var(--corteza)) 66%);
+}
+.tronco b {
+  position: absolute;
+  left: calc(var(--up) * var(--w) * -0.36);
+  bottom: calc(var(--up) * var(--h) * 0.86);
+  width: calc(var(--up) * var(--w) * 0.72);
+  height: calc(var(--up) * var(--l));
+  transform-origin: 50% 100%;
+  transform: rotate(var(--a));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--crema) calc(var(--dia, 1) * 14%), var(--corteza)) 0 30%, var(--corteza) 30% 70%, color-mix(in srgb, var(--noche) 35%, var(--corteza)) 70%);
+}
+
+/* Árbol oscuro del primer plano, con el tronco encalado */
+.arbolIzq {
+  position: absolute;
+  left: calc(var(--up) * -42);
+  bottom: calc(var(--up) * 2.4);
+  width: calc(var(--up) * 17);
+  height: calc(var(--up) * 30);
+}
+.troncoIzq {
+  position: absolute;
+  left: 38%;
+  bottom: 0;
+  width: 17%;
+  height: 46%;
+  background:
+    linear-gradient(color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 70% + 12%), var(--azul-noche)) 0 55%, var(--corteza) 55%);
+  box-shadow: inset calc(var(--up) * -0.5) 0 0 color-mix(in srgb, var(--noche) 28%, transparent);
+}
+.copaIzq {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26%;
+  height: 56%;
+  clip-path: var(--escalon);
+  background: var(--hojaOscura);
+  box-shadow: inset calc(var(--up) * -1) calc(var(--up) * -1) 0 color-mix(in srgb, var(--noche) 35%, transparent);
+}
+.copaIzq2 {
+  left: 18%;
+  right: 4%;
+  bottom: 56%;
+  height: 40%;
+  background: color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 20% + 8%), var(--hojaOscura));
+}
+
+/* ---------- Farolas negras con panel solar ---------- */
+.lampara {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * var(--y));
+  width: 0;
+  height: calc(var(--up) * var(--h));
+}
+.poste {
+  position: absolute;
+  left: calc(var(--up) * -0.17);
+  bottom: 0;
+  width: calc(var(--up) * 0.34);
+  height: 100%;
+  background: var(--hierro);
+}
+.tapa {
+  position: absolute;
+  top: calc(var(--up) * -0.5);
+  left: calc(var(--up) * -1.5);
+  width: calc(var(--up) * 3);
+  height: calc(var(--up) * 0.55);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  background: linear-gradient(color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 30% + 6%), var(--hierro)) 0 30%, var(--hierro) 30%);
+}
+.luz {
+  position: absolute;
+  top: calc(var(--up) * 0.05);
+  left: calc(var(--up) * -0.9);
+  width: calc(var(--up) * 1.8);
+  height: calc(var(--up) * 0.32);
+  background: color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 100%), var(--hierro));
+  box-shadow: 0 0 calc(var(--n, 0) * var(--up) * 2) color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 60%), transparent);
+  text-decoration: none;
+  transition: background 800ms;
+}
+.cono {
+  position: absolute;
+  top: calc(var(--up) * 0.3);
+  left: calc(var(--up) * -3.4);
+  width: calc(var(--up) * 6.8);
+  height: calc(100% - var(--up) * 0.3);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  background: color-mix(in srgb, var(--girasol) 20%, transparent);
+  opacity: calc(var(--n, 0) * 1);
+}
+.charco {
+  position: absolute;
+  bottom: calc(var(--up) * -1);
+  left: calc(var(--up) * -3.6);
+  width: calc(var(--up) * 7.2);
+  height: calc(var(--up) * 1.1);
+  clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+  background: color-mix(in srgb, var(--girasol) 36%, transparent);
+  opacity: calc(var(--n, 0) * 1);
+  animation: charcoP 3.2s var(--ola) infinite alternate;
+}
+@keyframes charcoP {
+  from { transform: scaleX(0.85); }
+  to { transform: scaleX(1.12); }
+}
+
+/* =====================================================================
+   Detrás de la plaza (capa media)
+   ===================================================================== */
+.edificio {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: 0;
+  width: calc(var(--up) * var(--w));
+  height: calc(var(--up) * var(--h));
+  background:
+    linear-gradient(color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 55% + 15%), var(--noche)), color-mix(in srgb, var(--caramelo) calc(var(--dia, 1) * 55% + 15%), var(--noche))) 0 0 / 100% calc(var(--up) * 0.8) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--up) * 1.5), color-mix(in srgb, var(--girasol) calc(var(--n, 0) * 80%), color-mix(in srgb, var(--azul-claro) calc(var(--dia, 1) * 40%), var(--azul-noche))) calc(var(--up) * 1.5) calc(var(--up) * 2.6), transparent calc(var(--up) * 2.6) calc(var(--up) * 4)) 0 calc(var(--up) * 2.4) / 100% calc(var(--up) * 1.3) no-repeat,
+    color-mix(in srgb, #f6e3dc calc(var(--dia, 1) * 55% + 12%), var(--azul-noche));
+  box-shadow: inset calc(var(--up) * -0.6) 0 0 color-mix(in srgb, var(--noche) 18%, transparent);
+}
+/* Techo de la losa: paneles claros sobre postes negros */
+.techoCancha {
+  position: absolute;
+  left: calc(var(--up) * -34);
+  bottom: calc(var(--up) * 3);
+  width: calc(var(--up) * 30);
+  height: calc(var(--up) * 5);
+}
+.techoCancha i:nth-child(1) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--up) * 0.9);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 40% + 20%), var(--azul-noche)) 0 calc(var(--up) * 2.2), var(--hierro) calc(var(--up) * 2.2) calc(var(--up) * 2.5));
+}
+.techoCancha i:nth-child(2),
+.techoCancha i:nth-child(3) {
+  position: absolute;
+  top: calc(var(--up) * 0.9);
+  bottom: 0;
+  width: calc(var(--up) * 0.3);
+  background: var(--hierro);
+}
+.techoCancha i:nth-child(2) { left: 6%; }
+.techoCancha i:nth-child(3) { right: 6%; }
+.porteria {
+  position: absolute;
+  left: calc(var(--up) * 20);
+  bottom: calc(var(--up) * 2.6);
+  width: calc(var(--up) * 6);
+  height: calc(var(--up) * 4.6);
+  border: calc(var(--up) * 0.28) solid color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 70% + 20%), var(--azul-noche));
+  border-bottom: 0;
+  background: repeating-linear-gradient(45deg, transparent 0 calc(var(--up) * 0.4), color-mix(in srgb, var(--hueso) 22%, transparent) calc(var(--up) * 0.4) calc(var(--up) * 0.5));
+}
+/* El muro rojo con la franja blanca y los postes azules */
+.muro {
+  position: absolute;
+  left: calc(var(--up) * -44);
+  bottom: 0;
+  width: calc(var(--up) * 88);
+  height: calc(var(--up) * 3.4);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--up) * 17), color-mix(in srgb, var(--azul) calc(var(--dia, 1) * 60% + 20%), var(--noche)) calc(var(--up) * 17) calc(var(--up) * 17.8)),
+    linear-gradient(color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 60% + 20%), var(--azul-noche)) 0 14%, transparent 14%),
+    color-mix(in srgb, var(--fresa) calc(var(--dia, 1) * 55% + 20%), var(--noche));
+  box-shadow: inset 0 calc(var(--up) * -0.5) 0 color-mix(in srgb, var(--noche) 28%, transparent);
+}
+.chico {
+  position: absolute;
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * 3.4);
+  width: calc(var(--up) * 0.9);
+  height: calc(var(--up) * 1.9);
+  background:
+    linear-gradient(var(--crema), var(--crema)) 50% 0 / 62% 28% no-repeat,
+    linear-gradient(var(--c), var(--c)) 50% 34% / 100% 42% no-repeat,
+    linear-gradient(var(--noche), var(--noche)) 50% 100% / 70% 24% no-repeat;
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+  animation: saltito 0.9s steps(1) infinite;
+}
+.chico:nth-of-type(odd) { animation-delay: -0.4s; }
+@keyframes saltito {
+  50% { translate: 0 calc(var(--up) * -0.4); }
+}
+
+/* Sauce llorón: cortina de hebras pálidas que se mece */
+.sauce {
+  position: absolute;
+  left: calc(var(--up) * -20);
+  bottom: calc(var(--up) * 2.6);
+  width: calc(var(--up) * 24);
+  height: calc(var(--up) * 17);
+  --sauceC: color-mix(in srgb, color-mix(in srgb, var(--hoja) 58%, var(--crema)) calc(var(--dia, 1) * 50% + 28%), var(--noche));
+}
+.troncoSauce {
+  position: absolute;
+  left: 43%;
+  bottom: 0;
+  width: 14%;
+  height: 44%;
+  background: linear-gradient(color-mix(in srgb, var(--hueso) calc(var(--dia, 1) * 60% + 12%), var(--azul-noche)) 0 40%, var(--corteza) 40%);
+}
+.copaSauce {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 56%;
+  clip-path: var(--escalon);
+  background: var(--sauceC);
+  box-shadow: inset calc(var(--up) * -0.9) calc(var(--up) * -0.9) 0 color-mix(in srgb, var(--noche) 28%, transparent);
+}
+.sauce s {
+  position: absolute;
+  width: calc(var(--up) * 0.8);
+  background: color-mix(in srgb, var(--sauceC) calc(100% - var(--t) * 30%), var(--hueso));
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
+  transform-origin: 50% 0;
+  animation: colgarSauce 6s var(--ola) infinite alternate;
+  text-decoration: none;
+}
+@keyframes colgarSauce {
+  from { transform: skewX(-4deg); }
+  to { transform: skewX(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sentada, .nino, .racimo, .vaina, .charco, .chico, .sauce s { animation: none; }
+}

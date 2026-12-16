@@ -302,7 +302,7 @@
 .hojas i {
   position: absolute;
   top: -4vh;
-  background: var(--caramelo);
+  background: color-mix(in srgb, var(--fresa) 60%, var(--girasol-oscuro));
   animation: caer 14s linear infinite;
 }
 .hojas .h1 { background: var(--fresa); }

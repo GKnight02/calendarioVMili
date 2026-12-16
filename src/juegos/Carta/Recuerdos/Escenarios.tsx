@@ -1,6 +1,7 @@
 import { memo, type CSSProperties } from 'react';
 import { Sprite } from '../../../sprites/Sprite';
 import estilos from './Escenarios.module.css';
+import { Parque, ParqueFondo } from './Parque';
 
 /**
  * Los lugares del recorrido, en tres capas que se desplazan a distinta velocidad (paralaje):
@@ -51,11 +52,6 @@ const ARBOLES = (() => {
   const r = azar(23);
   return Array.from({ length: 17 }, (_, i) => ({ x: 253 + i * 4.2 + r() * 2, s: 7 + r() * 6, tono: Math.round(r() * 10) / 10 }));
 })();
-const FLORES = (() => {
-  const r = azar(41);
-  return Array.from({ length: 46 }, () => ({ x: 274 + r() * 124, y: r() * 2.2, c: entre(r, 0, 2), h: 0.7 + r() * 0.8 }));
-})();
-
 
 /* ---------- Capa lejana ---------- */
 function LejosBase() {
@@ -152,6 +148,7 @@ function MedioBase() {
           <b className={estilos.brillo} />
         </div>
       ))}
+      <ParqueFondo />
     </div>
   );
 }
@@ -325,7 +322,6 @@ const Primero = memo(PrimeroBase);
 /* ---------- Capa cercana: la calle, el parque y lo que se mueve ---------- */
 function CercaBase() {
   const farolasCiudad = [10, 38, 66, 94, 122, 150];
-  const farolasParque = [286, 322, 362, 392];
   return (
     <div className={`${estilos.capa} ${estilos.cerca}`}>
       <div className={estilos.calle} />
@@ -362,28 +358,8 @@ function CercaBase() {
         </div>
       ))}
 
-      <div className={estilos.arco}>
-        <i />
-        <i />
-        <b />
-      </div>
-
       <div className={estilos.cesped} />
-      <div className={estilos.sendero} />
-      {farolasParque.map((x) => (
-        <Farola key={x} x={x} />
-      ))}
-      {[303, 355].map((x) => (
-        <div key={x} className={estilos.banca} style={{ left: `${x}vw` }} />
-      ))}
-      {FLORES.map((f, i) => (
-        <i key={i} className={`${estilos.flor} ${estilos[`flor${f.c}`]}`} style={{ left: `${f.x}vw`, bottom: `calc(var(--u) * ${0.5 + f.y})`, '--h': f.h } as CSSProperties} />
-      ))}
-      <div className={estilos.estanque}>
-        <i />
-        <i />
-        <i />
-      </div>
+      <Parque />
       <div className={estilos.perro}>
         <Sprite dibujo="perro_dormido" escala={3} />
       </div>
