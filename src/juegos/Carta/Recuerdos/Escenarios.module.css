@@ -1360,3 +1360,11 @@
   filter: brightness(calc(0.45 + var(--dia, 1) * 0.55));
 }
 .peaton5 { left: 214vw; --c: var(--azul); bottom: calc(var(--u) * 5.2); animation-duration: 34s, 0.46s; animation-delay: -12s, 0s; }
+
+/* ---------- Modo ligero (celulares) ---------- */
+/* La deriva anima una propiedad registrada: obliga a recalcular estilos en cada cuadro. */
+:global([data-ligero]) .capa { animation: none; }
+/* Cientos de ventanas animando fondo y resplandor cada vez que avanza el cielo: color directo, sin transición. */
+:global([data-ligero]) .edificio i { transition: none; box-shadow: none; }
+:global([data-ligero]) .foco { transition: none; }
+:global([data-ligero]) .globo::after { filter: none; }

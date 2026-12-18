@@ -153,3 +153,39 @@
   .balanceo, .flota, .brillo, .cuadro { animation: none; }
   .cuadro, .mundo { transition: none; }
 }
+
+/* ---------- Modo ligero (celulares): la profundidad se da con tamaño y opacidad, sin desenfoques ---------- */
+:global([data-ligero]) .cuadro {
+  animation-name: entraLigera;
+  transition: transform 1.8s var(--suave), opacity 1.8s var(--suave);
+}
+:global([data-ligero]) .edad1,
+:global([data-ligero]) .edad2,
+:global([data-ligero]) .edad3 { filter: none; }
+/* El cuadro que ya salió del todo (opacidad 0) no se dibuja, pero se apaga después de terminar su fundido. */
+:global([data-ligero]) .edad3 {
+  visibility: hidden;
+  transition: transform 1.8s var(--suave), opacity 1.8s var(--suave), visibility 0s linear 1.8s;
+}
+:global([data-ligero]) .balanceo { animation: none; }
+/* Solo el cuadro de primer plano flota y brilla; los que se alejan quedan quietos. */
+:global([data-ligero]) .edad1 .flota,
+:global([data-ligero]) .edad2 .flota,
+:global([data-ligero]) .edad3 .flota,
+:global([data-ligero]) .edad1 .brillo,
+:global([data-ligero]) .edad2 .brillo,
+:global([data-ligero]) .edad3 .brillo { animation: none; }
+/* La sombra difusa de 60 px es de lo más caro de pintar: queda la sombra dura de píxel. */
+:global([data-ligero]) .marco { box-shadow: var(--p) var(--p) 0 0 var(--noche); }
+:global([data-ligero]) .madera {
+  box-shadow:
+    inset 0 0 0 4px var(--caramelo),
+    inset 0 0 0 10px var(--crema),
+    var(--p) var(--p) 0 0 var(--noche);
+}
+@keyframes entraLigera {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--ex), var(--ey), -500px) rotateY(calc(var(--ry) * -4)) rotateZ(calc(var(--rz) * 6)) scale(0.7);
+  }
+}

@@ -347,3 +347,11 @@
   .estrellas i, .fugaz, .nubes i, .hazes i, .luciernagas i, .polvo i { animation: none; }
   .sol, .luna { transition: none; }
 }
+
+/* ---------- Modo ligero (celulares): mismas escenas, sin los efectos que más cuestan ----------
+   Se activa solo (data-ligero en la raíz); en PC no aplica nada de esto. */
+:global([data-ligero]) .estrellas i { box-shadow: none; }
+:global([data-ligero]) .luciernagas i { box-shadow: 0 0 8px var(--luz-girasol); }
+:global([data-ligero]) .luna { filter: none; }
+/* Los rayos giratorios de 80vmax son una capa enorme: queda el halo que respira. */
+:global([data-ligero]) .aura i { animation: respirar 7s var(--ola) infinite alternate; }

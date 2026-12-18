@@ -71,7 +71,10 @@ const CIUDAD_LEJOS = Array.from({ length: 16 }, (_, i) => ({ x: (i * 29 + 5) % 1
 const HOJAS = Array.from({ length: 9 }, (_, i) => ({ x: (i * 37 + 11) % 100, d: 11 + ((i * 5) % 9), r: -((i * 4) % 17), t: i % 2 ? 6 : 4, c: i % 3 }));
 const POLVO = Array.from({ length: 14 }, (_, i) => ({ x: (i * 67 + 13) % 100, d: 14 + ((i * 3) % 10), r: -((i * 7) % 20), t: i % 4 === 0 ? 4 : 2 }));
 
-function FondoBase({ paso }: { paso: number }) {
+/** En modo ligero se dibuja la mitad de las partículas (se reparten parejo por toda la pantalla). */
+const mitad = <T,>(lista: T[], ligero: boolean) => (ligero ? lista.filter((_, i) => i % 2 === 0) : lista);
+
+function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean }) {
   const progreso = paso / 200;
   const { bandas, estrellas, noche } = useMemo(() => cielo(progreso), [progreso]);
   // La cámara pasa de la ciudad al parque mientras ya es de noche.
@@ -103,11 +106,11 @@ function FondoBase({ paso }: { paso: number }) {
       <div className={estilos.cielo} />
 
       <div className={estilos.estrellas}>
-        {ESTRELLAS.map((e, i) => (
+        {mitad(ESTRELLAS, ligero).map((e, i) => (
           <i key={i} style={{ left: `${e.x}%`, top: `${e.y}%`, width: e.t, height: e.t, animationDuration: `${e.d}s`, animationDelay: `${e.r}s` }} />
         ))}
         <b className={estilos.fugaz} style={{ animationDelay: '3s' }} />
-        <b className={estilos.fugaz} style={{ animationDelay: '17s', top: '22%' }} />
+        {!ligero && <b className={estilos.fugaz} style={{ animationDelay: '17s', top: '22%' }} />}
       </div>
 
       {sol && <div className={estilos.sol} style={{ left: `${sol.x}%`, top: `${sol.y}%`, '--bajo': sol.bajo.toFixed(2) } as CSSProperties} />}
@@ -127,40 +130,42 @@ function FondoBase({ paso }: { paso: number }) {
       {luna && <div className={`${estilos.aura} ${estilos.auraLuna}`} style={{ left: `${luna.x}%`, top: `${luna.y}%` }}><i /></div>}
 
       <div className={estilos.bokehLejos}>
-        {CIUDAD_LEJOS.map((l, i) => (
+        {mitad(CIUDAD_LEJOS, ligero).map((l, i) => (
           <i key={i} className={estilos[`b${l.c}`]} style={{ left: `${l.x}%`, top: `${l.y}%`, animationDuration: `${l.d}s`, animationDelay: `${l.r}s` }} />
         ))}
       </div>
 
-      <div className={estilos.hazes}>
-        <i />
-        <i />
-        <i />
-      </div>
+      {!ligero && (
+        <div className={estilos.hazes}>
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
 
       <Cielo />
       <Lejos />
-      <div className={`${estilos.niebla} ${estilos.nieblaLejos}`}><i /><i /></div>
+      {!ligero && <div className={`${estilos.niebla} ${estilos.nieblaLejos}`}><i /><i /></div>}
       <Medio />
-      <div className={`${estilos.niebla} ${estilos.nieblaMedia}`}><i /><i /></div>
+      {!ligero && <div className={`${estilos.niebla} ${estilos.nieblaMedia}`}><i /><i /></div>}
       <Cerca />
-      <div className={estilos.sombraNubes}><i /><i /></div>
-      <div className={estilos.brillos}><i /></div>
+      {!ligero && <div className={estilos.sombraNubes}><i /><i /></div>}
+      {!ligero && <div className={estilos.brillos}><i /></div>}
       <Primero />
       <div className={estilos.hojas}>
-        {HOJAS.map((h, i) => (
+        {mitad(HOJAS, ligero).map((h, i) => (
           <i key={i} className={estilos[`h${h.c}`]} style={{ left: `${h.x}%`, width: h.t, height: h.t, animationDuration: `${h.d}s`, animationDelay: `${h.r}s` }} />
         ))}
       </div>
-      <div className={estilos.destello} />
+      {!ligero && <div className={estilos.destello} />}
 
       <div className={estilos.luciernagas}>
-        {LUCIERNAGAS.map((l, i) => (
+        {mitad(LUCIERNAGAS, ligero).map((l, i) => (
           <i key={i} style={{ left: `${l.x}%`, top: `${l.y}%`, animationDuration: `${l.d}s`, animationDelay: `${l.r}s`, '--mx': `${l.mx}vw` } as CSSProperties} />
         ))}
       </div>
       <div className={estilos.polvo}>
-        {POLVO.map((p, i) => (
+        {mitad(POLVO, ligero).map((p, i) => (
           <i key={i} style={{ left: `${p.x}%`, width: p.t, height: p.t, animationDuration: `${p.d}s`, animationDelay: `${p.r}s` }} />
         ))}
       </div>
@@ -170,5 +175,5 @@ function FondoBase({ paso }: { paso: number }) {
   );
 }
 
-/** Solo se vuelve a pintar cuando el cielo cambia de verdad (cada 0,5 % de la canción). */
+/** Solo se vuelve a pintar cuando el cielo cambia de verdad (cada 0,5 % de la canción; 1 % en modo ligero). */
 export const Fondo = memo(FondoBase);

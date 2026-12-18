@@ -63,3 +63,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tarjeta, .sale, .barras i { animation: none; }
 }
+
+/* Modo ligero: el velo ya es casi opaco, sin desenfocar lo que hay detrás */
+:global([data-ligero]) .tarjeta { backdrop-filter: none; }

@@ -1,7 +1,6 @@
-import type { CSSProperties } from 'react';
-import { FOTOS, FOTOS_DESDE_MS } from './fotos';
+import { memo, type CSSProperties } from 'react';
+import { FOTOS } from './fotos';
 import { Imagen } from './Imagen';
-import { indiceFoto } from './letra';
 import estilos from './Presentacion.module.css';
 
 /**
@@ -24,10 +23,10 @@ const COLOCACIONES: Colocacion[] = [
 /** Cuántos cuadros se ven a la vez: el actual y los que se van alejando hacia el fondo. */
 const VISIBLES = 3;
 
-export function Presentacion({ ms, finMs }: { ms: number; finMs: number }) {
-  const actual = indiceFoto(ms - FOTOS_DESDE_MS, FOTOS.length, finMs - FOTOS_DESDE_MS);
+/** `actual` es el índice de la foto que toca (-1 = todavía ninguna). Memo: no se repinta con cada refresco de la letra. */
+function PresentacionBase({ actual }: { actual: number }) {
   const cuadros = [];
-  for (let edad = VISIBLES; ms >= FOTOS_DESDE_MS && edad >= 0; edad--) {
+  for (let edad = VISIBLES; actual >= 0 && edad >= 0; edad--) {
     const i = actual - edad;
     if (i < 0) continue;
     const c = COLOCACIONES[i % COLOCACIONES.length];
@@ -61,3 +60,5 @@ export function Presentacion({ ms, finMs }: { ms: number; finMs: number }) {
     </div>
   );
 }
+
+export const Presentacion = memo(PresentacionBase);

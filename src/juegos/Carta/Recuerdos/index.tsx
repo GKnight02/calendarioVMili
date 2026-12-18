@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { BotonPixel } from '../../../componentes/BotonPixel/BotonPixel';
 import { tocar } from '../../../hooks/useSonido';
-import { AUDIO, DESFASE_LETRA_MS, FOTOS, LETRA_ESPANOL, LETRA_ORIGINAL} from './fotos';
-import { unirLetra, type LineaLetra } from './letra';
+import { AUDIO, DESFASE_LETRA_MS, FOTOS, FOTOS_DESDE_MS, LETRA_ESPANOL, LETRA_ORIGINAL } from './fotos';
+import { indiceFoto, unirLetra, type LineaLetra } from './letra';
+import { detectarLigero, pasoFondo, REFRESCO_MS, tocaRefrescar } from './ligero';
 import { Cierre } from './Cierre';
 import { Fondo } from './Fondo';
 import { Imagen } from './Imagen';
@@ -120,6 +121,8 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   }, []);
   const audio = useRef<HTMLAudioElement>(null);
   const letra = useLetra();
+  /** Celulares y equipos modestos: mismas escenas, menos efectos caros y letra con menos refrescos. */
+  const [ligero] = useState(detectarLigero);
   const [fase, setFase] = useState<Fase>('inicio');
   const [ms, setMs] = useState(0);
   const [pausa, setPausa] = useState(false);
@@ -137,15 +140,22 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   }
 
   const finMs = useMemo(() => (letra.lineas.length ? letra.lineas[letra.lineas.length - 1].ms : FIN_POR_DEFECTO_MS), [letra.lineas]);
+  // Qué foto toca (-1 = aún ninguna): Presentacion solo se vuelve a pintar cuando cambia, no en cada refresco.
+  const fotoActual = ms >= FOTOS_DESDE_MS ? indiceFoto(ms - FOTOS_DESDE_MS, FOTOS.length, finMs - FOTOS_DESDE_MS) : -1;
 
   useEffect(() => {
     if (fase !== 'reproduciendo') return;
     let raf = 0;
+    let ultimo = -Infinity;
+    const cada = ligero ? REFRESCO_MS.ligero : REFRESCO_MS.completo;
     const cuadro = () => {
       const a = audio.current;
       if (a) {
         const t = a.currentTime * 1000 - DESFASE_LETRA_MS;
-        setMs(t);
+        if (tocaRefrescar(t, ultimo, cada)) {
+          ultimo = t;
+          setMs(t);
+        }
         if (t >= finMs) {
           // Tras el último verso queda una pausa: se aprovecha para el cierre antes de la pizarra.
           setFase('cierre');
@@ -156,7 +166,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
     };
     raf = requestAnimationFrame(cuadro);
     return () => cancelAnimationFrame(raf);
-  }, [fase, finMs]);
+  }, [fase, finMs, ligero]);
 
   useEffect(() => {
     const a = audio.current;
@@ -202,7 +212,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   }
 
   return (
-    <div className={estilos.recuerdos}>
+    <div className={estilos.recuerdos} data-ligero={ligero ? '' : undefined}>
       <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} onEnded={alAcabarCancion} />
 
       {fase === 'inicio' && (
@@ -220,8 +230,8 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
       {(fase === 'reproduciendo' || fase === 'cierre') && (
         <>
           <div className={estilos.camara} ref={camara} onPointerMove={moverCamara}>
-            <Fondo paso={Math.round(Math.min(1, Math.max(0, ms / finMs)) * 200)} />
-            <Presentacion ms={ms} finMs={finMs} />
+            <Fondo paso={pasoFondo(ms / finMs, ligero)} ligero={ligero} />
+            <Presentacion actual={fotoActual} />
           </div>
           <Versos lineas={letra.lineas} ms={ms} />
           <Tarjeta ms={ms} />

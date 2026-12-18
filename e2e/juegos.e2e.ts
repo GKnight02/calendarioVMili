@@ -1250,8 +1250,30 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
     if (ultima) await p.captura(join(CAPTURAS, 'carta', '25-pagina-8-firma.png'));
     await p.clicTexto(siguiente);
   }
-  // Recuerdos: se prueba el salto directo a la pizarra y el visor de fotos.
-  await p.clicTexto('Saltar');
+  // Recuerdos: se reproduce de verdad. En celular entra el modo ligero y en compu el completo; en ambos se
+  // recorren las escenas (mensajes, fotos, noche, parque), la pizarra y el visor de fotos.
+  const celular = await p.js<boolean>(`innerWidth <= 700`);
+  const tag = celular ? 'celular' : 'compu';
+  await p.esperar(`${BOTON('Reproducir')} && !${BOTON('Reproducir')}.disabled`, 8000, 'el botón Reproducir');
+  await p.clicTexto('Reproducir');
+  expect(await p.js(`!!document.querySelector('[data-ligero]')`), 'modo ligero solo en celular').toBe(celular);
+  const hayAudio = await p.js<boolean>(`Number.isFinite(document.querySelector('audio').duration)`);
+  if (hayAudio) {
+    for (const [segundo, foto] of [[6, false], [30, true], [100, true], [140, true]] as const) {
+      await p.js(`(() => { const a = document.querySelector('audio'); a.currentTime = ${segundo}; a.play().catch(() => {}); })()`);
+      await p.pausa(2600);
+      if (foto) await p.esperar(`document.querySelectorAll('figure').length > 0`, 4000, `una foto a los ${segundo}s`);
+      await p.captura(join(CAPTURAS, 'carta', `25-recuerdos-${tag}-${segundo}s.png`));
+    }
+  }
+  await p.clicTexto('Ir a la pizarra');
+  await p.esperar(`document.body.innerText.includes('Tus recuerdos')`, 4000, 'la pizarra');
+  await p.captura(join(CAPTURAS, 'carta', `25-pizarra-${tag}.png`));
+  await p.clic(`document.querySelector('button[aria-label^="Recuerdo"], button[aria-label]:has(img)')`);
+  await p.esperar(`!!document.querySelector('[role=dialog]')`, 3000, 'el visor de fotos');
+  await p.tecla('Escape');
+  await p.esperar(`!document.querySelector('[role=dialog]')`, 3000, 'cerrar el visor');
+  await p.clicTexto('Continuar');
   await p.clicTexto('Recibir');
   return 'ganado';
 }

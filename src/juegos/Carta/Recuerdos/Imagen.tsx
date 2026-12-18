@@ -13,5 +13,5 @@ export function Imagen({ foto, className }: { foto: FotoRecuerdo; className?: st
       </span>
     );
   }
-  return <img className={className} src={foto.src} alt={foto.texto ?? ''} draggable={false} />;
+  return <img className={className} src={foto.src} alt={foto.texto ?? ''} draggable={false} decoding="async" />;
 }

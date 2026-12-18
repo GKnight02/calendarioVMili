@@ -177,3 +177,11 @@
 @media (prefers-reduced-motion: reduce) {
   .mensaje, .mensajeSale { animation: none; }
 }
+
+/* ---------- Modo ligero (celulares): contorno duro en vez de brillos difusos; las palabras no ondean sin parar ---------- */
+:global([data-ligero]) .palabra { animation: subir 340ms var(--rebote) calc(var(--w) * 40ms) backwards; }
+:global([data-ligero]) .cantada { animation: subir 340ms var(--rebote) calc(var(--w) * 40ms) backwards, golpe 300ms var(--rebote); }
+:global([data-ligero]) .e_neon { --sombra: 2px 0 0 var(--noche), -2px 0 0 var(--noche), 0 2px 0 var(--noche), 0 -2px 0 var(--noche), 0 0 6px var(--fresa); }
+:global([data-ligero]) .e_neon .cantada { text-shadow: 2px 0 0 var(--noche), -2px 0 0 var(--noche), 0 2px 0 var(--noche), 0 -2px 0 var(--noche), 0 0 10px var(--girasol); }
+:global([data-ligero]) .e_dorado { --sombra: 2px 0 0 var(--madera), -2px 0 0 var(--madera), 0 2px 0 var(--madera), 0 -2px 0 var(--madera), 0 5px 0 var(--noche); }
+:global([data-ligero]) .e_hielo { --sombra: 2px 0 0 var(--azul-noche), -2px 0 0 var(--azul-noche), 0 2px 0 var(--azul-noche), 0 -2px 0 var(--azul-noche), 4px 4px 0 var(--noche); }
