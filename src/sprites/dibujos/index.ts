@@ -49,7 +49,7 @@ import { CUADROS_CABALLERO } from './caballero';
 import { frasco, mariposa, toalla, vela, velaApagada } from './spa';
 import { copa, cuchillo, jarra, mano, pan, salsero, servilleta } from './cena';
 import { balonGas, hornoApagado, hornoEncendido, llama } from './polleria';
-import { caballeroEspalda, princesaEspalda } from './banca';
+import { burbuja, caballeroEspalda, corazonMini, marcasRisa, princesaEspalda } from './banca';
 import { lapiz, perroDespierto, perroDormido, perroInquieto, refriAbierta, refriCerrada } from './medianoche';
 import { iconoIngrediente } from '../../juegos/Pizzeria/pizza';
 
@@ -150,6 +150,9 @@ export const SPRITES: Record<string, Dibujo> = {
   // la pareja de la banca del parque (recuerdos del día 25)
   caballero_espalda: caballeroEspalda,
   princesa_espalda: princesaEspalda,
+  burbuja_dialogo: burbuja,
+  marcas_risa: marcasRisa,
+  corazon_mini: corazonMini,
   // escapada a la cocina (día 18)
   perro_dormido: perroDormido,
   perro_inquieto: perroInquieto,

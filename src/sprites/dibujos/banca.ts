@@ -47,3 +47,39 @@ export const princesaEspalda = [
   '.NBBBBBBBBBBBBN.',
   '.NNNNNNNNNNNNNN.',
 ];
+
+/** Globo de diálogo del caballero (14x11): la cola apunta hacia abajo, a la izquierda. Los puntitos los anima el CSS. */
+export const burbuja = [
+  '..NNNNNNNNNN..',
+  '.NWWWWWWWWWWN.',
+  'NWWWWWWWWWWWWN',
+  'NWWWWWWWWWWWWN',
+  'NWWWWWWWWWWWWN',
+  'NWWWWWWWWWWWWN',
+  '.NWWWWWWWWWWN.',
+  '..NNNWWNNNNN..',
+  '....NWWN......',
+  '.....NWN......',
+  '......N.......',
+];
+
+/** Rayitas de risa (6x7), para el costado derecho de la cabeza. */
+export const marcasRisa = [
+  '....Y.',
+  '...Y..',
+  '......',
+  '..YYY.',
+  '......',
+  '...Y..',
+  '....Y.',
+];
+
+/** Corazoncito (7x6) que sube entre los dos. */
+export const corazonMini = [
+  '.NN.NN.',
+  'NRRNRRN',
+  'NRWRRRN',
+  '.NRRRN.',
+  '..NRN..',
+  '...N...',
+];

@@ -1271,6 +1271,17 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
     );
     expect(pareja.length, `la pareja de la banca: ${JSON.stringify(pareja)}`).toBe(2);
     for (const q of pareja) expect(q.w > 10 && q.h > 10 && q.pintados > 150, `sprite visible: ${JSON.stringify(q)}`).toBe(true);
+    // Conversan: el globo, las rayitas de risa y los dos corazoncitos están en el parque y tienen animación.
+    const animados = await p.js<number>(`[...document.querySelectorAll('[class*="efecto"]')].filter((e) => e.getAnimations().length > 0).length`);
+    expect(animados, 'efectos de la conversación animados (globo, rayitas y 2 corazones)').toBe(4);
+    // E2E_PARQUE=1: varias capturas a lo largo del ciclo de 9 s de la conversación.
+    if (process.env.E2E_PARQUE) {
+      await p.js(`document.querySelector('audio').currentTime = 118`);
+      for (let k = 0; k < 6; k++) {
+        await p.pausa(1500);
+        await p.captura(join(CAPTURAS, 'carta', `25-parque-${tag}-${k}.png`));
+      }
+    }
   }
   await p.clicTexto('Ir a la pizarra');
   await p.esperar(`document.body.innerText.includes('Tus recuerdos')`, 4000, 'la pizarra');

@@ -110,8 +110,18 @@ function ParqueBase() {
       <Flamboyan x={-27} ancho={54} bajo={14.6} alto={8} follaje={FOLLAJE_CENTRO} racimos={RACIMOS_CENTRO} vainas={46} semilla={3} />
 
       {/* La pareja de la banca del centro, de espaldas: asoman sobre el respaldo (van antes de la banca para quedar detrás) */}
-      <Sprite dibujo="caballero_espalda" className={`${estilos.pareja} ${estilos.sentada}`} style={{ '--x': -3.5 } as CSSProperties} />
-      <Sprite dibujo="princesa_espalda" className={`${estilos.pareja} ${estilos.sentada}`} style={{ '--x': 0.3, animationDelay: '-1.6s' } as CSSProperties} />
+      <Sprite dibujo="caballero_espalda" className={`${estilos.pareja} ${estilos.habla}`} style={{ '--x': -3.5 } as CSSProperties} />
+      <Sprite dibujo="princesa_espalda" className={`${estilos.pareja} ${estilos.rie}`} style={{ '--x': 0.3 } as CSSProperties} />
+      {/* Conversan por turnos (ciclo de 9 s): él habla con su globo de puntitos y ella se ríe, con rayitas y corazoncitos */}
+      <div className={`${estilos.efecto} ${estilos.burbuja}`} aria-hidden="true">
+        <Sprite dibujo="burbuja_dialogo" className={estilos.burbujaDibujo} />
+        <i />
+        <i />
+        <i />
+      </div>
+      <Sprite dibujo="marcas_risa" className={`${estilos.efecto} ${estilos.risa}`} />
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito}`} />
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito} ${estilos.corazonito2}`} />
       {BANCOS.filter((b) => b.y < 3).map((b) => (
         <i key={b.x} className={estilos.banco} style={{ '--x': b.x, '--y': b.y, '--s': b.s } as CSSProperties} />
       ))}

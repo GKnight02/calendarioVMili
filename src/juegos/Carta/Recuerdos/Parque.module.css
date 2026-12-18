@@ -488,3 +488,112 @@
 @media (prefers-reduced-motion: reduce) {
   .sentada, .nino, .racimo, .vaina, .charco, .chico, .sauce s { animation: none; }
 }
+
+/* ---------- La pareja de la banca conversa (ciclo de 9 s: él habla, ella se ríe) ----------
+   Solo translate y scale: nada que obligue a repintar. */
+.parque .habla {
+  animation: respirarP 4.5s var(--ola) infinite alternate, asentir 9s var(--suave) infinite;
+  transform-origin: 50% 100%;
+}
+.parque .rie {
+  animation: respirarP 4.5s var(--ola) -1.6s infinite alternate, reirse 9s linear infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes asentir {
+  0%, 7%, 13%, 19%, 25%, 31%, 38%, 100% { translate: 0 0; }
+  4%, 10%, 16%, 22%, 28%, 34% { translate: 0 calc(var(--up) * 0.22); }
+}
+@keyframes reirse {
+  0%, 41%, 78%, 100% { translate: 0 0; }
+  44%, 50%, 56%, 62%, 68%, 74% { translate: calc(var(--up) * 0.08) calc(var(--up) * -0.3); }
+  47%, 53%, 59%, 65%, 71%, 77% { translate: calc(var(--up) * -0.08) 0; }
+}
+
+.parque .efecto {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+/* Globo con tres puntitos que saltan, sobre la cabeza del caballero; sale y entra encogiéndose (sin fundidos) */
+.parque .burbuja {
+  left: calc(var(--up) * -2.94);
+  bottom: calc(var(--up) * 8.8);
+  width: calc(var(--up) * 3.15);
+  height: calc(var(--up) * 2.475);
+  transform-origin: 40% 100%;
+  animation: globo 9s var(--rebote) infinite;
+}
+.parque .burbujaDibujo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.burbuja i {
+  position: absolute;
+  top: calc(var(--up) * 0.56);
+  width: calc(var(--up) * 0.45);
+  height: calc(var(--up) * 0.45);
+  background: var(--noche);
+  animation: puntito 1.2s var(--ola) infinite;
+}
+.burbuja i:nth-of-type(1) { left: calc(var(--up) * 0.8); }
+.burbuja i:nth-of-type(2) { left: calc(var(--up) * 1.35); animation-delay: 0.2s; }
+.burbuja i:nth-of-type(3) { left: calc(var(--up) * 1.9); animation-delay: 0.4s; }
+@keyframes puntito {
+  0%, 60%, 100% { translate: 0 0; }
+  30% { translate: 0 calc(var(--up) * -0.3); }
+}
+@keyframes globo {
+  0%, 2% { scale: 0; }
+  5% { scale: 1.12; }
+  7%, 35% { scale: 1; }
+  38%, 100% { scale: 0; }
+}
+
+/* Rayitas de risa a un costado de la cabeza de la princesa: vibran mientras se ríe */
+.parque .risa {
+  left: calc(var(--up) * 3.5);
+  bottom: calc(var(--up) * 6.6);
+  width: calc(var(--up) * 1.35);
+  height: calc(var(--up) * 1.575);
+  transform-origin: 0 50%;
+  animation: marcas 9s var(--rebote) infinite, vibra 0.28s var(--ola) infinite alternate;
+}
+@keyframes marcas {
+  0%, 41% { scale: 0; }
+  43% { scale: 1.15; }
+  45%, 77% { scale: 1; }
+  79%, 100% { scale: 0; }
+}
+@keyframes vibra {
+  to { translate: calc(var(--up) * 0.1) calc(var(--up) * -0.06); }
+}
+
+/* Corazoncitos que suben desde entre los dos mientras ella se ríe, y se encogen al llegar arriba */
+.parque .corazonito {
+  --dx: 0.5;
+  left: calc(var(--up) * -0.7);
+  bottom: calc(var(--up) * 8.9);
+  width: calc(var(--up) * 1.575);
+  height: calc(var(--up) * 1.35);
+  transform-origin: 50% 100%;
+  animation: corazonSube 9s var(--suave) infinite backwards;
+}
+.parque .corazonito2 {
+  --dx: -0.6;
+  left: calc(var(--up) * 0.5);
+  animation-delay: 1.1s;
+}
+@keyframes corazonSube {
+  0%, 46% { translate: 0 0; scale: 0; }
+  49% { translate: 0 0; scale: 1.2; }
+  52% { translate: 0 0; scale: 1; }
+  76% { translate: calc(var(--up) * var(--dx)) calc(var(--up) * -3.4); scale: 1; }
+  82%, 100% { translate: calc(var(--up) * var(--dx) * 1.2) calc(var(--up) * -3.8); scale: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parque .habla, .parque .rie { animation: none; }
+  .parque .efecto { display: none; }
+}
