@@ -78,7 +78,7 @@
 .noria {
   position: absolute;
   left: 210vw;
-  bottom: calc(var(--u) * 6);
+  bottom: calc(var(--u) * 15);
   width: calc(var(--u) * 24);
   height: calc(var(--u) * 27);
   overflow: visible;

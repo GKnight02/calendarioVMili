@@ -18,9 +18,21 @@
   left: 350vw;
   bottom: 0;
 }
+/* Caja que recorta: nada del fondo del parque pasa de 250vw hacia la izquierda, así no tapa los departamentos */
 .fondoParque {
-  left: 275vw;
+  left: 250vw;
   bottom: calc(var(--u) * 5.2);
+  width: 90vw;
+  height: calc(var(--up) * 30);
+  overflow: hidden;
+  pointer-events: none;
+}
+.ancla {
+  position: absolute;
+  left: 25vw;
+  bottom: 0;
+  width: 0;
+  height: 0;
 }
 
 /* ---------- Plaza de concreto con pétalos caídos ---------- */
@@ -246,7 +258,7 @@
 /* Árbol oscuro del primer plano, con el tronco encalado */
 .arbolIzq {
   position: absolute;
-  left: calc(var(--up) * -42);
+  left: calc(var(--up) * -38);
   bottom: calc(var(--up) * 2.4);
   width: calc(var(--up) * 17);
   height: calc(var(--up) * 30);

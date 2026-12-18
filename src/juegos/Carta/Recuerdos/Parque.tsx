@@ -119,8 +119,8 @@ function ParqueBase() {
       ))}
 
       {/* Flamboyán grande de la derecha y árbol oscuro de la izquierda, que enmarcan la escena */}
-      <Tronco x={25} bajo={2.2} alto={15} ancho={3} ramas={[[-26, 9], [22, 8]]} />
-      <Flamboyan x={13} ancho={36} bajo={15} alto={11} follaje={FOLLAJE_DER} racimos={RACIMOS_DER} vainas={26} semilla={7} />
+      <Tronco x={28} bajo={2.2} alto={15} ancho={3} ramas={[[-26, 9], [22, 8]]} />
+      <Flamboyan x={18} ancho={28} bajo={14.6} alto={8} follaje={FOLLAJE_DER} racimos={RACIMOS_DER} vainas={26} semilla={7} />
 
       <div className={estilos.arbolIzq}>
         <i className={estilos.troncoIzq} />
@@ -151,6 +151,7 @@ const NINOS = [
 function ParqueFondoBase() {
   return (
     <div className={estilos.fondoParque}>
+      <div className={estilos.ancla}>
       <div className={estilos.edificio} style={{ '--x': -40, '--w': 22, '--h': 10 } as CSSProperties} />
       <div className={estilos.edificio} style={{ '--x': 14, '--w': 24, '--h': 7.4 } as CSSProperties} />
 
@@ -173,6 +174,7 @@ function ParqueFondoBase() {
       {NINOS.map((n) => (
         <i key={n.x} className={estilos.chico} style={{ '--x': n.x, '--c': n.c } as CSSProperties} />
       ))}
+      </div>
     </div>
   );
 }
