@@ -365,12 +365,6 @@
     color-mix(in srgb, var(--hoja) calc(var(--dia, 1) * 45% + 8%), var(--noche)) calc(var(--u) * 2.4)
   );
 }
-.perro {
-  position: absolute;
-  left: 370vw;
-  bottom: calc(var(--u) * 4);
-  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
-}
 
 /* ---------- Falso 2.5D: sombras, estelas, reflejos y primer plano (solo transform y opacity) ---------- */
 .primero { width: 480vw; --recorre: 380vw; --sigue: -4.4; --vaiven: -24; z-index: 4; pointer-events: none; }

@@ -1,4 +1,5 @@
 import { memo, type CSSProperties } from 'react';
+import { Sprite } from '../../../sprites/Sprite';
 import estilos from './Parque.module.css';
 
 /**
@@ -108,6 +109,9 @@ function ParqueBase() {
       <Tronco x={0.4} bajo={2.6} alto={14} ancho={3.4} ramas={[[-34, 8], [30, 8.6], [-8, 7]]} />
       <Flamboyan x={-27} ancho={54} bajo={14.6} alto={8} follaje={FOLLAJE_CENTRO} racimos={RACIMOS_CENTRO} vainas={46} semilla={3} />
 
+      {/* La pareja de la banca del centro, de espaldas: asoman sobre el respaldo (van antes de la banca para quedar detrás) */}
+      <Sprite dibujo="caballero_espalda" className={`${estilos.pareja} ${estilos.sentada}`} style={{ '--x': -3.5 } as CSSProperties} />
+      <Sprite dibujo="princesa_espalda" className={`${estilos.pareja} ${estilos.sentada}`} style={{ '--x': 0.3, animationDelay: '-1.6s' } as CSSProperties} />
       {BANCOS.filter((b) => b.y < 3).map((b) => (
         <i key={b.x} className={estilos.banco} style={{ '--x': b.x, '--y': b.y, '--s': b.s } as CSSProperties} />
       ))}

@@ -1,5 +1,4 @@
 import { memo, type CSSProperties } from 'react';
-import { Sprite } from '../../../sprites/Sprite';
 import estilos from './Escenarios.module.css';
 import { Parque, ParqueFondo } from './Parque';
 
@@ -360,9 +359,6 @@ function CercaBase() {
 
       <div className={estilos.cesped} />
       <Parque />
-      <div className={estilos.perro}>
-        <Sprite dibujo="perro_dormido" escala={3} />
-      </div>
     </div>
   );
 }

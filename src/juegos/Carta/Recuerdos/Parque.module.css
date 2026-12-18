@@ -157,6 +157,15 @@
     linear-gradient(var(--azul-noche), var(--azul-noche)) 0 100% / 100% 24% no-repeat;
   filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
 }
+.parque .pareja {
+  left: calc(var(--up) * var(--x));
+  bottom: calc(var(--up) * 4.1);
+  width: calc(var(--up) * 3.6);
+  height: calc(var(--up) * 4.5);
+  max-width: none; /* el contenedor mide 0: sin esto el reset global (max-width: 100%) lo aplasta */
+  position: absolute;
+  filter: brightness(calc(0.5 + var(--dia, 1) * 0.5));
+}
 .sentada { animation: respirarP 4.5s var(--ola) infinite alternate; transform-origin: 50% 100%; }
 @keyframes respirarP {
   to { transform: scaleY(1.04); }

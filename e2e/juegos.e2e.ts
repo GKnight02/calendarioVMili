@@ -1265,6 +1265,12 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
       if (foto) await p.esperar(`document.querySelectorAll('figure').length > 0`, 4000, `una foto a los ${segundo}s`);
       await p.captura(join(CAPTURAS, 'carta', `25-recuerdos-${tag}-${segundo}s.png`));
     }
+    // En el parque (al final de la canción) el caballero G y la princesa están sentados de espaldas en la banca del centro.
+    const pareja = await p.js<{ x: number; y: number; w: number; h: number; pintados: number }[]>(
+      `[...document.querySelectorAll('canvas[class*="pareja"]')].map((c) => { const r = c.getBoundingClientRect(); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), pintados: n }; })`,
+    );
+    expect(pareja.length, `la pareja de la banca: ${JSON.stringify(pareja)}`).toBe(2);
+    for (const q of pareja) expect(q.w > 10 && q.h > 10 && q.pintados > 150, `sprite visible: ${JSON.stringify(q)}`).toBe(true);
   }
   await p.clicTexto('Ir a la pizarra');
   await p.esperar(`document.body.innerText.includes('Tus recuerdos')`, 4000, 'la pizarra');

@@ -49,6 +49,7 @@ import { CUADROS_CABALLERO } from './caballero';
 import { frasco, mariposa, toalla, vela, velaApagada } from './spa';
 import { copa, cuchillo, jarra, mano, pan, salsero, servilleta } from './cena';
 import { balonGas, hornoApagado, hornoEncendido, llama } from './polleria';
+import { caballeroEspalda, princesaEspalda } from './banca';
 import { lapiz, perroDespierto, perroDormido, perroInquieto, refriAbierta, refriCerrada } from './medianoche';
 import { iconoIngrediente } from '../../juegos/Pizzeria/pizza';
 
@@ -146,6 +147,9 @@ export const SPRITES: Record<string, Dibujo> = {
   ...CUADROS_CABALLERO,
   caballero: CUADROS_CABALLERO.caballero_a,
   perro_lunar: perroLunar,
+  // la pareja de la banca del parque (recuerdos del día 25)
+  caballero_espalda: caballeroEspalda,
+  princesa_espalda: princesaEspalda,
   // escapada a la cocina (día 18)
   perro_dormido: perroDormido,
   perro_inquieto: perroInquieto,
