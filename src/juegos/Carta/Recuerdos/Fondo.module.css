@@ -61,16 +61,16 @@
   background: color-mix(in srgb, var(--fresa) calc(var(--bajo) * 100%), var(--girasol));
   box-shadow: inset calc(var(--u) * -0.7) calc(var(--u) * -0.7) 0 color-mix(in srgb, var(--girasol-oscuro) 55%, transparent);
   transition:
-    left 600ms linear,
-    top 600ms linear;
+    left 900ms linear,
+    top 900ms linear;
 }
 .luna {
   position: absolute;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 0 28px var(--luz-hueso));
   transition:
-    left 600ms linear,
-    top 600ms linear;
+    left 900ms linear,
+    top 900ms linear;
 }
 
 /* Nubes: se oscurecen con la noche (color, no transparencia) */
@@ -166,7 +166,7 @@
   height: 0;
   pointer-events: none;
   opacity: var(--dia);
-  transition: left 600ms linear, top 600ms linear;
+  transition: left 900ms linear, top 900ms linear;
 }
 .aura i {
   position: absolute;
@@ -355,3 +355,7 @@
 :global([data-ligero]) .luna { filter: none; }
 /* Los rayos giratorios de 80vmax son una capa enorme: queda el halo que respira. */
 :global([data-ligero]) .aura i { animation: respirar 7s var(--ola) infinite alternate; }
+/* El cielo avanza en pasos de 1 % (1,5 s): el sol, la luna y sus halos tienen que deslizarse todo ese tiempo, o se frenan entre pasos. */
+:global([data-ligero]) .sol,
+:global([data-ligero]) .luna,
+:global([data-ligero]) .aura { transition-duration: 1700ms; }

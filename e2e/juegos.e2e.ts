@@ -1259,6 +1259,20 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
   expect(await p.js(`!!document.querySelector('[data-ligero]')`), 'modo ligero solo en celular').toBe(celular);
   const hayAudio = await p.js<boolean>(`Number.isFinite(document.querySelector('audio').duration)`);
   if (hayAudio) {
+    // La cámara avanza de forma continua (como siempre): se mide su posición cada 200 ms y no debe quedarse parada.
+    await p.js(`(() => { const a = document.querySelector('audio'); a.currentTime = 12; a.play().catch(() => {}); })()`);
+    await p.pausa(1500);
+    const xs = await p.js<number[]>(
+      `new Promise((ok) => { const el = document.querySelector('[class*="capa"][class*="medio"]'); const r = []; const t = setInterval(() => { r.push(new DOMMatrixReadOnly(getComputedStyle(el).transform).m41); if (r.length >= 30) { clearInterval(t); ok(r); } }, 200); })`,
+    );
+    let quietas = 0;
+    let masQuietas = 0;
+    for (let i = 1; i < xs.length; i++) {
+      quietas = Math.abs(xs[i] - xs[i - 1]) < 0.05 ? quietas + 1 : 0;
+      masQuietas = Math.max(masQuietas, quietas);
+    }
+    expect(xs[xs.length - 1], 'la cámara avanzó').toBeLessThan(xs[0]);
+    expect(masQuietas, `la cámara no se detiene (muestras seguidas sin moverse): ${xs.map((x) => Math.round(x)).join(',')}`).toBeLessThanOrEqual(1);
     for (const [segundo, foto] of [[6, false], [30, true], [100, true], [140, true]] as const) {
       await p.js(`(() => { const a = document.querySelector('audio'); a.currentTime = ${segundo}; a.play().catch(() => {}); })()`);
       await p.pausa(2600);
@@ -1277,11 +1291,11 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
     for (const q of pareja) expect(q.w > 10 && q.h > 10 && q.pintados > 150, `sprite visible: ${JSON.stringify(q)}`).toBe(true);
     // Conversan: el globo, las rayitas de risa y los dos corazoncitos están en el parque y tienen animación.
     const animados = await p.js<number>(`[...document.querySelectorAll('[class*="efecto"]')].filter((e) => e.getAnimations().length > 0).length`);
-    expect(animados, 'efectos de la conversación animados (globo, mensaje, nubecita, rubor, gotita, risa y 2 corazones)').toBe(8);
-    // E2E_PARQUE=1: varias capturas a lo largo del ciclo de 12 s de la conversación.
+    expect(animados, 'efectos de la conversación animados (2 globos, mensaje, nubecita, rubor, gotita, risa y 4 corazones)').toBe(11);
+    // E2E_PARQUE=1: varias capturas a lo largo del ciclo de 16 s de la conversación.
     if (process.env.E2E_PARQUE) {
       await p.js(`document.querySelector('audio').currentTime = 118`);
-      for (let k = 0; k < 8; k++) {
+      for (let k = 0; k < 11; k++) {
         await p.pausa(1500);
         await p.captura(join(CAPTURAS, 'carta', `25-parque-${tag}-${k}.png`));
       }

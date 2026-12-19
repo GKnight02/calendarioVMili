@@ -1358,6 +1358,8 @@
 /* ---------- Modo ligero (celulares) ---------- */
 /* La deriva anima una propiedad registrada: obliga a recalcular estilos en cada cuadro. */
 :global([data-ligero]) .capa { animation: none; }
+/* La cámara recibe un destino nuevo cada 1,5 s (pasos de 1 %): la transición dura un poco más para que nunca se detenga. */
+:global([data-ligero]) .capa { transition-duration: 1700ms; }
 /* Cientos de ventanas animando fondo y resplandor cada vez que avanza el cielo: color directo, sin transición. */
 :global([data-ligero]) .edificio i { transition: none; box-shadow: none; }
 :global([data-ligero]) .foco { transition: none; }

@@ -118,8 +118,19 @@ function ParqueBase() {
       <div className={`${estilos.pareja} ${estilos.princesa}`} style={{ '--x': 0.3 } as CSSProperties}>
         <Sprite dibujo="princesa_espalda" className={estilos.cuerpo} />
       </div>
-      {/* Conversan (ciclo de 12 s): ella le habla, su mensaje viaja hasta él, y él se ríe y se sonroja en una nubecita */}
-      <div className={`${estilos.efecto} ${estilos.burbuja}`} aria-hidden="true">
+      {/* Conversan (ciclo de 16 s), los dos hablan:
+          acto 1: él le habla (globo), ella se ríe (rayitas) y le salen corazones;
+          acto 2: ella le habla (globo y un corazón que viaja hasta él), y él se sonroja y se ríe en una nubecita. */}
+      <div className={`${estilos.efecto} ${estilos.burbuja} ${estilos.burbujaEl}`} aria-hidden="true">
+        <Sprite dibujo="burbuja_dialogo" className={estilos.burbujaDibujo} />
+        <i />
+        <i />
+        <i />
+      </div>
+      <Sprite dibujo="marcas_risa" className={`${estilos.efecto} ${estilos.risa}`} />
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito} ${estilos.deElla}`} />
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito} ${estilos.deElla} ${estilos.deElla2}`} />
+      <div className={`${estilos.efecto} ${estilos.burbuja} ${estilos.burbujaElla}`} aria-hidden="true">
         <Sprite dibujo="burbuja_dialogo" className={estilos.burbujaDibujo} />
         <i />
         <i />
@@ -134,9 +145,8 @@ function ParqueBase() {
         <Sprite dibujo="brillito" className={`${estilos.brillo} ${estilos.brillo2}`} />
         <Sprite dibujo="brillito" className={`${estilos.brillo} ${estilos.brillo3}`} />
       </div>
-      <Sprite dibujo="marcas_risa" className={`${estilos.efecto} ${estilos.risa}`} />
-      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito}`} />
-      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito} ${estilos.corazonito2}`} />
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito} ${estilos.deNube}`} />
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito} ${estilos.deNube} ${estilos.deNube2}`} />
       {BANCOS.filter((b) => b.y < 3).map((b) => (
         <i key={b.x} className={estilos.banco} style={{ '--x': b.x, '--y': b.y, '--s': b.s } as CSSProperties} />
       ))}
