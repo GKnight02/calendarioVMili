@@ -489,46 +489,57 @@
   .sentada, .nino, .racimo, .vaina, .charco, .chico, .sauce s { animation: none; }
 }
 
-/* ---------- La pareja de la banca conversa (ciclo de 9 s: él habla, ella se ríe) ----------
-   Solo translate y scale: nada que obligue a repintar. */
-.parque .habla {
-  animation: respirarP 4.5s var(--ola) infinite alternate, asentir 9s var(--suave) infinite;
+/* ---------- La pareja de la banca conversa (ciclo de 12 s) ----------
+   0-28 %: ella le habla (globo con puntitos, asiente) · 27-32 %: su mensaje (un corazón) viaja hasta él
+   32-70 %: él se sobresalta, se ríe y se sonroja en una nubecita (carita que se ríe / carita tímida, brillos, corazones)
+   48-66 %: ella se ríe con él · el resto: calma. Solo translate y scale: nada que obligue a repintar. */
+.parque canvas { max-width: none; }
+.parque .cuerpo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.parque .caballero {
+  animation: respirarP 4.5s var(--ola) infinite alternate, caballero 12s var(--suave) infinite;
   transform-origin: 50% 100%;
 }
-.parque .rie {
-  animation: respirarP 4.5s var(--ola) -1.6s infinite alternate, reirse 9s linear infinite;
+.parque .princesa {
+  animation: respirarP 4.5s var(--ola) -1.6s infinite alternate, princesa 12s var(--suave) infinite;
   transform-origin: 50% 100%;
 }
-@keyframes asentir {
-  0%, 7%, 13%, 19%, 25%, 31%, 38%, 100% { translate: 0 0; }
-  4%, 10%, 16%, 22%, 28%, 34% { translate: 0 calc(var(--up) * 0.22); }
+@keyframes princesa {
+  0%, 8%, 14%, 20%, 26%, 47%, 66%, 100% { translate: 0 0; }
+  5%, 11%, 17%, 23% { translate: 0 calc(var(--up) * 0.22); }
+  50%, 56%, 62% { translate: calc(var(--up) * 0.08) calc(var(--up) * -0.3); }
+  53%, 59%, 65% { translate: calc(var(--up) * -0.08) 0; }
 }
-@keyframes reirse {
-  0%, 41%, 78%, 100% { translate: 0 0; }
-  44%, 50%, 56%, 62%, 68%, 74% { translate: calc(var(--up) * 0.08) calc(var(--up) * -0.3); }
-  47%, 53%, 59%, 65%, 71%, 77% { translate: calc(var(--up) * -0.08) 0; }
+@keyframes caballero {
+  0%, 30%, 33.5%, 66%, 100% { translate: 0 0; }
+  31.5% { translate: 0 calc(var(--up) * -0.55); }
+  36%, 41%, 46%, 51%, 56%, 61% { translate: calc(var(--up) * 0.08) calc(var(--up) * -0.3); }
+  38.5%, 43.5%, 48.5%, 53.5%, 58.5%, 63.5% { translate: calc(var(--up) * -0.08) 0; }
 }
 
 .parque .efecto {
   position: absolute;
-  max-width: none;
   pointer-events: none;
 }
-/* Globo con tres puntitos que saltan, sobre la cabeza del caballero; sale y entra encogiéndose (sin fundidos) */
+
+/* Globo con tres puntitos sobre la princesa: entra con rebote y sale encogiéndose (sin fundidos) */
 .parque .burbuja {
-  left: calc(var(--up) * -2.94);
+  left: calc(var(--up) * 0.86);
   bottom: calc(var(--up) * 8.8);
   width: calc(var(--up) * 3.15);
   height: calc(var(--up) * 2.475);
   transform-origin: 40% 100%;
-  animation: globo 9s var(--rebote) infinite;
+  animation: globo 12s var(--rebote) infinite;
 }
 .parque .burbujaDibujo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
 }
 .burbuja i {
   position: absolute;
@@ -547,53 +558,144 @@
 }
 @keyframes globo {
   0%, 2% { scale: 0; }
-  5% { scale: 1.12; }
-  7%, 35% { scale: 1; }
-  38%, 100% { scale: 0; }
+  4% { scale: 1.12; }
+  6%, 26% { scale: 1; }
+  28%, 100% { scale: 0; }
 }
 
-/* Rayitas de risa a un costado de la cabeza de la princesa: vibran mientras se ríe */
+/* El mensaje de ella: un corazoncito que sale del globo, hace un arco y llega a él */
+.parque .mensaje {
+  left: calc(var(--up) * 0.9);
+  bottom: calc(var(--up) * 9);
+  width: calc(var(--up) * 1.575);
+  height: calc(var(--up) * 1.35);
+  animation: mensaje 12s var(--suave) infinite;
+}
+@keyframes mensaje {
+  0%, 26% { translate: 0 0; scale: 0; }
+  27% { translate: 0 0; scale: 1.2; }
+  28.5% { translate: calc(var(--up) * -1.1) calc(var(--up) * -0.9); scale: 1; }
+  30% { translate: calc(var(--up) * -2.3) calc(var(--up) * -1); scale: 1; }
+  31.5% { translate: calc(var(--up) * -3.3) calc(var(--up) * -0.2); scale: 1; }
+  32.5%, 100% { translate: calc(var(--up) * -3.4) 0; scale: 0; }
+}
+
+/* Gesto del caballero: mejillas rojas a los lados del yelmo y una gotita de nervios */
+.parque .rubor {
+  transform-origin: 50% 40%;
+  animation: rubor 12s var(--rebote) infinite;
+}
+@keyframes rubor {
+  0%, 32% { scale: 0; }
+  34% { scale: 1.25; }
+  36%, 78% { scale: 1; }
+  82%, 100% { scale: 0; }
+}
+.parque .gota {
+  right: calc(var(--up) * 0.1);
+  top: calc(var(--up) * 0.7);
+  width: calc(var(--up) * 0.675);
+  height: calc(var(--up) * 0.9);
+  animation: gota 12s var(--rebote) infinite;
+}
+@keyframes gota {
+  0%, 33% { scale: 0; translate: 0 0; }
+  35% { scale: 1.2; translate: 0 0; }
+  37%, 60% { scale: 1; translate: 0 calc(var(--up) * 0.15); }
+  48% { scale: 1; translate: 0 calc(var(--up) * -0.1); }
+  64%, 100% { scale: 0; translate: 0 calc(var(--up) * 0.4); }
+}
+
+/* La nubecita sobre el caballero: dos caritas se turnan (ríe a carcajadas / tímido) y brillitos titilan */
+.parque .nube {
+  left: calc(var(--up) * -4.42);
+  bottom: calc(var(--up) * 8.8);
+  width: calc(var(--up) * 5.04);
+  height: calc(var(--up) * 4.5);
+  transform-origin: 54% 96%;
+  animation: nube 12s var(--rebote) infinite;
+}
+.parque .nubeDibujo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nube .cara {
+  position: absolute;
+  left: 32%;
+  top: 25%;
+  width: 35.7%;
+  height: 28%;
+  animation: cara 0.6s linear infinite;
+}
+.nube .caraB { animation-delay: -0.3s; }
+@keyframes cara {
+  0%, 49% { scale: 1; }
+  50%, 100% { scale: 0; }
+}
+.nube .brillo {
+  position: absolute;
+  width: calc(var(--up) * 0.9);
+  height: calc(var(--up) * 0.9);
+  animation: brilla 1.5s var(--ola) infinite;
+}
+.nube .brillo1 { left: calc(var(--up) * -0.7); top: calc(var(--up) * 1.2); }
+.nube .brillo2 { right: calc(var(--up) * -0.5); top: calc(var(--up) * -0.2); animation-delay: -0.5s; }
+.nube .brillo3 { right: calc(var(--up) * -0.9); top: calc(var(--up) * 1.8); animation-delay: -1s; }
+@keyframes brilla {
+  0%, 100% { scale: 0; }
+  50% { scale: 1; }
+}
+@keyframes nube {
+  0%, 32% { scale: 0; }
+  35% { scale: 1.15; }
+  37%, 68% { scale: 1; }
+  71%, 100% { scale: 0; }
+}
+
+/* Rayitas de risa de la princesa, que se ríe con él */
 .parque .risa {
   left: calc(var(--up) * 3.5);
   bottom: calc(var(--up) * 6.6);
   width: calc(var(--up) * 1.35);
   height: calc(var(--up) * 1.575);
   transform-origin: 0 50%;
-  animation: marcas 9s var(--rebote) infinite, vibra 0.28s var(--ola) infinite alternate;
+  animation: marcas 12s var(--rebote) infinite, vibra 0.28s var(--ola) infinite alternate;
 }
 @keyframes marcas {
-  0%, 41% { scale: 0; }
-  43% { scale: 1.15; }
-  45%, 77% { scale: 1; }
-  79%, 100% { scale: 0; }
+  0%, 48% { scale: 0; }
+  50% { scale: 1.15; }
+  52%, 66% { scale: 1; }
+  68%, 100% { scale: 0; }
 }
 @keyframes vibra {
   to { translate: calc(var(--up) * 0.1) calc(var(--up) * -0.06); }
 }
 
-/* Corazoncitos que suben desde entre los dos mientras ella se ríe, y se encogen al llegar arriba */
+/* Corazoncitos que salen de la nubecita mientras él se ríe */
 .parque .corazonito {
-  --dx: 0.5;
-  left: calc(var(--up) * -0.7);
-  bottom: calc(var(--up) * 8.9);
+  --dx: 0.8;
+  left: calc(var(--up) * -1);
+  bottom: calc(var(--up) * 12);
   width: calc(var(--up) * 1.575);
   height: calc(var(--up) * 1.35);
   transform-origin: 50% 100%;
-  animation: corazonSube 9s var(--suave) infinite backwards;
+  animation: corazonSube 12s var(--suave) infinite backwards;
 }
 .parque .corazonito2 {
   --dx: -0.6;
-  left: calc(var(--up) * 0.5);
-  animation-delay: 1.1s;
+  left: calc(var(--up) * -3.6);
+  animation-delay: 1.4s;
 }
 @keyframes corazonSube {
-  0%, 46% { translate: 0 0; scale: 0; }
-  49% { translate: 0 0; scale: 1.2; }
-  52% { translate: 0 0; scale: 1; }
-  76% { translate: calc(var(--up) * var(--dx)) calc(var(--up) * -3.4); scale: 1; }
-  82%, 100% { translate: calc(var(--up) * var(--dx) * 1.2) calc(var(--up) * -3.8); scale: 0; }
+  0%, 40% { translate: 0 0; scale: 0; }
+  42% { translate: 0 0; scale: 1.2; }
+  44% { translate: 0 0; scale: 1; }
+  66% { translate: calc(var(--up) * var(--dx)) calc(var(--up) * -2.6); scale: 1; }
+  72%, 100% { translate: calc(var(--up) * var(--dx) * 1.2) calc(var(--up) * -3); scale: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .parque .habla, .parque .rie { animation: none; }
+  .parque .caballero, .parque .princesa { animation: none; }
   .parque .efecto { display: none; }
 }

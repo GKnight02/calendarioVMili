@@ -49,7 +49,7 @@ import { CUADROS_CABALLERO } from './caballero';
 import { frasco, mariposa, toalla, vela, velaApagada } from './spa';
 import { copa, cuchillo, jarra, mano, pan, salsero, servilleta } from './cena';
 import { balonGas, hornoApagado, hornoEncendido, llama } from './polleria';
-import { burbuja, caballeroEspalda, corazonMini, marcasRisa, princesaEspalda } from './banca';
+import { brillito, burbuja, caballeroEspalda, caraRisa, caraRubor, corazonMini, gotita, marcasRisa, nubecita, princesaEspalda, ruborEspalda } from './banca';
 import { lapiz, perroDespierto, perroDormido, perroInquieto, refriAbierta, refriCerrada } from './medianoche';
 import { iconoIngrediente } from '../../juegos/Pizzeria/pizza';
 
@@ -153,6 +153,12 @@ export const SPRITES: Record<string, Dibujo> = {
   burbuja_dialogo: burbuja,
   marcas_risa: marcasRisa,
   corazon_mini: corazonMini,
+  nubecita,
+  cara_risa: caraRisa,
+  cara_rubor: caraRubor,
+  rubor_espalda: ruborEspalda,
+  gotita,
+  brillito,
   // escapada a la cocina (día 18)
   perro_dormido: perroDormido,
   perro_inquieto: perroInquieto,

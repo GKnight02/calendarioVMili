@@ -837,7 +837,7 @@ async function cena(p: Pagina, d: DiaContenido): Promise<Resultado> {
   await tiempo(4, 'la servilleta');
   const SERVILLETA = `document.querySelector('[data-dobleces]')`;
   let fallo = false;
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 8; k++) {
     if (await p.js<boolean>(`${SALA}.dataset.servidos === '5'`)) break;
     await p.esperar(`${SERVILLETA}?.dataset.paso === '2'`, 6000, 'que se doble la servilleta');
     if (k === 0) await foto('servilleta-doblando');
@@ -1262,22 +1262,26 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
     for (const [segundo, foto] of [[6, false], [30, true], [100, true], [140, true]] as const) {
       await p.js(`(() => { const a = document.querySelector('audio'); a.currentTime = ${segundo}; a.play().catch(() => {}); })()`);
       await p.pausa(2600);
-      if (foto) await p.esperar(`document.querySelectorAll('figure').length > 0`, 4000, `una foto a los ${segundo}s`);
+      if (foto) {
+        await p.esperar(`document.querySelectorAll('figure img').length > 0`, 4000, `una foto a los ${segundo}s`);
+        // Las fotos reales se suavizan; con image-rendering: pixelated (reset global) se ven dentadas y borrosas.
+        expect(await p.js(`getComputedStyle(document.querySelector('figure img')).imageRendering`), 'las fotos no van pixeladas').toBe('auto');
+      }
       await p.captura(join(CAPTURAS, 'carta', `25-recuerdos-${tag}-${segundo}s.png`));
     }
     // En el parque (al final de la canción) el caballero G y la princesa están sentados de espaldas en la banca del centro.
     const pareja = await p.js<{ x: number; y: number; w: number; h: number; pintados: number }[]>(
-      `[...document.querySelectorAll('canvas[class*="pareja"]')].map((c) => { const r = c.getBoundingClientRect(); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), pintados: n }; })`,
+      `[...document.querySelectorAll('[class*="pareja"] canvas:first-child')].map((c) => { const r = c.getBoundingClientRect(); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), pintados: n }; })`,
     );
     expect(pareja.length, `la pareja de la banca: ${JSON.stringify(pareja)}`).toBe(2);
     for (const q of pareja) expect(q.w > 10 && q.h > 10 && q.pintados > 150, `sprite visible: ${JSON.stringify(q)}`).toBe(true);
     // Conversan: el globo, las rayitas de risa y los dos corazoncitos están en el parque y tienen animación.
     const animados = await p.js<number>(`[...document.querySelectorAll('[class*="efecto"]')].filter((e) => e.getAnimations().length > 0).length`);
-    expect(animados, 'efectos de la conversación animados (globo, rayitas y 2 corazones)').toBe(4);
-    // E2E_PARQUE=1: varias capturas a lo largo del ciclo de 9 s de la conversación.
+    expect(animados, 'efectos de la conversación animados (globo, mensaje, nubecita, rubor, gotita, risa y 2 corazones)').toBe(8);
+    // E2E_PARQUE=1: varias capturas a lo largo del ciclo de 12 s de la conversación.
     if (process.env.E2E_PARQUE) {
       await p.js(`document.querySelector('audio').currentTime = 118`);
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < 8; k++) {
         await p.pausa(1500);
         await p.captura(join(CAPTURAS, 'carta', `25-parque-${tag}-${k}.png`));
       }

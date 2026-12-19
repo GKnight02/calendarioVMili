@@ -110,14 +110,29 @@ function ParqueBase() {
       <Flamboyan x={-27} ancho={54} bajo={14.6} alto={8} follaje={FOLLAJE_CENTRO} racimos={RACIMOS_CENTRO} vainas={46} semilla={3} />
 
       {/* La pareja de la banca del centro, de espaldas: asoman sobre el respaldo (van antes de la banca para quedar detrás) */}
-      <Sprite dibujo="caballero_espalda" className={`${estilos.pareja} ${estilos.habla}`} style={{ '--x': -3.5 } as CSSProperties} />
-      <Sprite dibujo="princesa_espalda" className={`${estilos.pareja} ${estilos.rie}`} style={{ '--x': 0.3 } as CSSProperties} />
-      {/* Conversan por turnos (ciclo de 9 s): él habla con su globo de puntitos y ella se ríe, con rayitas y corazoncitos */}
+      <div className={`${estilos.pareja} ${estilos.caballero}`} style={{ '--x': -3.5 } as CSSProperties}>
+        <Sprite dibujo="caballero_espalda" className={estilos.cuerpo} />
+        <Sprite dibujo="rubor_espalda" className={`${estilos.efecto} ${estilos.cuerpo} ${estilos.rubor}`} />
+        <Sprite dibujo="gotita" className={`${estilos.efecto} ${estilos.gota}`} />
+      </div>
+      <div className={`${estilos.pareja} ${estilos.princesa}`} style={{ '--x': 0.3 } as CSSProperties}>
+        <Sprite dibujo="princesa_espalda" className={estilos.cuerpo} />
+      </div>
+      {/* Conversan (ciclo de 12 s): ella le habla, su mensaje viaja hasta él, y él se ríe y se sonroja en una nubecita */}
       <div className={`${estilos.efecto} ${estilos.burbuja}`} aria-hidden="true">
         <Sprite dibujo="burbuja_dialogo" className={estilos.burbujaDibujo} />
         <i />
         <i />
         <i />
+      </div>
+      <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.mensaje}`} />
+      <div className={`${estilos.efecto} ${estilos.nube}`} aria-hidden="true">
+        <Sprite dibujo="nubecita" className={estilos.nubeDibujo} />
+        <Sprite dibujo="cara_risa" className={`${estilos.cara} ${estilos.caraA}`} />
+        <Sprite dibujo="cara_rubor" className={`${estilos.cara} ${estilos.caraB}`} />
+        <Sprite dibujo="brillito" className={`${estilos.brillo} ${estilos.brillo1}`} />
+        <Sprite dibujo="brillito" className={`${estilos.brillo} ${estilos.brillo2}`} />
+        <Sprite dibujo="brillito" className={`${estilos.brillo} ${estilos.brillo3}`} />
       </div>
       <Sprite dibujo="marcas_risa" className={`${estilos.efecto} ${estilos.risa}`} />
       <Sprite dibujo="corazon_mini" className={`${estilos.efecto} ${estilos.corazonito}`} />

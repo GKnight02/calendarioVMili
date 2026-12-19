@@ -36,6 +36,17 @@ function useLetra() {
   return estado;
 }
 
+/** Verdadero mientras la pestaña está oculta (por ejemplo, al cambiar de app en el celular). */
+function usePestanaOculta() {
+  const [oculta, setOculta] = useState(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const cambio = () => setOculta(document.hidden);
+    document.addEventListener('visibilitychange', cambio);
+    return () => document.removeEventListener('visibilitychange', cambio);
+  }, []);
+  return oculta;
+}
+
 function Pizarra({ onAbrir, onRepetir, onTerminar }: { onAbrir: (i: number) => void; onRepetir: () => void; onTerminar: () => void }) {
   return (
     <section className={estilos.pizarra}>
@@ -123,6 +134,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   const letra = useLetra();
   /** Celulares y equipos modestos: mismas escenas, menos efectos caros y letra con menos refrescos. */
   const [ligero] = useState(detectarLigero);
+  const oculta = usePestanaOculta();
   const [fase, setFase] = useState<Fase>('inicio');
   const [ms, setMs] = useState(0);
   const [pausa, setPausa] = useState(false);
@@ -212,7 +224,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   }
 
   return (
-    <div className={estilos.recuerdos} data-ligero={ligero ? '' : undefined}>
+    <div className={estilos.recuerdos} data-ligero={ligero ? '' : undefined} data-pausa={pausa || oculta ? '' : undefined}>
       <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} onEnded={alAcabarCancion} />
 
       {fase === 'inicio' && (

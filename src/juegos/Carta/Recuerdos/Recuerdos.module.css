@@ -31,6 +31,13 @@
   margin-bottom: var(--e4);
 }
 
+/* Las fotos reales se suavizan al achicar o agrandar: el reset global pone image-rendering: pixelated a todas las
+   imágenes (bien para sprites, pero deja las fotos dentadas y "de baja calidad"). */
+.real {
+  image-rendering: auto;
+  -webkit-user-drag: none;
+}
+
 /* Marcador mientras no haya fotos reales */
 .marcador {
   display: grid;
@@ -207,4 +214,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .entra, .sale, .foto { animation-duration: 0.01s; animation-delay: 0s; }
+}
+
+/* En pausa (o con la pestaña oculta) todo se congela: no se gasta batería animando una escena detenida. */
+.recuerdos[data-pausa] *,
+.recuerdos[data-pausa] *::before,
+.recuerdos[data-pausa] *::after {
+  animation-play-state: paused !important;
 }
