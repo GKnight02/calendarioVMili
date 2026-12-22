@@ -121,3 +121,20 @@
 @media (prefers-reduced-motion: reduce) {
   .cierre, .halo, .corazon, .teQuiero span, .nombre, .filete, .lluvia span { animation: none; }
 }
+
+/* Pantallas bajas (celular en horizontal): todo se mide por el alto para que entre hasta el nombre */
+@media (max-height: 640px) {
+  .centro { gap: var(--e2); padding: var(--e2); }
+  .corazon canvas { width: 128px; height: auto; }
+  .halo { width: 180px; height: 180px; }
+  .teQuiero { font-size: clamp(30px, min(11vw, 16vh), 96px); }
+  .nombre { font-size: clamp(28px, min(9.5vw, 14vh), 84px); }
+}
+@media (max-height: 440px) {
+  .corazon canvas { width: 80px; }
+  .halo { width: 120px; height: 120px; }
+}
+@media (max-height: 300px) {
+  .corazon canvas { width: 48px; }
+  .filete { display: none; }
+}
