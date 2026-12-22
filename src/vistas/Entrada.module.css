@@ -537,3 +537,21 @@
     display: none;
   }
 }
+
+/* celular: el regalo se mece solo, sin JavaScript */
+:global(:root[data-celular]) .escenario {
+  animation: mecerRegalo 7s var(--ola) infinite alternate;
+}
+@keyframes mecerRegalo {
+  from {
+    transform: perspective(900px) rotateY(-6deg) rotateX(2deg);
+  }
+  to {
+    transform: perspective(900px) rotateY(6deg) rotateX(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-celular]) .escenario {
+    animation: none;
+  }
+}

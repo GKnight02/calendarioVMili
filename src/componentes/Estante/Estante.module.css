@@ -784,3 +784,61 @@
     transform: none;
   }
 }
+
+/* ---------- Celular: el mueble se mece por CSS y nada repinta en cada cuadro ---------- */
+:global(:root[data-celular]) .estante {
+  animation: mecerMueble 12s var(--ola) infinite alternate;
+}
+@keyframes mecerMueble {
+  from {
+    transform: rotateX(calc(var(--incl-y) * -0.35deg)) rotateY(calc(var(--incl-x) * -0.55deg));
+  }
+  to {
+    transform: rotateX(calc(var(--incl-y) * 0.35deg)) rotateY(calc(var(--incl-x) * 0.55deg));
+  }
+}
+:global(:root[data-celular]) .nieve {
+  container-type: size;
+}
+:global(:root[data-celular]) .copo {
+  animation:
+    caerLigero var(--dur, 12s) linear var(--retraso, 0s) infinite,
+    vaiven 3.4s var(--ola) var(--retraso, 0s) infinite alternate;
+}
+@keyframes caerLigero {
+  to {
+    translate: 0 108cqh;
+  }
+}
+:global(:root[data-celular]) .vidrio {
+  animation: none;
+}
+:global(:root[data-celular]) .prendido {
+  animation-name: focoLigero;
+}
+:global(:root[data-celular]) .ultimo {
+  animation: latirLigero 1.2s var(--ola) infinite;
+}
+@keyframes focoLigero {
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes latirLigero {
+  50% {
+    transform: scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-celular]) .estante {
+    animation: none;
+  }
+}
+
+/* celular: un tercio menos de copos; los focos quedan encendidos y solo late el del día que sigue */
+:global(:root[data-celular]) .copo:nth-child(3n) {
+  display: none;
+}
+:global(:root[data-celular]) .prendido:not(.ultimo) {
+  animation: none;
+}

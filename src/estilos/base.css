@@ -109,3 +109,9 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* celular: el desenfoque detrás de los paneles es de lo más caro de pintar */
+:root[data-celular] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

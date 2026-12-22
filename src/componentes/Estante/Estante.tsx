@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { esCelular } from '../../hooks/celular';
 import { Sprite } from '../../sprites/Sprite';
 import { CajaRegalo } from '../CajaRegalo/CajaRegalo';
 import type { DiaResumen } from '../../tipos';
@@ -50,7 +51,7 @@ function sinMovimiento() {
 function useInclinacion(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
-    if (!el || sinMovimiento() || (!INCLINACION.x && !INCLINACION.y)) return;
+    if (!el || sinMovimiento() || esCelular() || (!INCLINACION.x && !INCLINACION.y)) return;
     let objetivoX = 0;
     let objetivoY = 0;
     let x = 0;

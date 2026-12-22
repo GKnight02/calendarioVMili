@@ -915,3 +915,32 @@
 .valla {
   animation: none;
 }
+
+/* ---------- Celular: misma escena, animada solo con lo que la tarjeta gráfica mueve sin repintar ---------- */
+:global(:root[data-celular]) .capa {
+  animation: derivar 16s var(--ola) infinite alternate;
+}
+@keyframes derivar {
+  from {
+    translate: calc(var(--prof) * 0.5px) calc(var(--prof) * 0.15px);
+  }
+  to {
+    translate: calc(var(--prof) * -0.5px) calc(var(--prof) * -0.15px);
+  }
+}
+/* las luces quedan encendidas sin animar el filtro; titila la mitad de las estrellas */
+:global(:root[data-celular]) .guirnalda,
+:global(:root[data-celular]) .ventanaA,
+:global(:root[data-celular]) .ventanaB,
+:global(:root[data-celular]) .arbolSprite,
+:global(:root[data-celular]) .estrellas > span:nth-child(odd) {
+  animation: none;
+}
+
+/* celular: nieve y estrellas menos tupidas; el costo crece con cada cosa que se anima */
+:global(:root[data-celular]) .copos > span:nth-child(3n) {
+  display: none;
+}
+:global(:root[data-celular]) .estrellas > span:nth-child(4n + 2) {
+  animation: none;
+}

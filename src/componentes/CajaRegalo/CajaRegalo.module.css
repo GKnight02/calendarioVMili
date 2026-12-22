@@ -578,3 +578,18 @@
 .caja:focus-visible {
   outline-offset: 2px;
 }
+
+/* celular: el reflejo del letrero repinta en cada cuadro, así que se apaga */
+:global(:root[data-celular]) .disponible .etiqueta::before {
+  animation: none;
+}
+
+/* celular: una chispa por cajita en vez de tres, y el letrero quieto */
+:global(:root[data-celular]) .c2,
+:global(:root[data-celular]) .c3 {
+  display: none;
+}
+:global(:root[data-celular]) .disponible .colgante,
+:global(:root[data-celular]) .disponible .banderin {
+  animation: none;
+}

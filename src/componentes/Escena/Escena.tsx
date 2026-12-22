@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { esCelular } from '../../hooks/celular';
 import { Sprite } from '../../sprites/Sprite';
 import estilos from './Escena.module.css';
 
@@ -69,7 +70,7 @@ export function Escena() {
   // Paralaje: el puntero (o una deriva lenta) mueve cada capa a distinta profundidad.
   useEffect(() => {
     const el = ref.current;
-    if (!el || sinMovimiento()) return;
+    if (!el || sinMovimiento() || esCelular()) return;
     let objetivoX = 0;
     let objetivoY = 0;
     let x = 0;

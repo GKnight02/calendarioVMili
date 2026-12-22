@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { esCelular } from './celular';
 
 function sinMovimiento() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -12,7 +13,7 @@ function sinMovimiento() {
 export function usePuntero(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
-    if (!el || sinMovimiento()) return;
+    if (!el || sinMovimiento() || esCelular()) return;
     let objetivoX = 0;
     let objetivoY = 0;
     let x = 0;

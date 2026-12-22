@@ -186,3 +186,12 @@
     display: none;
   }
 }
+
+/* celular: la rejilla del suelo se queda quieta (moverla repinta toda el área) */
+:global(:root[data-celular]) .rejilla {
+  animation: none;
+}
+
+:global(:root[data-celular]) .polvo > span:nth-child(even) {
+  display: none;
+}
