@@ -126,7 +126,7 @@ export default function Hamburguesa({ config, enviarPuntaje, dia }: PropsJuego<C
       s.cx = (lastX + g.W / 2) / 2;
       s.amp = recorrido * (g.W / 2 - g.pw / 2);
       const rapida = idx >= pisos - rapidas;
-      s.vel = velocidad * (1 + 0.05 * idx) * (rapida ? 1.7 : 1);
+      s.vel = velocidad * (1 + 0.05 * idx) * (rapida ? 1.4 : 1);
       if (rapida && idx === pisos - rapidas) decir('¡Ronda rápida!');
       s.t = idx % 2 === 0 ? -Math.PI / 2 : Math.PI / 2;
       s.x = s.cx + s.amp * Math.sin(s.t);
