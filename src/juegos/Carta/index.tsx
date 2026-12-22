@@ -1,13 +1,14 @@
 import { createPortal } from 'react-dom';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
-import { Caballero } from '../../componentes/Caballero/Caballero';
 import { Dialogo } from '../../componentes/Dialogo/Dialogo';
 import { Sprite } from '../../sprites/Sprite';
 import { tocar } from '../../hooks/useSonido';
 import { useSinMusica } from '../../hooks/useMusica';
 import { Aviso, pendiente, rutaMedia, useEnvio } from '../comun';
+import { Constelacion } from './Constelacion';
+import { Diorama } from './Diorama';
 import { Recuerdos } from './Recuerdos';
 import estilos from './Carta.module.css';
 
@@ -68,7 +69,8 @@ type Etapa = 'sobre' | 'leyendo' | 'recuerdos' | 'regalo';
 type Props = PropsJuego<ConfigCarta> & { yaLeida?: boolean };
 
 /**
- * Carta del día 25: llega un sobre sellado, se lee una página por párrafo (con su viñeta y nieve de fondo),
+ * Carta del día 25: llega un sobre sellado, se lee una página por párrafo (con su escena animada y
+ * una constelación que se completa),
  * luego la presentación de recuerdos con Cicada y, al final, el regalo principal.
  */
 export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
@@ -118,6 +120,31 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
     setEtapa('leyendo');
   }
 
+  /** Pasa de hoja con el dedo o con las flechas; nunca salta a los recuerdos sin querer. */
+  function hojear(dir: 'sig' | 'ant') {
+    const a = dir === 'sig' ? pagina + 1 : pagina - 1;
+    if (etapa !== 'leyendo' || escribiendo || a < 0 || a >= total) return;
+    ir(a, dir);
+  }
+
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  function soltarDedo(e: PointerEvent) {
+    const desde = toque.current;
+    toque.current = null;
+    if (!desde) return;
+    const dx = e.clientX - desde.x;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - desde.y)) hojear(dx < 0 ? 'sig' : 'ant');
+  }
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') hojear('sig');
+      else if (e.key === 'ArrowLeft') hojear('ant');
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  });
+
   const viva = !pasadas.includes(pagina);
   const ultima = pagina === total - 1;
   const vineta = config.vinetas?.[pagina] ?? VINETAS[pagina % VINETAS.length];
@@ -136,6 +163,13 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
             </span>
             <span className={estilos.cuerpo} aria-hidden="true" />
             <span className={estilos.solapa} aria-hidden="true" />
+            <span className={estilos.lazo} aria-hidden="true" />
+            <span className={estilos.estampilla} aria-hidden="true">
+              <Sprite dibujo="girasol" escala={2} />
+            </span>
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i} className={estilos.chispa} style={{ '--i': i } as CSSProperties} aria-hidden="true" />
+            ))}
             <button type="button" className={estilos.sello} onClick={abrirSobre} disabled={sobre !== 'cerrado'} aria-label="Abrir la carta">
               <Sprite dibujo="corazon" />
             </button>
@@ -149,9 +183,12 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
         <div className={estilos.carta}>
           {titulo && <h2 className={estilos.titulo}>{titulo}</h2>}
 
-          <div className={estilos.mesa}>
+          <Diorama pagina={pagina} />
+
+          <div className={estilos.mesa} onPointerDown={(e) => (toque.current = { x: e.clientX, y: e.clientY })} onPointerUp={soltarDedo}>
             <article key={pagina} className={estilos.hoja} data-sentido={sentido} data-pagina={pagina}>
               <span className={estilos.cinta} aria-hidden="true" />
+              <span className={estilos.esquinas} aria-hidden="true" />
               <header className={estilos.cabeza}>
                 <span className={estilos.marco} aria-hidden="true">
                   <Sprite dibujo={vineta} className={estilos.vineta} />
@@ -179,17 +216,15 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
               {ultima && !escribiendo && (
                 <div className={estilos.pie}>
                   {config.firma && <Firma firma={config.firma} />}
-                  <Caballero guion="reposo" escala={3} />
+                  <span className={estilos.lacre} aria-hidden="true">
+                    <b>G</b>
+                  </span>
                 </div>
               )}
             </article>
           </div>
 
-          <div className={estilos.marcas} role="img" aria-label={`Página ${pagina + 1} de ${total}`}>
-            {lineas.map((_, i) => (
-              <span key={i} className={i < pagina ? estilos.leida : i === pagina ? estilos.aqui : ''} />
-            ))}
-          </div>
+          <Constelacion pagina={pagina} total={total} />
 
           <div className={estilos.navegar}>
             <BotonPixel variante="noche" disabled={pagina === 0 || escribiendo} onClick={() => ir(pagina - 1, 'ant')} sonido={false}>
@@ -199,6 +234,7 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
               {ultima ? 'Abrir mi regalo' : 'Seguir'}
             </BotonPixel>
           </div>
+          <p className={estilos.pista}>Desliza la hoja para pasarla</p>
         </div>
       )}
 

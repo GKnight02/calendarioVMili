@@ -319,9 +319,13 @@
   padding: var(--e5) var(--e5) var(--e6);
   color: var(--noche);
   background: var(--hueso);
-  /* renglones de cuaderno, línea dura cada 28 px */
-  background-image: linear-gradient(transparent 26px, var(--crema) 26px);
-  background-size: 100% 28px;
+  /* margen rojo y renglones de cuaderno, líneas duras */
+  background-image:
+    linear-gradient(90deg, transparent 10px, color-mix(in srgb, var(--fresa) 45%, var(--hueso)) 10px 12px, transparent 12px),
+    linear-gradient(transparent 26px, var(--crema) 26px);
+  background-size:
+    100% 100%,
+    100% 28px;
   box-shadow:
     0 0 0 var(--p) var(--noche),
     var(--p) calc(var(--p) * 2) 0 var(--p) var(--crema),
@@ -356,15 +360,32 @@
 
 .marco {
   --escala: 3;
+  position: relative;
   display: grid;
   place-items: center;
   width: 62px;
   height: 62px;
   background: var(--azul-noche);
+  /* borde dentado de estampilla */
+  outline: 4px dotted var(--hueso);
+  outline-offset: -2px;
   box-shadow:
-    0 0 0 3px var(--noche),
+    0 0 0 3px var(--caramelo),
     0 0 18px var(--luz-girasol);
+  rotate: -5deg;
   animation: flota 2.6s var(--ola) infinite alternate;
+}
+
+/* matasellos */
+.marco::after {
+  content: '';
+  position: absolute;
+  left: 46px;
+  top: 14px;
+  width: 58px;
+  height: 30px;
+  background: repeating-linear-gradient(transparent 0 6px, color-mix(in srgb, var(--azul) 55%, transparent) 6px 9px);
+  clip-path: polygon(0 0, 25% 18%, 50% 0, 75% 18%, 100% 0, 100% 82%, 75% 100%, 50% 82%, 25% 100%, 0 82%);
 }
 
 .vineta {
@@ -372,6 +393,8 @@
 }
 
 .num {
+  margin-left: auto;
+  padding-right: var(--e8);
   font-family: var(--titulo);
   font-size: var(--t-s);
   color: var(--azul);
@@ -394,32 +417,6 @@
 
 .pie .firma {
   align-self: center;
-}
-
-.marcas {
-  display: flex;
-  justify-content: center;
-  gap: var(--e2);
-  padding: var(--e1) 0 var(--e3);
-}
-
-.marcas span {
-  width: 14px;
-  height: 14px;
-  background: color-mix(in srgb, var(--hueso) 18%, var(--azul-noche));
-  box-shadow: 0 0 0 2px var(--noche);
-}
-
-.marcas .leida {
-  background: var(--girasol-oscuro);
-}
-
-.marcas .aqui {
-  background: var(--girasol);
-  box-shadow:
-    0 0 0 2px var(--noche),
-    0 0 12px var(--luz-girasol);
-  animation: latirMarca 900ms var(--ola) infinite alternate;
 }
 
 .navegar {
@@ -461,21 +458,128 @@
   }
 }
 
-@keyframes latirMarca {
+@media (prefers-reduced-motion: reduce) {
+  .hoja,
+  .marco,
+  .estrella,
+  .copo {
+    animation: none;
+  }
+}
+
+.mesa {
+  touch-action: pan-y;
+}
+
+/* esquineros dorados de la hoja */
+.esquinas {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--girasol-oscuro) 0 0) 0 0 / 22px 4px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 0 0 / 4px 22px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 100% 0 / 22px 4px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 100% 0 / 4px 22px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 0 100% / 22px 4px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 0 100% / 4px 22px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 100% 100% / 22px 4px,
+    linear-gradient(var(--girasol-oscuro) 0 0) 100% 100% / 4px 22px;
+  background-repeat: no-repeat;
+}
+
+/* sello de lacre con la G: cae de golpe al terminar la carta */
+.lacre {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-left: auto;
+  font-family: var(--titulo);
+  font-size: var(--t-xl);
+  color: var(--crema);
+  background: var(--fresa);
+  box-shadow:
+    inset 4px 4px 0 0 color-mix(in srgb, var(--fresa) 70%, var(--hueso)),
+    inset -4px -4px 0 0 var(--madera),
+    0 -4px 0 0 var(--fresa),
+    0 4px 0 0 var(--fresa),
+    -4px 0 0 0 var(--fresa),
+    4px 0 0 0 var(--fresa);
+  rotate: -8deg;
+  animation: estampa 600ms var(--rebote) 500ms both;
+}
+
+@keyframes estampa {
+  from {
+    transform: scale(3.2) rotate(40deg);
+    visibility: hidden;
+  }
+  20% {
+    visibility: visible;
+  }
+}
+
+.pista {
+  margin: calc(var(--e3) * -1) 0 0;
+  font-size: var(--t-xs);
+  text-align: center;
+  color: var(--crema);
+}
+
+/* ===== detalles del sobre ===== */
+.lazo {
+  position: absolute;
+  z-index: 2;
+  left: 9%;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: var(--fresa);
+  box-shadow: inset 4px 0 0 0 color-mix(in srgb, var(--fresa) 65%, var(--hueso));
+}
+
+.estampilla {
+  position: absolute;
+  z-index: 2;
+  right: 6%;
+  bottom: 9%;
+  padding: 5px;
+  background: var(--azul-noche);
+  outline: 4px dotted var(--hueso);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 3px var(--caramelo);
+  rotate: 6deg;
+}
+
+.chispa {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 58%;
+  width: 8px;
+  height: 8px;
+  background: var(--girasol);
+  box-shadow: 0 0 10px var(--luz-girasol);
+  transform: scale(0);
+}
+
+.abriendo .chispa {
+  animation: revientaSello 800ms var(--suave) 150ms;
+}
+
+@keyframes revientaSello {
   0% {
-    transform: scale(1);
+    transform: rotate(calc(var(--i) * 30deg)) translateY(0) scale(1.4);
   }
   100% {
-    transform: scale(1.25);
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-150px) scale(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hoja,
-  .marco,
-  .marcas .aqui,
-  .estrella,
-  .copo {
+  .lacre,
+  .abriendo .chispa {
     animation: none;
   }
 }

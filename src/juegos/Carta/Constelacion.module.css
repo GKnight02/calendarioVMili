@@ -1,0 +1,74 @@
+.cielo {
+  display: block;
+  width: min(190px, 60%);
+  margin: 0 auto;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+
+.trazo {
+  stroke: var(--azul-claro);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  animation: dibuja 700ms var(--suave) both;
+}
+
+@keyframes dibuja {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.apagada {
+  fill: var(--violeta-claro);
+  transform: scale(0.6);
+}
+
+.leida {
+  fill: var(--girasol);
+}
+
+.aqui {
+  fill: var(--hueso);
+  filter: drop-shadow(0 0 4px var(--luz-girasol));
+  animation: pulso 800ms var(--ola) infinite alternate;
+}
+
+@keyframes pulso {
+  to {
+    transform: scale(1.5) rotate(45deg);
+  }
+}
+
+/* corazón completo: todo se vuelve fresa y late */
+.completa {
+  animation: late 1.3s var(--ola) 700ms infinite;
+  filter: drop-shadow(0 0 6px var(--luz-fresa));
+}
+
+.completa .trazo {
+  stroke: var(--fresa);
+  stroke-width: 2;
+}
+
+.completa .leida {
+  fill: var(--fresa);
+}
+
+@keyframes late {
+  15%,
+  45% {
+    transform: scale(1.12);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trazo,
+  .aqui,
+  .completa {
+    animation: none;
+  }
+}
