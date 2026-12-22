@@ -1,0 +1,390 @@
+/* ---------- Pizarra ---------- */
+.pizarra {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(10px, 3vw, 40px) var(--e10);
+  background: linear-gradient(var(--cielo-alto) 0 40%, var(--cielo-medio) 40% 70%, var(--violeta) 70%) fixed;
+  animation: aparecer 1s var(--suave) both;
+}
+
+/* la cabecera queda fija y por encima de las fotos: nada puede tapar los botones */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  max-width: 1200px;
+  margin: 0 auto var(--e4);
+  padding: max(var(--e4), env(safe-area-inset-top)) var(--e1) var(--e3);
+  background: var(--cielo-alto);
+  box-shadow: 0 var(--p) 0 0 var(--noche);
+}
+
+.cabecera h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  font-size: clamp(22px, 5vw, 36px);
+  color: var(--girasol);
+  text-shadow: var(--sombra);
+}
+
+.botones {
+  display: flex;
+  gap: var(--e3);
+}
+
+/* marco de madera y corcho */
+.tablero {
+  max-width: 1200px;
+  margin: var(--e4) auto 0;
+  padding: var(--e3);
+  background: var(--madera);
+  box-shadow:
+    inset 0 var(--p) 0 0 var(--caramelo),
+    inset 0 calc(var(--p) * -1) 0 0 var(--noche),
+    0 0 0 var(--p) var(--noche),
+    0 16px 0 0 color-mix(in srgb, var(--noche) 45%, transparent);
+}
+
+.muro {
+  columns: 2;
+  column-gap: clamp(10px, 2vw, 28px);
+  padding: var(--e5) clamp(10px, 2vw, 28px) 0;
+  background-color: var(--caramelo);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--madera) 55%, transparent) 2px, transparent 2.5px),
+    radial-gradient(color-mix(in srgb, var(--crema) 30%, transparent) 1.5px, transparent 2px);
+  background-size:
+    22px 22px,
+    34px 34px;
+  box-shadow: inset 0 0 0 var(--p) var(--noche);
+}
+
+@media (min-width: 640px) {
+  .muro {
+    columns: 3;
+  }
+}
+
+@media (min-width: 1040px) {
+  .muro {
+    columns: 4;
+  }
+}
+
+/* guirnalda de luces */
+.luces {
+  display: flex;
+  justify-content: space-around;
+  overflow: hidden;
+  height: 20px;
+  margin-bottom: var(--e2);
+  background: linear-gradient(var(--noche) 0 0) 0 4px / 100% 3px no-repeat;
+}
+
+.luces i {
+  flex-shrink: 0;
+  width: 8px;
+  height: 11px;
+  margin-top: 7px;
+  background: var(--girasol);
+  box-shadow: 0 0 10px 3px var(--luz-girasol);
+  animation: titila 1.8s steps(1) infinite;
+  animation-delay: calc(var(--i) * -450ms);
+}
+
+.luces i:nth-child(even) {
+  background: var(--fresa);
+  box-shadow: 0 0 10px 3px var(--luz-fresa);
+}
+
+@keyframes titila {
+  50% {
+    background: var(--hueso);
+  }
+}
+
+.foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 var(--e6);
+  padding: var(--e2) var(--e2) 0;
+  break-inside: avoid;
+  border: 0;
+  background: var(--hueso);
+  box-shadow: 4px 6px 0 0 color-mix(in srgb, var(--noche) 55%, transparent);
+  transform: rotate(var(--giro));
+  transition:
+    transform 250ms var(--rebote),
+    box-shadow 250ms var(--suave);
+  animation: cae 700ms var(--rebote) var(--retraso) backwards;
+  cursor: pointer;
+}
+
+/* cinta adhesiva, de tres colores */
+.foto::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: 50%;
+  width: 46px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: repeating-linear-gradient(90deg, var(--fresa) 0 8px, color-mix(in srgb, var(--fresa) 65%, var(--hueso)) 8px 14px);
+}
+
+.foto:nth-child(3n)::before {
+  background: repeating-linear-gradient(90deg, var(--girasol) 0 8px, var(--girasol-oscuro) 8px 14px);
+  rotate: 5deg;
+}
+
+.foto:nth-child(3n + 2)::before {
+  background: repeating-linear-gradient(90deg, var(--azul) 0 8px, var(--azul-claro) 8px 14px);
+  rotate: 2deg;
+}
+
+.foto img,
+.foto > span:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* los marcadores de prueba no tienen alto propio */
+.foto > span:first-child {
+  display: grid;
+  aspect-ratio: var(--ar);
+  font-size: var(--t-s);
+}
+
+.pie {
+  --escala: 1;
+  display: flex;
+  justify-content: center;
+  padding: var(--e2) 0;
+}
+
+.foto:hover,
+.foto:focus-visible {
+  z-index: 3;
+  transform: rotate(0) scale(1.04);
+  box-shadow: 8px 8px 0 0 var(--noche);
+}
+
+@keyframes cae {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(calc(var(--giro) * 4)) scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--giro));
+  }
+}
+
+.pista {
+  margin: var(--e8) 0 0;
+  text-align: center;
+  font-size: var(--t-s);
+  color: var(--azul-claro);
+}
+
+/* ---------- Visor ---------- */
+.visor {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e3);
+  padding: max(var(--e3), env(safe-area-inset-top)) var(--e3) max(var(--e3), env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--noche) 95%, transparent);
+  animation: aparecer 250ms var(--suave) both;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.cuenta {
+  margin-right: auto;
+  font-family: var(--titulo);
+  color: var(--girasol);
+}
+
+.control {
+  border: 0;
+  background: var(--azul-noche);
+  color: var(--hueso);
+  font: inherit;
+  font-weight: 700;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--e2) var(--e4);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+
+.control:hover,
+.control[aria-pressed='true'] {
+  color: var(--girasol);
+}
+
+.lienzo {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  padding: 0 60px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  container-type: size;
+}
+
+/* marco polaroid que abraza la foto, sin recortarla ni deformarla */
+.ampliada {
+  margin: 0;
+  padding: var(--e2) var(--e2) var(--e5);
+  text-align: center;
+  color: var(--noche);
+  background: var(--hueso);
+  box-shadow: 8px 8px 0 0 var(--noche);
+  animation: entraSig 320ms var(--suave) both;
+}
+
+.ampliada[data-sentido='ant'] {
+  animation-name: entraAnt;
+}
+
+.ampliada img,
+.ampliada > span {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100cqw - 136px);
+  max-height: calc(100cqh - 36px);
+}
+
+.ampliada > span {
+  display: grid;
+  height: 60cqh;
+  aspect-ratio: var(--ar);
+}
+
+@keyframes entraSig {
+  from {
+    opacity: 0;
+    transform: translateX(48px) rotate(3deg);
+  }
+}
+
+@keyframes entraAnt {
+  from {
+    opacity: 0;
+    transform: translateX(-48px) rotate(-3deg);
+  }
+}
+
+.flecha {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: var(--t-xl);
+  padding: var(--e2) var(--e3);
+}
+
+.anterior {
+  left: 0;
+}
+
+.siguiente {
+  right: 0;
+}
+
+.tira {
+  display: flex;
+  gap: var(--e3);
+  justify-self: center;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--e1);
+  scrollbar-width: none;
+}
+
+.miniatura {
+  flex: none;
+  width: 52px;
+  height: 64px;
+  padding: 3px;
+  border: 0;
+  background: var(--violeta-claro);
+  cursor: pointer;
+}
+
+.miniatura img,
+.miniatura > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  font-size: 0;
+}
+
+.actual {
+  background: var(--girasol);
+  box-shadow: 0 0 10px var(--luz-girasol);
+}
+
+/* en celular las flechas bajan: no tapan la foto (además se desliza) */
+@media (max-width: 640px) {
+  .lienzo {
+    padding: 0 0 56px;
+  }
+  .flecha {
+    top: auto;
+    bottom: 0;
+    translate: none;
+    padding: 0 var(--e8);
+  }
+  .anterior {
+    left: var(--e8);
+  }
+  .siguiente {
+    right: var(--e8);
+  }
+  .ampliada img,
+  .ampliada > span {
+    max-width: calc(100cqw - 16px);
+    max-height: calc(100cqh - 92px);
+  }
+}
+
+/* celular acostado: todo el alto para la foto */
+@media (max-height: 480px) {
+  .tira {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto,
+  .luces i,
+  .ampliada {
+    animation: none;
+  }
+}

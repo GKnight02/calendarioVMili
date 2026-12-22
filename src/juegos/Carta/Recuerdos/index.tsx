@@ -1,19 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { BotonPixel } from '../../../componentes/BotonPixel/BotonPixel';
-import { tocar } from '../../../hooks/useSonido';
 import { AUDIO, DESFASE_LETRA_MS, FOTOS, FOTOS_DESDE_MS, LETRA_ESPANOL, LETRA_ORIGINAL } from './fotos';
 import { indiceFoto, unirLetra, type LineaLetra } from './letra';
 import { detectarLigero, pasoFondo, REFRESCO_MS, tocaRefrescar } from './ligero';
 import { Cierre } from './Cierre';
 import { Fondo } from './Fondo';
-import { Imagen } from './Imagen';
+import { Pizarra, Visor } from './Pizarra';
 import { Versos } from './Versos';
 import { Presentacion } from './Presentacion';
 import { Tarjeta } from './Tarjeta';
 import estilos from './Recuerdos.module.css';
 
 const FIN_POR_DEFECTO_MS = 154_000;
-const TAMANOS = ['grande', 'normal', 'alta', 'normal', 'ancha', 'normal', 'normal', 'alta', 'ancha', 'normal', 'grande', 'normal'];
 
 type Fase = 'inicio' | 'reproduciendo' | 'cierre' | 'pizarra';
 
@@ -45,76 +43,6 @@ function usePestanaOculta() {
     return () => document.removeEventListener('visibilitychange', cambio);
   }, []);
   return oculta;
-}
-
-function Pizarra({ onAbrir, onRepetir, onTerminar }: { onAbrir: (i: number) => void; onRepetir: () => void; onTerminar: () => void }) {
-  return (
-    <section className={estilos.pizarra}>
-      <header className={estilos.cabecera}>
-        <h2>Tus recuerdos</h2>
-        <div className={estilos.cabeceraBotones}>
-          <BotonPixel variante="secundario" tamano="chico" onClick={onRepetir}>
-            Ver de nuevo
-          </BotonPixel>
-          <BotonPixel variante="fresa" tamano="chico" onClick={onTerminar}>
-            Continuar
-          </BotonPixel>
-        </div>
-      </header>
-      <div className={estilos.rejilla}>
-        {FOTOS.map((f, i) => (
-          <button
-            key={f.id}
-            type="button"
-            className={`${estilos.foto} ${estilos[TAMANOS[i % TAMANOS.length]]}`}
-            style={{ '--giro': `${((i * 37) % 9) - 4}deg`, '--retraso': `${i * 120}ms` } as CSSProperties}
-            onClick={() => {
-              tocar('voltear');
-              onAbrir(i);
-            }}
-            aria-label={f.texto ?? `Recuerdo ${i + 1}`}
-          >
-            <Imagen foto={f} />
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Visor({ indice, onCerrar, onCambiar }: { indice: number; onCerrar: () => void; onCambiar: (i: number) => void }) {
-  const foto = FOTOS[indice];
-  const ir = (paso: number) => onCambiar((indice + paso + FOTOS.length) % FOTOS.length);
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCerrar();
-      if (e.key === 'ArrowRight') ir(1);
-      if (e.key === 'ArrowLeft') ir(-1);
-    };
-    window.addEventListener('keydown', tecla);
-    return () => window.removeEventListener('keydown', tecla);
-  });
-  const parar = (fn: () => void) => (e: React.MouseEvent) => {
-    e.stopPropagation();
-    fn();
-  };
-  return (
-    <div className={estilos.visor} onClick={onCerrar} role="dialog" aria-modal="true" aria-label="Foto ampliada">
-      <button type="button" className={estilos.cerrar} onClick={parar(onCerrar)} aria-label="Cerrar">
-        X
-      </button>
-      <button type="button" className={`${estilos.flecha} ${estilos.anterior}`} onClick={parar(() => ir(-1))} aria-label="Anterior">
-        &lt;
-      </button>
-      <figure onClick={(e) => e.stopPropagation()}>
-        <Imagen key={foto.id} foto={foto} className={estilos.grande} />
-        {foto.texto && !foto.src ? null : foto.texto && <figcaption>{foto.texto}</figcaption>}
-      </figure>
-      <button type="button" className={`${estilos.flecha} ${estilos.siguiente}`} onClick={parar(() => ir(1))} aria-label="Siguiente">
-        &gt;
-      </button>
-    </div>
-  );
 }
 
 /**
