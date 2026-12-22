@@ -1,6 +1,7 @@
-import { memo, useMemo, type CSSProperties } from 'react';
+import { memo, useMemo, useRef, type CSSProperties } from 'react';
 import { Sprite } from '../../../sprites/Sprite';
 import { Cerca, Lejos, Medio, Cielo, Primero } from './Escenarios';
+import { usePausarFueraDeVista } from './usePausarFueraDeVista';
 import estilos from './Fondo.module.css';
 
 /**
@@ -76,6 +77,8 @@ const mitad = <T,>(lista: T[], ligero: boolean) => (ligero ? lista.filter((_, i)
 
 function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean }) {
   const progreso = paso / 200;
+  const raiz = useRef<HTMLDivElement>(null);
+  usePausarFueraDeVista(raiz, ligero);
   const { bandas, estrellas, noche } = useMemo(() => cielo(progreso), [progreso]);
   // La cámara pasa de la ciudad al parque mientras ya es de noche.
   // La cámara avanza por la ciudad, se detiene en el óvalo, luego en los departamentos y sigue al parque
@@ -89,6 +92,9 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
   const m = limitar((progreso - 0.5) / 0.5);
   const luna = progreso > 0.5 ? { x: 10 + m * 78, y: 62 - Math.sin(Math.PI * (0.08 + 0.84 * m)) * 50 } : null;
 
+  // En celular se mueven con `translate` (lo desliza la tarjeta gráfica); animar left/top repinta todo en cada cuadro.
+  const donde = (x: number, y: number): CSSProperties => (ligero ? { translate: `${x}cqw ${y}cqh` } : { left: `${x}%`, top: `${y}%` });
+
   const vars = {
     '--b1': bandas[0],
     '--b2': bandas[1],
@@ -99,10 +105,12 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
     '--n': noche.toFixed(3),
     '--dia': (1 - noche).toFixed(3),
     '--pan': pan.toFixed(3),
+    // Celular: la noria gira a pasitos con el avance de la canción (un SVG animado se repinta en cada cuadro).
+    ...(ligero ? { '--giro': `${paso * 3.5}deg` } : {}),
   } as CSSProperties;
 
   return (
-    <div className={estilos.fondo} style={vars} aria-hidden="true">
+    <div ref={raiz} className={estilos.fondo} style={vars} aria-hidden="true">
       <div className={estilos.cielo} />
 
       <div className={estilos.estrellas}>
@@ -113,9 +121,9 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
         {!ligero && <b className={estilos.fugaz} style={{ animationDelay: '17s', top: '22%' }} />}
       </div>
 
-      {sol && <div className={estilos.sol} style={{ left: `${sol.x}%`, top: `${sol.y}%`, '--bajo': sol.bajo.toFixed(2) } as CSSProperties} />}
+      {sol && <div className={estilos.sol} style={{ ...donde(sol.x, sol.y), '--bajo': sol.bajo.toFixed(2) } as CSSProperties} />}
       {luna && (
-        <div className={estilos.luna} style={{ left: `${luna.x}%`, top: `${luna.y}%` }}>
+        <div className={estilos.luna} style={donde(luna.x, luna.y)}>
           <Sprite dibujo="luna" escala={6} />
         </div>
       )}
@@ -126,8 +134,8 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
         ))}
       </div>
 
-      {sol && <div className={estilos.aura} style={{ left: `${sol.x}%`, top: `${sol.y}%` }}><i /></div>}
-      {luna && <div className={`${estilos.aura} ${estilos.auraLuna}`} style={{ left: `${luna.x}%`, top: `${luna.y}%` }}><i /></div>}
+      {sol && <div className={estilos.aura} style={donde(sol.x, sol.y)}><i /></div>}
+      {luna && <div className={`${estilos.aura} ${estilos.auraLuna}`} style={donde(luna.x, luna.y)}><i /></div>}
 
       <div className={estilos.bokehLejos}>
         {mitad(CIUDAD_LEJOS, ligero).map((l, i) => (

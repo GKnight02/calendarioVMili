@@ -134,6 +134,12 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   const letra = useLetra();
   /** Celulares y equipos modestos: mismas escenas, menos efectos caros y letra con menos refrescos. */
   const [ligero] = useState(detectarLigero);
+  // En celular se apaga la página de atrás: está tapada por completo pero sus animaciones seguían corriendo.
+  useEffect(() => {
+    if (!ligero) return;
+    document.documentElement.setAttribute('data-recuerdos', '');
+    return () => document.documentElement.removeAttribute('data-recuerdos');
+  }, [ligero]);
   const oculta = usePestanaOculta();
   const [fase, setFase] = useState<Fase>('inicio');
   const [ms, setMs] = useState(0);
@@ -146,7 +152,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   /** El puntero inclina la escena y desplaza las colinas (paralaje); sin estado, directo al CSS. */
   function moverCamara(e: PointerEvent) {
     const el = camara.current;
-    if (!el) return;
+    if (!el || ligero) return;
     el.style.setProperty('--px', String((e.clientX / window.innerWidth - 0.5) * 2));
     el.style.setProperty('--py', String((e.clientY / window.innerHeight - 0.5) * 2));
   }
@@ -158,13 +164,20 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
   useEffect(() => {
     if (fase !== 'reproduciendo') return;
     let raf = 0;
+    let reloj = 0;
     let ultimo = -Infinity;
     const cada = ligero ? REFRESCO_MS.ligero : REFRESCO_MS.completo;
+    // En celular no hay bucle por cuadro: solo por existir, obliga a recalcular todas las animaciones 60 veces
+    // por segundo. Un reloj cada 100 ms mantiene la letra y las fotos al mismo ritmo de siempre.
+    const siguiente = () => {
+      if (ligero) reloj = window.setTimeout(cuadro, REFRESCO_MS.ligero);
+      else raf = requestAnimationFrame(cuadro);
+    };
     const cuadro = () => {
       const a = audio.current;
       if (a) {
         const t = a.currentTime * 1000 - DESFASE_LETRA_MS;
-        if (tocaRefrescar(t, ultimo, cada)) {
+        if (ligero || tocaRefrescar(t, ultimo, cada)) {
           ultimo = t;
           setMs(t);
         }
@@ -174,10 +187,13 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
           return;
         }
       }
-      raf = requestAnimationFrame(cuadro);
+      siguiente();
     };
-    raf = requestAnimationFrame(cuadro);
-    return () => cancelAnimationFrame(raf);
+    siguiente();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(reloj);
+    };
   }, [fase, finMs, ligero]);
 
   useEffect(() => {

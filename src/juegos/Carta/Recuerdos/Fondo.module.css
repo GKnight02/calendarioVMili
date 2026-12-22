@@ -356,6 +356,13 @@
 /* Los rayos giratorios de 80vmax son una capa enorme: queda el halo que respira. */
 :global([data-ligero]) .aura i { animation: respirar 7s var(--ola) infinite alternate; }
 /* El cielo avanza en pasos de 1 % (1,5 s): el sol, la luna y sus halos tienen que deslizarse todo ese tiempo, o se frenan entre pasos. */
+:global([data-ligero]) .fondo { container-type: size; }
 :global([data-ligero]) .sol,
 :global([data-ligero]) .luna,
-:global([data-ligero]) .aura { transition-duration: 1700ms; }
+:global([data-ligero]) .aura {
+  left: 0;
+  top: 0;
+  transition: translate 1700ms linear;
+}
+/* lo que está fuera de la pantalla no se anima (ver usePausarFueraDeVista) */
+:global([data-ligero]) [data-fuera] { animation-play-state: paused !important; }

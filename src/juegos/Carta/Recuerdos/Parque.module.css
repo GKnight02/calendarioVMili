@@ -728,3 +728,6 @@
   .parque .caballero, .parque .princesa { animation: none; }
   .parque .efecto { display: none; }
 }
+
+/* celular: las luces cambian de golpe, sin transición que repinte */
+:global([data-ligero]) .luz { transition: none; }

@@ -185,3 +185,5 @@
 :global([data-ligero]) .e_neon .cantada { text-shadow: 2px 0 0 var(--noche), -2px 0 0 var(--noche), 0 2px 0 var(--noche), 0 -2px 0 var(--noche), 0 0 10px var(--girasol); }
 :global([data-ligero]) .e_dorado { --sombra: 2px 0 0 var(--madera), -2px 0 0 var(--madera), 0 2px 0 var(--madera), 0 -2px 0 var(--madera), 0 5px 0 var(--noche); }
 :global([data-ligero]) .e_hielo { --sombra: 2px 0 0 var(--azul-noche), -2px 0 0 var(--azul-noche), 0 2px 0 var(--azul-noche), 0 -2px 0 var(--azul-noche), 4px 4px 0 var(--noche); }
+
+:global([data-ligero]) .palabra { transition: none; }

@@ -115,3 +115,8 @@ a {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* celular, recopilatorio a pantalla completa: la página de atrás no se dibuja ni se anima */
+:root[data-recuerdos] #raiz {
+  display: none;
+}
