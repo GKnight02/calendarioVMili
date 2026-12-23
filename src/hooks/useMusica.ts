@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { audio, estaEnSilencio, suscribir } from './useSonido';
 
 /**
- * Música de fondo navideña, relajada: una nana ("Noche de paz", dominio público) sintetizada con
- * Web Audio, sin archivos. Suena en todo el calendario salvo donde se pida silencio
- * (la carta y el recopilatorio) o mientras suene algún audio/video de la página.
+ * Música de fondo navideña, suave pero animada: "Jingle Bells" (dominio público) con cascabeles
+ * de trineo, sintetizada con Web Audio, sin archivos. Suena en todo el calendario salvo donde se
+ * pida silencio (la carta y el recopilatorio) o mientras suene algún audio/video de la página.
  * Respeta el botón de silencio. Nada se guarda en el navegador.
  */
 
@@ -16,32 +16,48 @@ function hz(nota: string): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-const CORCHEA = 0.46; // segundos por corchea: lento y tranquilo
-/** Cada compás (6/8) son 6 corcheas. [nota, corcheas] */
-const MELODIA: [string, number][][] = [
-  [['G4', 3], ['A4', 1], ['G4', 2]], [['E4', 6]],
-  [['G4', 3], ['A4', 1], ['G4', 2]], [['E4', 6]],
-  [['D5', 3], ['D5', 1], ['B4', 2]], [['B4', 6]],
-  [['C5', 3], ['C5', 1], ['G4', 2]], [['G4', 6]],
-  [['A4', 3], ['A4', 1], ['C5', 2]], [['B4', 3], ['A4', 3]],
-  [['G4', 3], ['A4', 1], ['G4', 2]], [['E4', 6]],
-  [['A4', 3], ['A4', 1], ['C5', 2]], [['B4', 3], ['A4', 3]],
-  [['G4', 3], ['A4', 1], ['G4', 2]], [['E4', 6]],
-  [['D5', 3], ['D5', 1], ['F#5', 2]], [['D5', 3], ['B4', 3]],
-  [['C5', 4], ['E5', 2]], [['C5', 3], ['G4', 3]],
-  [['E4', 3], ['G4', 1], ['F#4', 2]], [['G4', 6]],
+const CORCHEA = 0.27; // segundos por corchea: paso alegre, como de trineo
+/** Cada compás (4/4) son 8 corcheas. [nota, corcheas] */
+type Compas = [string, number][];
+const INICIO_ESTRIBILLO: Compas[] = [
+  [['E5', 2], ['E5', 2], ['E5', 4]], [['E5', 2], ['E5', 2], ['E5', 4]],
+  [['E5', 2], ['G5', 2], ['C5', 3], ['D5', 1]], [['E5', 8]],
+  [['F5', 2], ['F5', 2], ['F5', 3], ['F5', 1]], [['F5', 2], ['E5', 2], ['E5', 2], ['E5', 1], ['E5', 1]],
 ];
-/** Bajo suave: una nota por compás. */
-const BAJO = [
-  'G2', 'C3', 'G2', 'C3', 'G2', 'G2', 'C3', 'G2', 'A2', 'G2', 'G2', 'C3',
-  'A2', 'G2', 'G2', 'C3', 'D3', 'G2', 'C3', 'C3', 'E2', 'G2',
+const INICIO_ESTROFA: Compas = [['G4', 2], ['E5', 2], ['D5', 2], ['C5', 2]];
+const MELODIA: Compas[] = [
+  // Estribillo
+  ...INICIO_ESTRIBILLO,
+  [['E5', 2], ['D5', 2], ['D5', 2], ['E5', 2]], [['D5', 4], ['G5', 4]],
+  ...INICIO_ESTRIBILLO,
+  [['G5', 2], ['G5', 2], ['F5', 2], ['D5', 2]], [['C5', 8]],
+  // Estrofa
+  INICIO_ESTROFA, [['G4', 6], ['G4', 1], ['G4', 1]],
+  INICIO_ESTROFA, [['A4', 8]],
+  [['A4', 2], ['F5', 2], ['E5', 2], ['D5', 2]], [['B4', 8]],
+  [['G5', 2], ['G5', 2], ['F5', 2], ['D5', 2]], [['E5', 8]],
+  INICIO_ESTROFA, [['G4', 8]],
+  INICIO_ESTROFA, [['A4', 8]],
+  [['A4', 2], ['F5', 2], ['E5', 2], ['D5', 2]], [['G5', 2], ['G5', 2], ['G5', 2], ['G5', 2]],
+  [['A5', 2], ['G5', 2], ['F5', 2], ['D5', 2]], [['C5', 4], ['G5', 4]],
 ];
-const COMPAS = 6 * CORCHEA;
-const PAUSA_FINAL = 3 * COMPAS; // silencio antes de repetir
+/** Acompañamiento: bajo, su quinta y las notas del rasgueo. */
+const ACORDES = {
+  C: ['C3', 'G2', ['E4', 'G4']],
+  F: ['F2', 'C3', ['F4', 'A4']],
+  G: ['G2', 'D3', ['D4', 'B4']],
+  D: ['D3', 'A2', ['F#4', 'C5']],
+} as const;
+/** Un acorde por compás, en el mismo orden que la melodía. */
+const ARMONIA = [
+  ...'CCCCFCDG', ...'CCCCFCGC', // estribillo
+  ...'CCCFFGGC', ...'CCCFFCGC', // estrofa
+] as (keyof typeof ACORDES)[];
+const COMPAS = 8 * CORCHEA;
 const ADELANTO = 1.5; // cuántos segundos por delante se programan las notas
-const VOLUMEN = 0.32;
+const VOLUMEN = 0.3;
 
-type Sesion = { salida: GainNode; temporizador: number; compas: number; proximo: number; ctx: AudioContext };
+type Sesion = { salida: GainNode; ruido: AudioBuffer; temporizador: number; compas: number; proximo: number; ctx: AudioContext };
 let sesion: Sesion | null = null;
 
 /** Una campanita suave: seno + armónico, entra sin golpe y se apaga como una cuerda. */
@@ -52,7 +68,7 @@ function campana(s: Sesion, frec: number, t: number, dur: number, vol: number) {
     osc.type = tipo;
     osc.frequency.setValueAtTime(frec * mult, t);
     gan.gain.setValueAtTime(0.0001, t);
-    gan.gain.exponentialRampToValueAtTime(v, t + 0.04);
+    gan.gain.exponentialRampToValueAtTime(v, t + 0.02);
     gan.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(gan).connect(s.salida);
     osc.start(t);
@@ -60,18 +76,41 @@ function campana(s: Sesion, frec: number, t: number, dur: number, vol: number) {
   }
 }
 
+/** Cascabel de trineo: un soplo de ruido muy agudo y corto. */
+function cascabel(s: Sesion, t: number, vol: number) {
+  const fuente = s.ctx.createBufferSource();
+  fuente.buffer = s.ruido;
+  const filtro = s.ctx.createBiquadFilter();
+  filtro.type = 'bandpass';
+  filtro.frequency.value = 7500;
+  filtro.Q.value = 1.6;
+  const gan = s.ctx.createGain();
+  gan.gain.setValueAtTime(0.0001, t);
+  gan.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  gan.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  fuente.connect(filtro).connect(gan).connect(s.salida);
+  fuente.start(t);
+  fuente.stop(t + 0.13);
+}
+
 function programar(s: Sesion) {
   while (s.proximo < s.ctx.currentTime + ADELANTO) {
     const i = s.compas % MELODIA.length;
     let t = s.proximo;
     for (const [nota, n] of MELODIA[i]) {
-      campana(s, hz(nota), t, Math.max(1.1, n * CORCHEA * 1.3), 0.11);
+      campana(s, hz(nota), t, Math.max(0.45, n * CORCHEA * 1.2), 0.1);
       t += n * CORCHEA;
     }
-    campana(s, hz(BAJO[i]), s.proximo, COMPAS * 1.2, 0.07);
+    // Bajo en los tiempos 1 y 3, rasgueo corto en el 2 y el 4.
+    const [bajo, quinta, rasgueo] = ACORDES[ARMONIA[i]];
+    campana(s, hz(bajo), s.proximo, 0.5, 0.075);
+    campana(s, hz(quinta), s.proximo + 4 * CORCHEA, 0.5, 0.065);
+    for (const golpe of [2, 6]) {
+      for (const nota of rasgueo) campana(s, hz(nota), s.proximo + golpe * CORCHEA, 0.28, 0.028);
+    }
+    for (let c = 0; c < 8; c++) cascabel(s, s.proximo + c * CORCHEA, c % 2 === 0 ? 0.11 : 0.05);
     s.proximo += COMPAS;
     s.compas += 1;
-    if (s.compas % MELODIA.length === 0) s.proximo += PAUSA_FINAL;
   }
 }
 
@@ -79,14 +118,14 @@ function arrancar() {
   if (sesion) return;
   const ctx = audio();
   if (!ctx) return;
-  // Salida con un eco suave para que suene a sala grande y tranquila.
+  // Salida con un eco corto, para que no emborrone el ritmo.
   const salida = ctx.createGain();
   salida.gain.setValueAtTime(0.0001, ctx.currentTime);
   salida.gain.linearRampToValueAtTime(VOLUMEN, ctx.currentTime + 1.5);
   const eco = ctx.createDelay(1);
-  eco.delayTime.value = 0.42;
+  eco.delayTime.value = CORCHEA;
   const realimenta = ctx.createGain();
-  realimenta.gain.value = 0.35;
+  realimenta.gain.value = 0.18;
   const filtro = ctx.createBiquadFilter();
   filtro.type = 'lowpass';
   filtro.frequency.value = 2400;
@@ -95,7 +134,11 @@ function arrancar() {
   eco.connect(filtro).connect(realimenta).connect(eco);
   filtro.connect(ctx.destination);
 
-  const s: Sesion = { salida, temporizador: 0, compas: 0, proximo: ctx.currentTime + 0.3, ctx };
+  const ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.15), ctx.sampleRate);
+  const muestras = ruido.getChannelData(0);
+  for (let i = 0; i < muestras.length; i++) muestras[i] = Math.random() * 2 - 1;
+
+  const s: Sesion = { salida, ruido, temporizador: 0, compas: 0, proximo: ctx.currentTime + 0.3, ctx };
   s.temporizador = window.setInterval(() => programar(s), 300);
   programar(s);
   sesion = s;
