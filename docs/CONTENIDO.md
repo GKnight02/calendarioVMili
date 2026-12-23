@@ -789,7 +789,7 @@ gas ═┐┬┤─┐│                gas ═┘┴┤─┐│
 
 Una grúa balancea cada ingrediente (pan, carne, queso, tomate, lechuga...) y hay que soltarlo justo sobre la pila.
 Centrado es "perfecto"; algo desviado se acomoda y la pila tambalea; muy de lado se cae de la mesa y cuesta una
-vida (3 en media). Con `pisos: 11` y `rapidas: 3` las últimas 3 capas forman una ronda rápida (la grúa va mucho más veloz). El pan de arriba cierra la hamburguesa.
+vida (3 en media). Con `pisos: 11` y `rapidas: 3` las últimas 3 capas forman una ronda rápida (la grúa va un poco más veloz). El pan de arriba cierra la hamburguesa.
 Es de habilidad: `puntaje_min` debe ser igual a `pisos`.
 
 ```json
