@@ -364,5 +364,8 @@
   top: 0;
   transition: translate 1700ms linear;
 }
-/* lo que está fuera de la pantalla no se anima (ver usePausarFueraDeVista) */
-:global([data-ligero]) [data-fuera] { animation-play-state: paused !important; }
+/* Lo que está fuera de la pantalla no se anima (ver usePausarFueraDeVista). Se quita la animación, no se pausa:
+   pausada sigue ocupando su capa en la tarjeta gráfica. */
+:global([data-ligero]) [data-fuera],
+:global([data-ligero]) [data-fuera]::before,
+:global([data-ligero]) [data-fuera]::after { animation: none !important; }

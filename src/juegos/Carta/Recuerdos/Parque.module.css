@@ -731,3 +731,7 @@
 
 /* celular: las luces cambian de golpe, sin transición que repinte */
 :global([data-ligero]) .luz { transition: none; }
+
+/* Celular: cada hebra que se mece es una capa aparte. Se mecen solo algunas; el vaivén se sigue notando. */
+:global([data-ligero]) .vaina:not(:nth-of-type(4n)),
+:global([data-ligero]) .sauce s:not(:nth-of-type(3n)) { animation: none; }
