@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { PropsJuego } from '../../tipos';
 import { BotonPixel } from '../../componentes/BotonPixel/BotonPixel';
 import { Dialogo } from '../../componentes/Dialogo/Dialogo';
@@ -138,12 +138,46 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') hojear('sig');
+      if (e.key === 'Escape' && etapa === 'leyendo') salir();
+      else if (e.key === 'ArrowRight') hojear('sig');
       else if (e.key === 'ArrowLeft') hojear('ant');
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   });
+
+  /** Cierra la lectura a pantalla completa sin perder la página. */
+  function salir() {
+    setSobre('cerrado');
+    setEtapa(yaLeida ? 'regalo' : 'sobre');
+  }
+
+  // La lectura ocupa toda la pantalla: detrás no se desplaza nada.
+  useEffect(() => {
+    if (etapa !== 'leyendo') return;
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = antes;
+    };
+  }, [etapa]);
+
+  // Ajusta el tamaño de letra para que la página entera quepa en la hoja.
+  const caja = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = caja.current;
+    if (etapa !== 'leyendo' || !el) return;
+    const ajustar = () => {
+      let letra = window.innerWidth >= 900 ? 27 : 21;
+      el.style.fontSize = `${letra}px`;
+      while (letra > 12 && el.scrollHeight > el.clientHeight) el.style.fontSize = `${(letra -= 0.5)}px`;
+    };
+    ajustar();
+    const o = new ResizeObserver(ajustar);
+    o.observe(el);
+    void document.fonts?.ready.then(ajustar);
+    return () => o.disconnect();
+  }, [etapa, pagina]);
 
   const viva = !pasadas.includes(pagina);
   const ultima = pagina === total - 1;
@@ -179,64 +213,77 @@ export default function Carta({ config, enviarPuntaje, yaLeida }: Props) {
         </div>
       )}
 
-      {etapa === 'leyendo' && (
-        <div className={estilos.carta}>
-          {titulo && <h2 className={estilos.titulo}>{titulo}</h2>}
+      {/* La lectura va en un portal: a pantalla completa, sin desplazamiento. */}
+      {etapa === 'leyendo' &&
+        createPortal(
+          <div className={estilos.lectura}>
+            <Ambiente />
 
-          <Diorama pagina={pagina} />
+            <header className={estilos.barra}>
+              <button type="button" className={estilos.cerrar} onClick={salir} aria-label="Cerrar la carta">
+                <span aria-hidden="true" />
+              </button>
+              {titulo && <h2 className={estilos.titulo}>{titulo}</h2>}
+              <div className={estilos.avance}>
+                <Constelacion pagina={pagina} total={total} />
+              </div>
+            </header>
 
-          <div className={estilos.mesa} onPointerDown={(e) => (toque.current = { x: e.clientX, y: e.clientY })} onPointerUp={soltarDedo}>
-            <article key={pagina} className={estilos.hoja} data-sentido={sentido} data-pagina={pagina}>
-              <span className={estilos.cinta} aria-hidden="true" />
-              <span className={estilos.esquinas} aria-hidden="true" />
-              <header className={estilos.cabeza}>
-                <span className={estilos.marco} aria-hidden="true">
-                  <Sprite dibujo={vineta} className={estilos.vineta} />
-                </span>
-                <span className={estilos.num}>
-                  Página {pagina + 1} de {total}
-                </span>
-              </header>
+            <Diorama pagina={pagina} />
 
-              {viva ? (
-                <Dialogo
-                  key={pagina}
-                  texto={lineas[pagina]}
-                  variante="papel"
-                  velocidad={24}
-                  className={estilos.actual}
-                  onTerminar={() => setEscribiendo(false)}
-                />
-              ) : (
-                <p className={`${estilos.linea} ${pagina === 0 ? estilos.saludo : ''} ${lineas[pagina].startsWith('TODO') ? estilos.todo : ''}`}>
-                  {lineas[pagina]}
-                </p>
-              )}
-
-              {ultima && !escribiendo && (
-                <div className={estilos.pie}>
-                  {config.firma && <Firma firma={config.firma} />}
-                  <span className={estilos.lacre} aria-hidden="true">
-                    <b>G</b>
+            <div className={estilos.mesa} onPointerDown={(e) => (toque.current = { x: e.clientX, y: e.clientY })} onPointerUp={soltarDedo}>
+              <article key={pagina} className={estilos.hoja} data-sentido={sentido} data-pagina={pagina}>
+                <span className={estilos.cinta} aria-hidden="true" />
+                <span className={estilos.esquinas} aria-hidden="true" />
+                <header className={estilos.cabeza}>
+                  <span className={estilos.marco} aria-hidden="true">
+                    <Sprite dibujo={vineta} className={estilos.vineta} />
                   </span>
+                  <span className={estilos.num}>
+                    Página {pagina + 1} de {total}
+                  </span>
+                </header>
+
+                <div ref={caja} className={estilos.cuerpoHoja}>
+                  {viva ? (
+                    <Dialogo
+                      key={pagina}
+                      texto={lineas[pagina]}
+                      variante="papel"
+                      velocidad={24}
+                      className={`${estilos.actual} ${pagina === 0 ? estilos.saludo : ''}`}
+                      onTerminar={() => setEscribiendo(false)}
+                    />
+                  ) : (
+                    <p className={`${estilos.linea} ${pagina === 0 ? estilos.saludo : ''} ${lineas[pagina].startsWith('TODO') ? estilos.todo : ''}`}>
+                      {lineas[pagina]}
+                    </p>
+                  )}
                 </div>
-              )}
-            </article>
-          </div>
 
-          <Constelacion pagina={pagina} total={total} />
+                {/* El pie ocupa su lugar desde el principio para que la letra no cambie al firmar. */}
+                {ultima && (
+                  <div key={escribiendo ? 'espera' : 'lista'} className={estilos.pie} style={{ visibility: escribiendo ? 'hidden' : undefined }}>
+                    {config.firma && <Firma firma={config.firma} />}
+                    <span className={estilos.lacre} aria-hidden="true">
+                      <b>G</b>
+                    </span>
+                  </div>
+                )}
+              </article>
+            </div>
 
-          <div className={estilos.navegar}>
-            <BotonPixel variante="noche" disabled={pagina === 0 || escribiendo} onClick={() => ir(pagina - 1, 'ant')} sonido={false}>
-              Atrás
-            </BotonPixel>
-            <BotonPixel variante={ultima ? 'fresa' : 'secundario'} disabled={escribiendo} onClick={seguir} sonido={false}>
-              {ultima ? 'Abrir mi regalo' : 'Seguir'}
-            </BotonPixel>
-          </div>
-          <p className={estilos.pista}>Desliza la hoja para pasarla</p>
-        </div>
-      )}
+            <div className={estilos.navegar}>
+              <BotonPixel variante="noche" disabled={pagina === 0 || escribiendo} onClick={() => ir(pagina - 1, 'ant')} sonido={false}>
+                Atrás
+              </BotonPixel>
+              <BotonPixel variante={ultima ? 'fresa' : 'secundario'} disabled={escribiendo} onClick={seguir} sonido={false}>
+                {ultima ? 'Abrir mi regalo' : 'Seguir'}
+              </BotonPixel>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* Portal: la escena usa isolation y atraparía el z-index; así nada de la página (el vale) queda por encima. */}
       {etapa === 'recuerdos' && createPortal(<Recuerdos onTerminar={() => setEtapa('regalo')} />, document.body)}

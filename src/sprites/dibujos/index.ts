@@ -46,6 +46,7 @@ import { boleto, claqueta, palomitas, refresco } from './cine';
 import { casitaJardin, perroLunar } from './escenas';
 import { arbolito, arbolitoB, baston, calcetin, campana, muneco, nieve, reno, trineo } from './navidad';
 import { CUADROS_CABALLERO } from './caballero';
+import { CUADROS_PASEO } from './paseo';
 import { frasco, mariposa, toalla, vela, velaApagada } from './spa';
 import { copa, cuchillo, jarra, mano, pan, salsero, servilleta } from './cena';
 import { balonGas, hornoApagado, hornoEncendido, llama } from './polleria';
@@ -146,6 +147,8 @@ export const SPRITES: Record<string, Dibujo> = {
   // caballero G (todas sus poses)
   ...CUADROS_CABALLERO,
   caballero: CUADROS_CABALLERO.caballero_a,
+  // la pareja caminando (diorama de la carta)
+  ...CUADROS_PASEO,
   perro_lunar: perroLunar,
   // la pareja de la banca del parque (recuerdos del día 25)
   caballero_espalda: caballeroEspalda,

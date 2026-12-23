@@ -1,8 +1,8 @@
 /* Cada estilo base es el estado final: con movimiento reducido se ve la escena ya armada. */
 .diorama {
   position: relative;
-  height: 172px;
-  margin: 0 var(--e2);
+  min-height: 0;
+  margin: var(--p);
   overflow: hidden;
   background: linear-gradient(var(--cielo-alto) 0 40%, var(--cielo-medio) 40% 70%, var(--violeta) 70%);
   box-shadow:
@@ -289,56 +289,279 @@
   }
 }
 
-/* ---- el camino con altibajos ---- */
+/* ---- el camino con altibajos ----
+   Escalones: [0-20%: 17px] [20-40%: 40px] [40-60%: 0] [60-80%: 56px] [80-100%: 25px], sobre el suelo de 12px. */
 .escalones {
   position: absolute;
+  z-index: 2;
   inset: auto 0 12px 0;
   height: 56px;
-  background: linear-gradient(var(--hueso) 0 0) 0 0 / 100% 100% no-repeat;
+  background:
+    linear-gradient(var(--crema) 0 0) 0 70% / 100% 4px no-repeat,
+    var(--hueso);
   clip-path: polygon(0 70%, 20% 70%, 20% 30%, 40% 30%, 40% 100%, 60% 100%, 60% 0, 80% 0, 80% 55%, 100% 55%, 100% 100%, 0 100%);
 }
 
-.caminantes {
+.lomas {
   position: absolute;
-  z-index: 3;
-  left: 70%;
-  bottom: 68px;
-  display: flex;
-  align-items: flex-end;
-  translate: -50% 0;
-  animation: pasea 5.5s linear both;
+  z-index: 1;
+  inset: auto 0 12px 0;
+  height: 92px;
+  background: color-mix(in srgb, var(--violeta) 55%, var(--cielo-alto));
+  clip-path: polygon(0 45%, 12% 45%, 12% 25%, 28% 25%, 28% 55%, 46% 55%, 46% 35%, 62% 35%, 62% 15%, 78% 15%, 78% 50%, 100% 50%, 100% 100%, 0 100%);
 }
 
-@keyframes pasea {
-  0% {
-    left: 10%;
-    bottom: 29px;
+.nube {
+  position: absolute;
+  z-index: 1;
+  left: -60px;
+  top: 18%;
+  width: 46px;
+  height: 10px;
+  background: var(--violeta-claro);
+  box-shadow: 8px -8px 0 -1px var(--violeta-claro);
+  animation: nubla 14s linear infinite;
+}
+
+.nubeB {
+  top: 34%;
+  animation-duration: 19s;
+  animation-delay: -9s;
+}
+
+@keyframes nubla {
+  to {
+    left: 100%;
   }
-  18% {
-    left: 16%;
-    bottom: 29px;
+}
+
+/* Cada uno: el contenedor recorre el camino, .cuadros da el pasito y los sprites se turnan. */
+.caminante {
+  position: absolute;
+  z-index: 4;
+  width: 54px;
+  height: 75px;
+  translate: -50% 0;
+}
+
+.cuadros {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.cuadros canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  visibility: hidden;
+}
+
+/* en reposo: pies juntos */
+.cuadros canvas:nth-child(2) {
+  visibility: visible;
+}
+
+.sombra {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 4px;
+  background: color-mix(in srgb, var(--noche) 35%, transparent);
+}
+
+.polvo {
+  position: absolute;
+  left: 8px;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  background: var(--crema);
+  box-shadow:
+    -7px -3px 0 var(--crema),
+    -3px -8px 0 var(--hueso);
+  visibility: hidden;
+}
+
+/* posición final: juntos sobre el escalón más alto, mirándose */
+.el,
+.ella {
+  left: 70%;
+  bottom: 68px;
+}
+
+.el {
+  margin-left: -26px;
+  animation: pasea 7s linear 500ms both;
+}
+
+.ella {
+  margin-left: 24px;
+  animation: pasea 7s linear 750ms both;
+}
+
+.ella .cuadros {
+  transform: scaleX(-1);
+}
+
+/* dan los pasos mientras avanzan (7s / 0,56s) y al llegar se quedan quietos */
+.el canvas,
+.ella canvas {
+  animation: cuadro 560ms steps(1) 500ms 12.5;
+  animation-fill-mode: none;
+}
+
+.ella canvas {
+  animation-delay: 750ms;
+}
+
+.caminante canvas:nth-child(2) {
+  animation-name: cuadroReposo;
+}
+
+.caminante canvas:nth-child(3) {
+  animation-name: cuadro3;
+}
+
+.caminante canvas:nth-child(4) {
+  animation-name: cuadro4;
+}
+
+@keyframes cuadro {
+  0% {
+    visibility: visible;
+  }
+  25%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes cuadroReposo {
+  0% {
+    visibility: hidden;
   }
   25% {
+    visibility: visible;
+  }
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes cuadro3 {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+  75%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes cuadro4 {
+  0% {
+    visibility: hidden;
+  }
+  75%,
+  100% {
+    visibility: visible;
+  }
+}
+
+.el .cuadros {
+  animation: inclina 560ms var(--ola) 500ms 12.5;
+}
+
+@keyframes inclina {
+  25%,
+  75% {
+    rotate: 3deg;
+  }
+}
+
+/* al llegar, ella gira hacia él */
+.ella .cuadros {
+  animation: gira 300ms var(--suave) 7.6s both;
+}
+
+@keyframes gira {
+  from {
+    transform: scaleX(1);
+  }
+}
+
+.el .polvo,
+.ella .polvo {
+  animation: polvo 560ms steps(1) 500ms 12;
+}
+
+@keyframes polvo {
+  0% {
+    visibility: visible;
+    transform: none;
+  }
+  30% {
+    visibility: visible;
+    transform: translate(-5px, -3px);
+  }
+  60% {
+    visibility: hidden;
+  }
+}
+
+/* tramos planos con pasitos y saltos en arco entre escalones */
+@keyframes pasea {
+  0% {
+    left: 7%;
+    bottom: 29px;
+  }
+  15% {
+    left: 17%;
+    bottom: 29px;
+    animation-timing-function: ease-out;
+  }
+  21% {
+    left: 21%;
+    bottom: 63px;
+    animation-timing-function: ease-in;
+  }
+  25% {
+    left: 25%;
+    bottom: 52px;
+  }
+  36% {
+    left: 37%;
+    bottom: 52px;
+    animation-timing-function: ease-out;
+  }
+  40% {
+    left: 40%;
+    bottom: 60px;
+    animation-timing-function: ease-in;
+  }
+  46% {
+    left: 45%;
+    bottom: 12px;
+  }
+  57% {
+    left: 56%;
+    bottom: 12px;
+    animation-timing-function: ease-out;
+  }
+  66% {
+    left: 62%;
+    bottom: 86px;
+    animation-timing-function: ease-in;
+  }
+  72% {
+    left: 65%;
     bottom: 68px;
-  }
-  32% {
-    left: 30%;
-    bottom: 51px;
-  }
-  42% {
-    left: 36%;
-    bottom: 51px;
-  }
-  54% {
-    left: 50%;
-    bottom: 12px;
-  }
-  62% {
-    left: 55%;
-    bottom: 12px;
-  }
-  74% {
-    bottom: 96px;
   }
   100% {
     left: 70%;
@@ -346,12 +569,15 @@
   }
 }
 
-.entreLosDos {
+.amor {
   position: absolute;
-  left: 50%;
-  bottom: 100%;
+  z-index: 5;
+  left: 70%;
+  bottom: 144px;
   translate: -50% 0;
-  animation: flota 800ms var(--ola) infinite alternate;
+  animation:
+    brota 600ms var(--rebote) 7.8s backwards,
+    late 1.2s var(--ola) 8.5s infinite;
 }
 
 /* ---- el encuentro ---- */
@@ -545,6 +771,196 @@
   80%,
   100% {
     transform: scale(0);
+  }
+}
+
+/* ---- lienzo y detalles comunes (solo transform y visibility: no cuestan nada) ---- */
+.lienzo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% / var(--zoom));
+  height: calc(100% / var(--zoom));
+  transform: scale(var(--zoom));
+  transform-origin: 0 100%;
+}
+
+.lucero,
+.copito,
+.chispita,
+.luciernaga {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--hueso);
+}
+
+.lucero {
+  animation: titilar 2.4s steps(1) infinite;
+  animation-delay: calc(var(--i) * -370ms);
+}
+
+@keyframes titilar {
+  50% {
+    visibility: hidden;
+  }
+}
+
+.luciernaga {
+  z-index: 5;
+  translate: 0 45px;
+  background: var(--girasol);
+  box-shadow: 0 0 6px 1px var(--luz-girasol);
+  animation: vaga 5s var(--ola) infinite alternate;
+  animation-delay: calc(var(--i) * -900ms);
+}
+
+@keyframes vaga {
+  33% {
+    transform: translate(14px, -12px);
+  }
+  66% {
+    transform: translate(-10px, -20px) scale(0);
+  }
+  100% {
+    transform: translate(6px, 6px);
+  }
+}
+
+/* flores: brotan y luego se mecen */
+.flor {
+  transform-origin: 50% 100%;
+  animation: brota 560ms var(--rebote) calc(var(--i, 0) * 120ms) both;
+}
+
+.flor canvas {
+  transform-origin: 50% 100%;
+  animation: mece 2.6s var(--ola) infinite alternate;
+  animation-delay: calc(var(--i, 0) * -400ms);
+}
+
+@keyframes mece {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.ventana {
+  position: absolute;
+  z-index: 1;
+  right: 12%;
+  bottom: 84px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 58px;
+  overflow: hidden;
+  background: var(--noche);
+  box-shadow:
+    0 0 0 4px var(--caramelo),
+    0 0 0 6px var(--noche);
+}
+
+.copito {
+  top: 0 !important;
+  animation: copito 3s linear infinite;
+  animation-delay: calc(var(--i) * -430ms);
+}
+
+@keyframes copito {
+  to {
+    transform: translate(6px, 60px);
+  }
+}
+
+.alfombra {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 6px;
+  translate: -50% 0;
+  width: 100px;
+  height: 8px;
+  background: var(--fresa);
+  box-shadow: inset 0 -3px 0 var(--madera);
+}
+
+.chispita {
+  z-index: 5;
+  width: 4px;
+  height: 4px;
+  background: var(--girasol);
+  box-shadow: 0 0 6px var(--luz-girasol);
+  transform: scale(0);
+  animation: destello 1.8s var(--ola) infinite;
+  animation-delay: calc(2.6s + var(--i) * 170ms);
+}
+
+@keyframes destello {
+  50% {
+    transform: scale(1.6) rotate(45deg);
+  }
+}
+
+/* ---- el caballero y la princesa que llega ---- */
+.galan {
+  transform-origin: 50% 100%;
+  animation: entraGalan 1.2s var(--suave) 500ms both;
+}
+
+@keyframes entraGalan {
+  0% {
+    transform: translate(-190px, 0);
+  }
+  25% {
+    transform: translate(-130px, -18px) rotate(6deg);
+  }
+  45% {
+    transform: translate(-90px, 0) scale(1.1, 0.9);
+  }
+  70% {
+    transform: translate(-40px, -16px) rotate(5deg);
+  }
+  88% {
+    transform: translate(0, 0) scale(1.12, 0.88);
+  }
+}
+
+.llegaElla {
+  left: 50%;
+  bottom: 12px;
+  margin-left: 66px;
+  animation: llegaElla 2.6s linear 1.2s both;
+}
+
+.llegaElla .cuadros {
+  transform: scaleX(-1);
+}
+
+.llegaElla canvas {
+  animation: cuadro 520ms steps(1) 1.2s 5;
+}
+
+.llegaElla .cuadros {
+  animation: reverencia 3.2s var(--ola) 4s infinite;
+}
+
+@keyframes llegaElla {
+  from {
+    margin-left: 220px;
+  }
+}
+
+@keyframes reverencia {
+  8%,
+  18% {
+    scale: 1.06 0.88;
+  }
+  30% {
+    scale: 1;
   }
 }
 

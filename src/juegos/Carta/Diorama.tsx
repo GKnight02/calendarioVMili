@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Caballero } from '../../componentes/Caballero/Caballero';
 import { Sprite } from '../../sprites/Sprite';
 import estilos from './Diorama.module.css';
@@ -11,6 +11,32 @@ function Pieza({ dibujo, x, y, i, escala = 3, clase = estilos.brota }: { dibujo:
     <span className={`${estilos.pieza} ${clase}`} style={en(x, y, i)}>
       <Sprite dibujo={dibujo} escala={escala} />
     </span>
+  );
+}
+
+/** Alguien que camina: los 4 cuadros apilados se turnan por CSS y la sombra se queda en el suelo. */
+function Caminante({ quien, clase }: { quien: 'caballero' | 'princesa'; clase: string }) {
+  return (
+    <span className={`${estilos.caminante} ${clase}`}>
+      <span className={estilos.sombra} />
+      <span className={estilos.cuadros}>
+        {[0, 1, 2, 3].map((n) => (
+          <Sprite key={n} dibujo={`paseo_${quien}_${n}`} escala={3} />
+        ))}
+      </span>
+      <span className={estilos.polvo} />
+    </span>
+  );
+}
+
+/** Varios puntitos repartidos sin azar (mismo dibujo en cada visita). */
+function Puntos({ n, clase }: { n: number; clase: string }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} className={clase} style={{ left: `${(i * 37 + 9) % 96}%`, top: `${(i * 23 + 5) % 62}%`, '--i': i } as CSSProperties} />
+      ))}
+    </>
   );
 }
 
@@ -32,10 +58,9 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
     nombre: 'jardin',
     escena: (
       <>
-        <Pieza dibujo="girasol" x={12} i={2} />
-        <Pieza dibujo="tulipan" x={25} i={4} />
-        <Pieza dibujo="margarita" x={75} i={5} />
-        <Pieza dibujo="girasol" x={88} i={3} />
+        {['girasol', 'tulipan', 'margarita', 'rosa', 'lirio', 'clavel', 'margarita', 'girasol'].map((flor, i) => (
+          <Pieza key={i} dibujo={flor} x={[8, 19, 30, 41, 59, 70, 81, 92][i]} i={2 + ((i * 3) % 7)} escala={i % 3 === 0 ? 3 : 2} clase={estilos.flor} />
+        ))}
         <Pieza dibujo="sobre" x={50} y={46} escala={4} clase={estilos.vuela} />
         <Pieza dibujo="mariposa" x={34} y={66} i={4} escala={2} clase={estilos.revolotea} />
         <Pieza dibujo="mariposa" x={68} y={78} i={9} escala={2} clase={estilos.revolotea} />
@@ -47,7 +72,12 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
     nombre: 'escritorio',
     escena: (
       <>
+        <span className={estilos.ventana}>
+          <Sprite dibujo="luna" escala={2} />
+          <Puntos n={8} clase={estilos.copito} />
+        </span>
         <span className={estilos.mesa} />
+        <Corazones x={52} cuantos={3} desde={6} />
         <span className={estilos.halo} style={en(20, 48)} />
         <Pieza dibujo="vela" x={20} y={36} />
         <Pieza dibujo="carta" x={52} y={36} i={2} escala={4} />
@@ -70,6 +100,12 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
           <span className={estilos.luz} />
           <span className={estilos.puerta} />
         </span>
+        <span className={estilos.alfombra} />
+        <Pieza dibujo="vela" x={22} i={2} escala={2} />
+        <Pieza dibujo="vela" x={78} i={3} escala={2} />
+        <span className={estilos.halo} style={en(22, 30)} />
+        <span className={estilos.halo} style={en(78, 30)} />
+        <Puntos n={12} clase={estilos.chispita} />
         <Pieza dibujo="candado" x={50} y={40} clase={estilos.cae} />
         <Pieza dibujo="llave" x={50} y={44} clase={estilos.gira} />
         <Corazones x={50} cuantos={5} desde={11} />
@@ -81,12 +117,18 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
     nombre: 'camino',
     escena: (
       <>
+        <Pieza dibujo="luna" x={88} y={120} clase={estilos.flota} />
+        <span className={estilos.nube} />
+        <span className={`${estilos.nube} ${estilos.nubeB}`} />
+        <span className={estilos.lomas} />
         <span className={estilos.escalones} />
-        <Pieza dibujo="luna" x={84} y={98} clase={estilos.flota} />
-        <span className={estilos.caminantes}>
-          <Sprite dibujo="caballero_espalda" escala={2} />
-          <Sprite dibujo="princesa_espalda" escala={2} />
-          <Sprite dibujo="corazon" escala={2} className={estilos.entreLosDos} />
+        <Pieza dibujo="margarita" x={8} y={17} i={2} escala={2} clase={estilos.flor} />
+        <Pieza dibujo="tulipan" x={50} i={4} escala={2} clase={estilos.flor} />
+        <Pieza dibujo="girasol" x={94} y={25} i={5} escala={2} clase={estilos.flor} />
+        <Caminante quien="princesa" clase={estilos.ella} />
+        <Caminante quien="caballero" clase={estilos.el} />
+        <span className={estilos.amor}>
+          <Sprite dibujo="corazon" escala={2} />
         </span>
       </>
     ),
@@ -137,7 +179,7 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
         <Pieza dibujo="luna" x={82} y={94} clase={estilos.flota} />
         <Pieza dibujo="arbolito" x={16} i={1} escala={4} />
         <Pieza dibujo="regalo" x={30} i={4} />
-        <Pieza dibujo="muneco" x={80} i={3} />
+        <Pieza dibujo="muneco" x={80} i={3} clase={estilos.salta} />
         <Pieza dibujo="arbolito_b" x={62} i={2} />
         <span className={estilos.trineo}>
           <Sprite dibujo="trineo" escala={2} />
@@ -159,27 +201,51 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
     escena: (
       <>
         <span className={estilos.halo} style={en(50, 40)} />
-        <span className={`${estilos.pieza} ${estilos.brota}`} style={en(50)}>
+        <span className={`${estilos.pieza} ${estilos.galan}`} style={en(50)}>
           <Caballero guion="entrada" escala={3} />
         </span>
-        <Pieza dibujo="rosa" x={24} i={3} />
-        <Pieza dibujo="girasol" x={76} i={5} />
-        <Corazones x={30} cuantos={3} />
-        <Corazones x={70} cuantos={3} desde={2} />
+        <Caminante quien="princesa" clase={estilos.llegaElla} />
+        <Pieza dibujo="rosa" x={14} i={3} clase={estilos.flor} />
+        <Pieza dibujo="girasol" x={88} i={5} clase={estilos.flor} />
+        <Corazones x={24} cuantos={3} />
+        <Corazones x={74} cuantos={4} desde={16} />
       </>
     ),
   },
 ];
 
-/** Escenario animado sobre la hoja: ilustra lo que cuenta la página. Es solo decorado. */
+/**
+ * Escenario animado sobre la hoja: ilustra lo que cuenta la página. Es solo decorado.
+ * Las escenas se dibujan en píxeles pequeños y se agrandan según el espacio que haya.
+ */
 export function Diorama({ pagina }: { pagina: number }) {
   const { nombre, escena } = ESCENAS[pagina % ESCENAS.length];
+  const marco = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  useLayoutEffect(() => {
+    const el = marco.current;
+    if (!el) return;
+    const medir = () => {
+      const { clientWidth: w, clientHeight: h } = el;
+      setZoom(w >= 520 && h >= 380 ? 2 : w >= 390 && h >= 270 ? 1.5 : 1);
+    };
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+
   return (
-    <div key={pagina} className={estilos.diorama} data-escena={nombre} aria-hidden="true">
-      {escena}
-      <span className={estilos.suelo} />
-      <span className={estilos.telonIzq} />
-      <span className={estilos.telonDer} />
+    <div ref={marco} className={estilos.diorama} aria-hidden="true">
+      <div key={pagina} className={estilos.lienzo} data-escena={nombre} style={{ '--zoom': zoom } as CSSProperties}>
+        <Puntos n={16} clase={estilos.lucero} />
+        {escena}
+        <Puntos n={7} clase={estilos.luciernaga} />
+        <span className={estilos.suelo} />
+        <span className={estilos.telonIzq} />
+        <span className={estilos.telonDer} />
+      </div>
     </div>
   );
 }
