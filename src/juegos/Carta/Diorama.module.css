@@ -931,13 +931,16 @@
 
 .llegaElla {
   left: 50%;
-  bottom: 12px;
-  margin-left: 66px;
+  bottom: 17px;
+  width: 96px;
+  height: 96px;
+  margin-left: 80px;
   animation: llegaElla 2.6s linear 1.2s both;
 }
 
-.llegaElla .cuadros {
-  transform: scaleX(-1);
+.llegaElla .sombra {
+  left: 24px;
+  right: 24px;
 }
 
 .llegaElla canvas {

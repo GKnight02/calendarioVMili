@@ -1,14 +1,16 @@
 /**
  * El caballero G y la princesa caminando de perfil (mirando a la derecha), 4 cuadros cada uno.
  * Los usa el diorama de la carta. Para que miren a la izquierda, se voltean con CSS.
+ * Aparte, la princesa de frente (32x32), del mismo tamaño que el caballero G de la última página.
+ * Su pelo es castaño oscuro (M) con mechas claras (K) y puntas doradas (O).
  */
 const ANCHO = 18;
 const ALTO = 25;
 
 type Pintar = (x: number, y: number, w: number, h: number, c: string) => void;
 
-function armar(dibujar: (r: Pintar) => void): string[] {
-  const g = Array.from({ length: ALTO }, () => Array<string>(ANCHO).fill('.'));
+function armar(dibujar: (r: Pintar) => void, ancho = ANCHO, alto = ALTO): string[] {
+  const g = Array.from({ length: alto }, () => Array<string>(ancho).fill('.'));
   dibujar((x, y, w, h, c) => {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j]?.[i] !== undefined) g[j][i] = c;
   });
@@ -77,7 +79,11 @@ function princesa(n: number) {
     r(6, y + 4, 5, 8, 'M');
     r(5, y + 7, 3, 7, 'M');
     r(4 - vuelo, y + 11, 3, 4, 'M');
-    r(6, y + 6, 1, 3, 'K');
+    r(6, y + 6, 1, 4, 'K');
+    r(7, y + 9, 1, 4, 'K');
+    r(5, y + 11, 1, 3, 'K');
+    r(4 - vuelo, y + 13, 1, 2, 'O');
+    r(6, y + 13, 1, 1, 'O');
     // zapatos
     if (zancada) {
       r(6, 22, 2, 1, 'M');
@@ -104,6 +110,8 @@ function princesa(n: number) {
     r(12, y + 8, 1, 1, 'R');
     // pelo arriba y corona
     r(7, y + 3, 6, 2, 'M');
+    r(8, y + 4, 1, 2, 'K');
+    r(11, y + 3, 1, 1, 'K');
     r(8, y + 2, 5, 1, 'Y');
     r(8, y + 1, 1, 1, 'Y');
     r(10, y, 1, 2, 'Y');
@@ -112,9 +120,87 @@ function princesa(n: number) {
   });
 }
 
+/** De frente, para la escena final: corona, pelo largo y liso con raya al medio y vestido azul. */
+function princesaFrente(n: number) {
+  const { sube, zancada, cambio } = paso(n);
+  return armar(
+    (r) => {
+      const y = 1 - sube;
+      const vaiven = [0, 1, 0, -1][n];
+      // melena detrás, hasta la cintura
+      r(10, y + 5, 12, 2, 'M');
+      r(9, y + 7, 14, 10, 'M');
+      r(8, y + 11, 16, 9, 'M');
+      r(8 + vaiven, y + 20, 5, 3, 'M');
+      r(19 + vaiven, y + 20, 5, 3, 'M');
+      // zapatos
+      r(12, zancada && !cambio ? 28 : 29, 3, 1, 'M');
+      r(17, zancada && cambio ? 28 : 29, 3, 1, 'M');
+      // vestido
+      r(12, y + 17, 8, 6, 'B');
+      r(11, y + 22, 10, 2, 'B');
+      r(10, y + 24, 12, 2, 'B');
+      r(9, y + 26, 14, 28 - (y + 26), 'B');
+      r(8, 28, 16, 1, 'C');
+      r(12, y + 17, 1, 5, 'C');
+      r(12, y + 22, 8, 1, 'Y');
+      r(16, y + 23, 1, 28 - (y + 23), 'C');
+      // mangas y manos juntas
+      r(10, y + 17, 2, 4, 'C');
+      r(20, y + 17, 2, 4, 'C');
+      r(12, y + 20, 2, 2, 'E');
+      r(18, y + 20, 2, 2, 'E');
+      r(14, y + 21, 4, 1, 'E');
+      // cara y cuello
+      r(11, y + 9, 10, 6, 'E');
+      r(12, y + 15, 8, 1, 'E');
+      r(14, y + 16, 4, 2, 'E');
+      r(13, y + 11, 1, 2, 'N');
+      r(18, y + 11, 1, 2, 'N');
+      r(12, y + 13, 1, 1, 'R');
+      r(19, y + 13, 1, 1, 'R');
+      r(15, y + 14, 2, 1, 'R');
+      // raya al medio y flequillo que cae a los lados
+      r(10, y + 7, 12, 2, 'M');
+      r(11, y + 9, 3, 1, 'M');
+      r(18, y + 9, 3, 1, 'M');
+      r(11, y + 10, 1, 2, 'M');
+      r(20, y + 10, 1, 2, 'M');
+      r(15, y + 6, 1, 2, 'N');
+      // mechones delanteros
+      r(9, y + 9, 2, 12, 'M');
+      r(21, y + 9, 2, 12, 'M');
+      // mechas claras y puntas doradas
+      r(12, y + 7, 2, 1, 'K');
+      r(19, y + 6, 1, 2, 'K');
+      r(10, y + 9, 1, 8, 'K');
+      r(21, y + 10, 1, 9, 'K');
+      r(9, y + 15, 1, 6, 'K');
+      r(22, y + 17, 1, 4, 'K');
+      r(8 + vaiven, y + 18, 1, 3, 'K');
+      r(23 + vaiven, y + 19, 1, 2, 'K');
+      r(10, y + 17, 1, 2, 'K');
+      r(9, y + 21, 1, 2, 'O');
+      r(11 + vaiven, y + 21, 1, 2, 'O');
+      r(21 + vaiven, y + 21, 1, 2, 'O');
+      r(22, y + 19, 1, 2, 'O');
+      // corona
+      r(12, y + 4, 8, 2, 'Y');
+      r(12, y + 2, 1, 2, 'Y');
+      r(15, y + 1, 2, 3, 'Y');
+      r(19, y + 2, 1, 2, 'Y');
+      r(12, y + 5, 8, 1, 'O');
+      r(15, y + 4, 2, 1, 'R');
+    },
+    32,
+    32,
+  );
+}
+
 export const CUADROS_PASEO: Record<string, string[]> = Object.fromEntries(
   [0, 1, 2, 3].flatMap((n) => [
     [`paseo_caballero_${n}`, caballero(n)],
     [`paseo_princesa_${n}`, princesa(n)],
+    [`paseo_princesa_frente_${n}`, princesaFrente(n)],
   ]),
 );

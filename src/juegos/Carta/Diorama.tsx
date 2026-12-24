@@ -15,7 +15,7 @@ function Pieza({ dibujo, x, y, i, escala = 3, clase = estilos.brota }: { dibujo:
 }
 
 /** Alguien que camina: los 4 cuadros apilados se turnan por CSS y la sombra se queda en el suelo. */
-function Caminante({ quien, clase }: { quien: 'caballero' | 'princesa'; clase: string }) {
+function Caminante({ quien, clase }: { quien: 'caballero' | 'princesa' | 'princesa_frente'; clase: string }) {
   return (
     <span className={`${estilos.caminante} ${clase}`}>
       <span className={estilos.sombra} />
@@ -204,7 +204,7 @@ const ESCENAS: { nombre: string; escena: ReactNode }[] = [
         <span className={`${estilos.pieza} ${estilos.galan}`} style={en(50)}>
           <Caballero guion="entrada" escala={3} />
         </span>
-        <Caminante quien="princesa" clase={estilos.llegaElla} />
+        <Caminante quien="princesa_frente" clase={estilos.llegaElla} />
         <Pieza dibujo="rosa" x={14} i={3} clase={estilos.flor} />
         <Pieza dibujo="girasol" x={88} i={5} clase={estilos.flor} />
         <Corazones x={24} cuantos={3} />
