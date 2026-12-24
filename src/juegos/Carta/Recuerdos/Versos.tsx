@@ -25,13 +25,16 @@ const MAX_REVELADO_MS = 4500;
 const REVELADO_RAPIDO_MS = 2200;
 /** Parte del hueco entre versos en que saltan las palabras (menos = más rápido). */
 const RITMO_VERSO = 0.7;
+/** El último renglón ("Alguien que deberías conocer", solo) salta aún más rápido que el estribillo. */
+const REVELADO_FINAL_MS = 1500;
 const RITMO_MENSAJE = 0.85;
 
 function Verso({ linea, siguienteMs, ms, indice, sale }: { linea: LineaLetra; siguienteMs: number; ms: number; indice: number; sale: boolean }) {
   const palabras = linea.es.split(/\s+/).filter(Boolean);
   // Todo verso que diga "conocer" (el estribillo) se pinta más rápido que el resto.
   const rapida = /conocer/i.test(linea.es);
-  const duracion = rapida ? REVELADO_RAPIDO_MS : Math.min(Math.max(siguienteMs - linea.ms, 800), MAX_REVELADO_MS) * (linea.original ? RITMO_VERSO : RITMO_MENSAJE);
+  const final = /^alguien que deber/i.test(linea.es);
+  const duracion = final ? REVELADO_FINAL_MS : rapida ? REVELADO_RAPIDO_MS : Math.min(Math.max(siguienteMs - linea.ms, 800), MAX_REVELADO_MS) * (linea.original ? RITMO_VERSO : RITMO_MENSAJE);
   const cantadas = sale ? palabras.length : Math.min(palabras.length, Math.ceil(((ms - linea.ms) / duracion) * palabras.length));
   const t = sitioDe(indice);
   const posicion = { '--sx': `${t.sx}vw`, '--sy': `${t.sy}vh`, '--ax': `${t.ax}%`, '--ay': `${t.ay}%`, '--ex': `${t.ex}vw`, '--ey': `${t.ey}vh`, '--giro': `${t.giro}deg`, '--ancho': `${t.ancho}vw`, textAlign: t.al } as CSSProperties;

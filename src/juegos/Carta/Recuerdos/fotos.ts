@@ -36,8 +36,8 @@ export const DESFASE_LETRA_MS = 0;
  * Tiempos en ms desde el inicio de la canción. Cámbialos a tu gusto.
  */
 export const MENSAJES_INTRO = [
-  { desde: 4000, hasta: 8200, texto: 'Espero que no llores, ¿ya?' },
-  { desde: 8700, hasta: 12400, texto: 'Y que te guste lo que viene.' },
+  { desde: 4000, hasta: 8200, texto: 'Ponte cómoda, que esto es para ti.' },
+  { desde: 8700, hasta: 12400, texto: 'Espero que te guste lo que viene.' },
 ];
 
 /** La primera foto llega justo cuando se van los mensajes; las fotos se reparten desde aquí hasta el final. */

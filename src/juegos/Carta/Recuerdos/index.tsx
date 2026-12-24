@@ -3,7 +3,7 @@ import { BotonPixel } from '../../../componentes/BotonPixel/BotonPixel';
 import { AUDIO, DESFASE_LETRA_MS, FOTOS, FOTOS_DESDE_MS, LETRA_ESPANOL, LETRA_ORIGINAL } from './fotos';
 import { indiceFoto, unirLetra, type LineaLetra } from './letra';
 import { detectarLigero, pasoFondo, REFRESCO_MS, tocaRefrescar } from './ligero';
-import { Cierre } from './Cierre';
+import { ADELANTO_PIZARRA_MS, Cierre } from './Cierre';
 import { Fondo } from './Fondo';
 import { Pizarra, Visor } from './Pizarra';
 import { Versos } from './Versos';
@@ -140,6 +140,12 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
     setFase((f) => (f === 'reproduciendo' ? 'cierre' : f));
   }
 
+  /** En el cierre, la pizarra se adelanta al final de la canción sin cortarla. */
+  function alAvanzarCancion() {
+    const a = audio.current;
+    if (fase === 'cierre' && a && (a.duration - a.currentTime) * 1000 <= ADELANTO_PIZARRA_MS) setFase('pizarra');
+  }
+
   function empezar() {
     FOTOS.forEach((f) => {
       if (f.src) new Image().src = f.src;
@@ -169,7 +175,7 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
 
   return (
     <div className={estilos.recuerdos} data-ligero={ligero ? '' : undefined} data-pausa={pausa || oculta ? '' : undefined}>
-      <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} onEnded={alAcabarCancion} />
+      <audio ref={audio} src={AUDIO} preload="auto" onError={() => setSinAudio(true)} onEnded={alAcabarCancion} onTimeUpdate={alAvanzarCancion} />
 
       {fase === 'inicio' && (
         <div className={estilos.inicio}>
