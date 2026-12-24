@@ -1,7 +1,8 @@
-import { memo, useMemo, useRef, type CSSProperties } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { Sprite } from '../../../sprites/Sprite';
 import { Cerca, Lejos, Medio, Cielo, Primero } from './Escenarios';
 import { usePausarFueraDeVista } from './usePausarFueraDeVista';
+import escenas from './Escenarios.module.css';
 import estilos from './Fondo.module.css';
 
 /**
@@ -79,7 +80,11 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
   const progreso = paso / 200;
   const raiz = useRef<HTMLDivElement>(null);
   usePausarFueraDeVista(raiz, ligero);
-  const { bandas, estrellas, noche } = useMemo(() => cielo(progreso), [progreso]);
+  // Cada cambio de color obliga al celular a recalcular toda la escena (un tirón): allí el cielo cambia en
+  // pasos de 2 % y, ya de noche cerrada, se queda quieto.
+  const tono = ligero ? Math.min(0.78, Math.round(progreso * 50) / 50) : progreso;
+  const { bandas, estrellas, noche } = useMemo(() => cielo(tono), [tono]);
+
   // La cámara pasa de la ciudad al parque mientras ya es de noche.
   // La cámara avanza por la ciudad, se detiene en el óvalo, luego en los departamentos y sigue al parque
   const P1 = 1 / 3;
@@ -92,28 +97,40 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
   const m = limitar((progreso - 0.5) / 0.5);
   const luna = progreso > 0.5 ? { x: 10 + m * 78, y: 62 - Math.sin(Math.PI * (0.08 + 0.84 * m)) * 50 } : null;
 
+  // En celular, la cámara y la noria se mueven aplicando el estilo directo a cada pieza: como variable en la
+  // raíz, cada paso obligaba a recalcular toda la escena.
+  useLayoutEffect(() => {
+    if (!ligero) return;
+    const poner = (clase: string, estilo: 'rotate' | 'transform', valor: string) =>
+      raiz.current?.querySelectorAll<SVGElement>(`.${clase}`).forEach((el) => (el.style[estilo] = valor));
+    poner(escenas.capa, 'transform', `translateX(calc(${pan.toFixed(3)} * var(--recorre) * -1))`);
+    poner(escenas.gira, 'rotate', `${paso * 3.5}deg`);
+    poner(escenas.cabina, 'rotate', `${-paso * 3.5}deg`);
+  }, [paso, pan, ligero]);
+
+  const colores = { '--b1': bandas[0], '--b2': bandas[1], '--b3': bandas[2], '--b4': bandas[3], '--b5': bandas[4] } as CSSProperties;
+  const enElParque = ligero ? { opacity: limitar((pan - 0.3) * 3) } : undefined;
+
   // En celular se mueven con `translate` (lo desliza la tarjeta gráfica); animar left/top repinta todo en cada cuadro.
   const donde = (x: number, y: number): CSSProperties => (ligero ? { translate: `${x}cqw ${y}cqh` } : { left: `${x}%`, top: `${y}%` });
 
-  const vars = {
-    '--b1': bandas[0],
-    '--b2': bandas[1],
-    '--b3': bandas[2],
-    '--b4': bandas[3],
-    '--b5': bandas[4],
-    '--estrellas': estrellas,
-    '--n': noche.toFixed(3),
-    '--dia': (1 - noche).toFixed(3),
-    '--pan': pan.toFixed(3),
-    // Celular: la noria gira a pasitos con el avance de la canción (un SVG animado se repinta en cada cuadro).
-    ...(ligero ? { '--giro': `${paso * 3.5}deg` } : {}),
-  } as CSSProperties;
+  // En la raíz, el celular lleva la hora y los colores que tiñen los edificios en décimos: cambian pocas veces
+  // en toda la canción. El cielo, que no tiene piezas dentro, sigue cambiando fino.
+  const edificios = cielo(Math.round(tono * 10) / 10).bandas;
+  const hora = ligero ? Math.round(noche * 10) / 10 : noche;
+  const vars: Record<string, string | number> = {
+    '--n': hora.toFixed(3),
+    '--dia': (1 - hora).toFixed(3),
+    ...(ligero
+      ? { '--b1': edificios[0], '--b2': edificios[1], '--b3': edificios[2], '--b4': edificios[3], '--b5': edificios[4] }
+      : { ...colores, '--estrellas': estrellas, '--pan': pan.toFixed(3) }),
+  };
 
   return (
-    <div ref={raiz} className={estilos.fondo} style={vars} aria-hidden="true">
-      <div className={estilos.cielo} />
+    <div ref={raiz} className={estilos.fondo} style={vars as CSSProperties} aria-hidden="true">
+      <div className={estilos.cielo} style={ligero ? colores : undefined} />
 
-      <div className={estilos.estrellas}>
+      <div className={estilos.estrellas} style={ligero ? { opacity: estrellas } : undefined}>
         {mitad(ESTRELLAS, ligero).map((e, i) => (
           <i key={i} style={{ left: `${e.x}%`, top: `${e.y}%`, width: e.t, height: e.t, animationDuration: `${e.d}s`, animationDelay: `${e.r}s` }} />
         ))}
@@ -160,14 +177,14 @@ function FondoBase({ paso, ligero = false }: { paso: number; ligero?: boolean })
       {!ligero && <div className={estilos.sombraNubes}><i /><i /></div>}
       {!ligero && <div className={estilos.brillos}><i /></div>}
       <Primero />
-      <div className={estilos.hojas}>
+      <div className={estilos.hojas} style={enElParque}>
         {mitad(HOJAS, ligero).map((h, i) => (
           <i key={i} className={estilos[`h${h.c}`]} style={{ left: `${h.x}%`, width: h.t, height: h.t, animationDuration: `${h.d}s`, animationDelay: `${h.r}s` }} />
         ))}
       </div>
       {!ligero && <div className={estilos.destello} />}
 
-      <div className={estilos.luciernagas}>
+      <div className={estilos.luciernagas} style={enElParque}>
         {mitad(LUCIERNAGAS, ligero).map((l, i) => (
           <i key={i} style={{ left: `${l.x}%`, top: `${l.y}%`, animationDuration: `${l.d}s`, animationDelay: `${l.r}s`, '--mx': `${l.mx}vw` } as CSSProperties} />
         ))}

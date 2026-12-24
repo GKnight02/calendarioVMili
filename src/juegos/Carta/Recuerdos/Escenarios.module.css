@@ -1404,14 +1404,9 @@
 :global([data-ligero]) .ven { transition: none; }
 
 /* la noria (SVG) y el vuelo de las palomas (visibility) tampoco van por la tarjeta gráfica */
-:global([data-ligero]) .gira {
-  animation: none;
-  rotate: var(--giro, 0deg);
-}
-:global([data-ligero]) .cabina {
-  animation: none;
-  rotate: calc(var(--giro, 0deg) * -1);
-}
+/* el giro lo pone Fondo.tsx en cada paso */
+:global([data-ligero]) .gira,
+:global([data-ligero]) .cabina { animation: none; }
 :global([data-ligero]) .palomas i {
   animation-name: picotear, volarLigero;
 }

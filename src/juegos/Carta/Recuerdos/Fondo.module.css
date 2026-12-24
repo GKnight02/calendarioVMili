@@ -353,8 +353,9 @@
 :global([data-ligero]) .estrellas i { box-shadow: none; }
 :global([data-ligero]) .luciernagas i { box-shadow: 0 0 8px var(--luz-girasol); }
 :global([data-ligero]) .luna { filter: none; }
-/* Los rayos giratorios de 80vmax son una capa enorme: queda el halo que respira. */
-:global([data-ligero]) .aura i { animation: respirar 7s var(--ola) infinite alternate; }
+/* El halo de 80vmax es una capa enorme: queda quieto. Titila una de cada tres estrellas. */
+:global([data-ligero]) .aura i,
+:global([data-ligero]) .estrellas i:not(:nth-of-type(3n)) { animation: none; }
 /* El cielo avanza en pasos de 1 % (1,5 s): el sol, la luna y sus halos tienen que deslizarse todo ese tiempo, o se frenan entre pasos. */
 :global([data-ligero]) .fondo { container-type: size; }
 :global([data-ligero]) .sol,
@@ -364,8 +365,8 @@
   top: 0;
   transition: translate 1700ms linear;
 }
-/* Lo que está fuera de la pantalla no se anima (ver usePausarFueraDeVista). Se quita la animación, no se pausa:
-   pausada sigue ocupando su capa en la tarjeta gráfica. */
-:global([data-ligero]) [data-fuera],
-:global([data-ligero]) [data-fuera]::before,
-:global([data-ligero]) [data-fuera]::after { animation: none !important; }
+/* Lo que está fuera de la pantalla no se anima (ver usePausarFueraDeVista). Se pausa donde está (sin animación
+   volvería a su sitio de reposo y podría asomarse); las piezas sueltas además se ocultan, para que su capa no
+   ocupe memoria gráfica. */
+:global([data-ligero]) [data-fuera] { animation-play-state: paused !important; }
+:global([data-ligero]) [data-fuera]:empty { visibility: hidden; }

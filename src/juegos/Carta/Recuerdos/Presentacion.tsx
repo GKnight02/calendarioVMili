@@ -46,9 +46,12 @@ function PresentacionBase({ actual }: { actual: number }) {
       <div key={i} className={`${estilos.cuadro} ${estilos[`edad${Math.min(edad, 3)}`]}`} style={estilo}>
         <div className={estilos.flota}>
           <figure className={`${estilos.marco} ${estilos[c.marco]}`}>
-            <Imagen foto={foto} className={estilos.foto} />
+            {/* El reflejo vive dentro de la foto y se recorta con ella: el marco de cinta no recorta nada. */}
+            <div className={estilos.lamina}>
+              <Imagen foto={foto} className={estilos.foto} />
+              <span className={estilos.brillo} />
+            </div>
             {c.marco === 'polaroid' && foto.src && foto.texto && <figcaption>{foto.texto}</figcaption>}
-            <span className={estilos.brillo} />
           </figure>
         </div>
       </div>,
