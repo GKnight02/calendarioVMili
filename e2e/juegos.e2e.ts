@@ -1254,6 +1254,14 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
   // recorren las escenas (mensajes, fotos, noche, parque), la pizarra y el visor de fotos.
   const celular = await p.js<boolean>(`innerWidth <= 700`);
   const tag = celular ? 'celular' : 'compu';
+  // En celular primero pide pantalla completa; Reproducir no aparece hasta entonces.
+  await p.esperar(`!!(${BOTON('Pantalla completa')} || ${BOTON('Reproducir')})`, 8000, 'el inicio del recopilatorio');
+  const pidePantalla = await p.js<boolean>(`!!${BOTON('Pantalla completa')}`);
+  expect(pidePantalla, 'pantalla completa solo se pide en celular').toBe(celular);
+  if (pidePantalla) {
+    expect(await p.js(`!${BOTON('Reproducir')}`), 'sin Reproducir antes de la pantalla completa').toBe(true);
+    await p.clicTexto('Pantalla completa');
+  }
   await p.esperar(`${BOTON('Reproducir')} && !${BOTON('Reproducir')}.disabled`, 8000, 'el botón Reproducir');
   await p.clicTexto('Reproducir');
   expect(await p.js(`!!document.querySelector('[data-ligero]')`), 'modo ligero solo en celular').toBe(celular);

@@ -8,6 +8,7 @@ import { Fondo } from './Fondo';
 import { Pizarra, Visor } from './Pizarra';
 import { Versos } from './Versos';
 import { Presentacion } from './Presentacion';
+import { usePantallaCompleta } from './pantallaCompleta';
 import { Tarjeta } from './Tarjeta';
 import estilos from './Recuerdos.module.css';
 
@@ -69,6 +70,8 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
     return () => document.documentElement.removeAttribute('data-recuerdos');
   }, [ligero]);
   const oculta = usePestanaOculta();
+  /** En celular la barra del navegador tapa parte de la escena: se pide pantalla completa antes de reproducir. */
+  const pantalla = usePantallaCompleta();
   const [fase, setFase] = useState<Fase>('inicio');
   const [ms, setMs] = useState(0);
   const [pausa, setPausa] = useState(false);
@@ -180,9 +183,18 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
       {fase === 'inicio' && (
         <div className={estilos.inicio}>
           <h2>Una pequeña recopilación que hice para ti</h2>
-          <BotonPixel tamano="grande" onClick={empezar} disabled={!letra.listo} sonido="arranque">
-            {letra.listo ? 'Reproducir' : 'Cargando'}
-          </BotonPixel>
+          {pantalla.falta ? (
+            <>
+              <p>Ponlo en pantalla completa para que se vea entero</p>
+              <BotonPixel tamano="grande" onClick={pantalla.pedir}>
+                Pantalla completa
+              </BotonPixel>
+            </>
+          ) : (
+            <BotonPixel tamano="grande" onClick={empezar} disabled={!letra.listo} sonido="arranque">
+              {letra.listo ? 'Reproducir' : 'Cargando'}
+            </BotonPixel>
+          )}
           <BotonPixel variante="noche" tamano="chico" onClick={onTerminar}>
             Saltar
           </BotonPixel>
@@ -208,11 +220,17 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
             <BotonPixel variante="noche" tamano="chico" onClick={irAPizarra} sonido={false}>
               Ir a la pizarra
             </BotonPixel>
+            {/* Si salió de pantalla completa a mitad de la canción, puede volver sin cortarla. */}
+            {pantalla.falta && (
+              <BotonPixel variante="noche" tamano="chico" onClick={pantalla.pedir} sonido={false}>
+                Pantalla completa
+              </BotonPixel>
+            )}
           </div>
         </>
       )}
 
-      {fase === 'pizarra' && <Pizarra onAbrir={setAbierta} onRepetir={empezar} onTerminar={onTerminar} />}
+      {fase === 'pizarra' && <Pizarra onAbrir={setAbierta} onRepetir={pantalla.falta ? () => setFase('inicio') : empezar} onTerminar={onTerminar} />}
       {abierta !== null && <Visor indice={abierta} onCerrar={() => setAbierta(null)} onCambiar={setAbierta} />}
     </div>
   );
