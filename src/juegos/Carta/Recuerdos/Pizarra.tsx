@@ -10,7 +10,18 @@ import estilos from './Pizarra.module.css';
 const PASO_AUTO_MS = 4000;
 
 /** El corcho con las fotos, cada una completa y en su proporción real (sin recortes). */
-export function Pizarra({ onAbrir, onRepetir, onTerminar }: { onAbrir: (i: number) => void; onRepetir: () => void; onTerminar: () => void }) {
+export function Pizarra({
+  onAbrir,
+  onRepetir,
+  onTerminar,
+  pantalla,
+}: {
+  onAbrir: (i: number) => void;
+  onRepetir: () => void;
+  onTerminar: () => void;
+  /** Solo en celulares que permiten pantalla completa: botón para entrar o salir. */
+  pantalla?: { activa: boolean; alternar: () => void };
+}) {
   return (
     <section className={estilos.pizarra}>
       <header className={estilos.cabecera}>
@@ -19,6 +30,11 @@ export function Pizarra({ onAbrir, onRepetir, onTerminar }: { onAbrir: (i: numbe
           Tus recuerdos
         </h2>
         <div className={estilos.botones}>
+          {pantalla && (
+            <BotonPixel variante="noche" tamano="chico" onClick={pantalla.alternar} sonido={false}>
+              {pantalla.activa ? 'Salir de pantalla completa' : 'Pantalla completa'}
+            </BotonPixel>
+          )}
           <BotonPixel variante="secundario" tamano="chico" onClick={onRepetir}>
             Ver de nuevo
           </BotonPixel>

@@ -1265,6 +1265,15 @@ async function carta(p: Pagina, _d: DiaContenido, config: Config): Promise<Resul
   await p.esperar(`${BOTON('Reproducir')} && !${BOTON('Reproducir')}.disabled`, 8000, 'el botón Reproducir');
   await p.clicTexto('Reproducir');
   expect(await p.js(`!!document.querySelector('[data-ligero]')`), 'modo ligero solo en celular').toBe(celular);
+  if (pidePantalla) {
+    // Durante la canción se puede salir y volver a entrar en pantalla completa sin cortarla.
+    await p.esperar(`!!document.fullscreenElement`, 3000, 'entrar en pantalla completa');
+    await p.captura(join(CAPTURAS, 'carta', `25-recuerdos-${tag}-controles.png`));
+    await p.clicTexto('Salir de pantalla completa');
+    await p.esperar(`!document.fullscreenElement && !!${BOTON('Pantalla completa')}`, 3000, 'salir de pantalla completa');
+    await p.clicTexto('Pantalla completa');
+    await p.esperar(`!!document.fullscreenElement && !!${BOTON('Salir de pantalla completa')}`, 3000, 'volver a pantalla completa');
+  }
   const hayAudio = await p.js<boolean>(`Number.isFinite(document.querySelector('audio').duration)`);
   if (hayAudio) {
     // La cámara avanza de forma continua (como siempre): se mide su posición cada 200 ms y no debe quedarse parada.

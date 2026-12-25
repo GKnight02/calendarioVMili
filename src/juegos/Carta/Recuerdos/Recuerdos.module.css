@@ -77,8 +77,15 @@
   top: var(--e4);
   left: var(--e4);
   z-index: 6;
+  right: var(--e4);
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--e2);
+  pointer-events: none;
+}
+.controles > * {
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

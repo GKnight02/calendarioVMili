@@ -220,17 +220,24 @@ export function Recuerdos({ onTerminar }: { onTerminar: () => void }) {
             <BotonPixel variante="noche" tamano="chico" onClick={irAPizarra} sonido={false}>
               Ir a la pizarra
             </BotonPixel>
-            {/* Si salió de pantalla completa a mitad de la canción, puede volver sin cortarla. */}
-            {pantalla.falta && (
-              <BotonPixel variante="noche" tamano="chico" onClick={pantalla.pedir} sonido={false}>
-                Pantalla completa
+            {/* Entrar o salir de pantalla completa a mitad de la canción, sin cortarla. */}
+            {pantalla.disponible && (
+              <BotonPixel variante="noche" tamano="chico" onClick={pantalla.alternar} sonido={false}>
+                {pantalla.activa ? 'Salir de pantalla completa' : 'Pantalla completa'}
               </BotonPixel>
             )}
           </div>
         </>
       )}
 
-      {fase === 'pizarra' && <Pizarra onAbrir={setAbierta} onRepetir={pantalla.falta ? () => setFase('inicio') : empezar} onTerminar={onTerminar} />}
+      {fase === 'pizarra' && (
+        <Pizarra
+          onAbrir={setAbierta}
+          onRepetir={pantalla.falta ? () => setFase('inicio') : empezar}
+          onTerminar={onTerminar}
+          pantalla={pantalla.disponible ? { activa: pantalla.activa, alternar: pantalla.alternar } : undefined}
+        />
+      )}
       {abierta !== null && <Visor indice={abierta} onCerrar={() => setAbierta(null)} onCambiar={setAbierta} />}
     </div>
   );

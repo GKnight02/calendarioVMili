@@ -66,3 +66,8 @@
 
 /* Modo ligero: el velo ya es casi opaco, sin desenfocar lo que hay detrás */
 :global([data-ligero]) .tarjeta { backdrop-filter: none; }
+
+/* En celular los controles de arriba ocupan dos filas (con el botón de pantalla completa): la tarjeta va debajo. */
+@media (max-width: 700px) {
+  .tarjeta { top: 124px; }
+}

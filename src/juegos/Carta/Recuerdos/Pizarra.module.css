@@ -37,6 +37,7 @@
 
 .botones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--e3);
 }
 
